@@ -47,5 +47,5 @@ pub fn print_level(level: &Level) {
         println!("│ {row} │");
     }
     println!("└{border}┘");
-    println!("\nLegend: I=iron;  Cu=copper;  L=coal;  S=stone;  R=rock;  D=delivery;  .=empty");
+    println!("\nLegend: I=iron;  C=copper;  L=coal;  S=stone;  R=rock;  D=delivery;  .=empty");
 }
