@@ -1,4 +1,7 @@
+
 mod buildings;
+mod simulation;
+
 mod generator;
 mod map;
 
