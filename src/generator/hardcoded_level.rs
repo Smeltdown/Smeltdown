@@ -1,8 +1,8 @@
 use crate::items::Item;
+use crate::items::ore::Ore;
 use crate::map::difficulty::Difficulty;
 use crate::map::grid::Position;
 use crate::map::level::Level;
-use crate::map::ore::Ore;
 use crate::map::{Map, Tile, TileKind};
 
 /// The hardcoded 8 × 4 level with an empty reference solution.

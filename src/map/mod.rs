@@ -2,10 +2,9 @@ pub mod blueprint;
 pub mod difficulty;
 pub mod grid;
 pub mod level;
-pub mod ore;
 
+use crate::items::ore::Ore;
 use grid::Position;
-use ore::Ore;
 use std::collections::HashSet;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
