@@ -1,4 +1,4 @@
-use crate::buildings::buildings;
+use crate::buildings::Building;
 use crate::map::Map;
 
 /// Generator output. The player phase only receives `map`.
