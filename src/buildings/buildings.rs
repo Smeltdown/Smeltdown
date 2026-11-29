@@ -1,8 +1,8 @@
-use crate::map::grid::Direction;
-use crate::map::grid::Position;
 use crate::map::grid::{Direction, Position};
 use crate::map::ore::Ore;
 use crate::map::{Map, TileKind};
+
+use std::collections::HashSet;
 
 #[derive(Debug, Clone)]
 pub struct MinerConfig {
@@ -19,13 +19,7 @@ pub struct BeltConfig {
     capacity: usize,
     transit_ticks: u32,
 }
-
 #[derive(Debug, Clone)]
-pub struct DeliveryPointConfig {
-    position: Position,
-    direction: Direction,
-    target_item: Ore, //Vec<Items>
-                      //target_per_minute: u32,
 pub enum Building {
     Miner(MinerConfig),
     Belt(BeltConfig),
@@ -34,55 +28,64 @@ pub enum Building {
 
 #[derive(Debug, Clone)]
 pub struct Layout {
-    pub width: u32,
-    pub height: u32,
+    pub width: u16,
+    pub height: u16,
     pub miners: Vec<MinerConfig>,
     pub belts: Vec<BeltConfig>,
-    pub delivery_point: Vec<DeliveryPointConfig>,
+    delivery_tiles: HashSet<Position>,
 }
 
 pub enum Target {
     Belt(usize),
-    DeliveryPoint(usize),
+    DeliveryPoint,
     None,
 }
 
 impl Layout {
+    pub fn new(map: &Map, miners: Vec<MinerConfig>, belts: Vec<BeltConfig>) -> Self {
+        let delivery_tiles = map
+            .tiles()
+            .iter()
+            .filter(|t| t.kind == TileKind::DeliveryPoint)
+            .map(|t| t.pos)
+            .collect();
+
+        Self {
+            width: map.width(),
+            height: map.height(),
+            miners,
+            belts,
+            delivery_tiles,
+        }
+    }
     pub fn belt_at(&self, position: Position) -> Option<usize> {
         self.belts.iter().position(|belt| belt.position == position)
     }
-    pub fn delivery_point_at(&self, position: Position) -> Option<usize> {
-        self.delivery_point
-            .iter()
-            .position(|dp| dp.position == position)
+    pub fn is_delivery_point(&self, position: Position) -> bool {
+        self.delivery_tiles.contains(&position)
     }
-    pub fn next_to_belt(&self, belt_idx: usize) -> Target {
-        let belt = &self.belts[belt_idx];
-        let next_position = match &belt.direction {
-            Direction::North => Position {
-                x: belt.position.x,
-                y: belt.position.y - 1,
-            },
-            Direction::East => Position {
-                x: belt.position.x + 1,
-                y: belt.position.y,
-            },
-            Direction::South => Position {
-                x: belt.position.x,
-                y: belt.position.y + 1,
-            },
-            Direction::West => Position {
-                x: belt.position.x - 1,
-                y: belt.position.y,
-            },
-        };
-        if let Some(next_belt_idx) = self.belt_at(next_position) {
-            Target::Belt(next_belt_idx)
-        } else if let Some(next_dp_idx) = self.delivery_point_at(next_position) {
-            Target::DeliveryPoint(next_dp_idx)
+    fn target_at(&self, position: Position) -> Target {
+        if let Some(belt_idx) = self.belt_at(position) {
+            Target::Belt(belt_idx)
+        } else if self.is_delivery_point(position) {
+            Target::DeliveryPoint
         } else {
             Target::None
         }
+    }
+
+    pub fn next_to_belt(&self, belt_idx: usize) -> Target {
+        let belt = &self.belts[belt_idx];
+
+        if let Some(next_position) = belt.position.step(belt.direction, 1) {
+            if let Some(next_belt_idx) = self.belt_at(next_position) {
+                return Target::Belt(next_belt_idx);
+            }
+            if self.is_delivery_point(next_position) {
+                return Target::DeliveryPoint;
+            }
+        }
+        Target::None
     }
 
     pub fn output_of_miner(&self, miner_idx: usize) -> Target {
