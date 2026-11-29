@@ -1,32 +1,29 @@
 mod hardcoded_level;
 
-use crate::map::Map;
+use crate::items::ore::Ore;
 use crate::map::TileKind;
 use crate::map::difficulty::Difficulty;
 use crate::map::grid::Position;
 use crate::map::level::Level;
-use crate::map::ore::Ore;
 use hardcoded_level::hardcoded_level;
 
 /// Stub: only records `seed` and `difficulty`, always returns the same 8 × 4 map
 /// and an empty reference solution.
 pub fn generate_level(seed: &str, difficulty: Difficulty) -> Level {
-    Level {
-        map: Map::new(seed.to_string(), difficulty, 8, 4, hardcoded_level())
-            .expect("hardcoded map is valid"),
-        reference: vec![],
-    }
+    hardcoded_level(seed, difficulty)
 }
 
 /// Prints an entire level into cli
 pub fn print_level(level: &Level) {
-    let map = &level.map;
+    let map = level.map();
     println!(
-        "seed: {}\ndifficulty: {:?}\nwidth / height: {} / {}\n",
-        map.seed(),
-        map.difficulty(),
+        "seed: {}\ndifficulty: {:?}\nwidth / height: {} / {}\ntarget: {:?}, {} per minute\n",
+        level.seed(),
+        level.difficulty(),
         map.width(),
-        map.height()
+        map.height(),
+        level.target_item(),
+        level.target_per_minute()
     );
     let border = "─".repeat(map.width() as usize * 2 + 1);
     println!("┌{border}┐");
@@ -50,5 +47,5 @@ pub fn print_level(level: &Level) {
         println!("│ {row} │");
     }
     println!("└{border}┘");
-    println!("\nLegend: I=iron;  Cu=copper;  L=coal;  S=stone;  R=rock;  D=delivery;  .=empty");
+    println!("\nLegend: I=iron;  C=copper;  L=coal;  S=stone;  R=rock;  D=delivery;  .=empty");
 }

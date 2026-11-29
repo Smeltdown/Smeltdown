@@ -1,5 +1,5 @@
+use crate::items::ore::Ore;
 use crate::map::grid::{Direction, Position};
-use crate::map::ore::Ore;
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MinerConfig {
