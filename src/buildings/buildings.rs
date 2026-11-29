@@ -1,16 +1,16 @@
-use crate::map::grid::Position;
 use crate::map::grid::Direction;
+use crate::map::grid::Position;
 use crate::map::ore::Ore;
 
-#[derive (Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct MinerConfig {
     position: Position,
     direction: Direction,
-    produce: Ore, //needs to be replaced with Tile 
+    produce: Ore, //needs to be replaced with Tile
     production_interval: u32,
 }
 
-#[derive (Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct BeltConfig {
     position: Position,
     direction: Direction,
@@ -18,15 +18,15 @@ pub struct BeltConfig {
     transit_ticks: u32,
 }
 
-#[derive (Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct DeliveryPointConfig {
     position: Position,
     direction: Direction,
-    target_item: Ore,  //Vec<Items>
-    //target_per_minute: u32,
+    target_item: Ore, //Vec<Items>
+                      //target_per_minute: u32,
 }
 
-#[derive (Debug, Clone)]
+#[derive(Debug, Clone)]
 pub struct Layout {
     pub width: u32,
     pub height: u32,
@@ -38,7 +38,7 @@ pub struct Layout {
 pub enum Target {
     Belt(usize),
     DeliveryPoint(usize),
-    None
+    None,
 }
 
 impl Layout {
@@ -46,15 +46,29 @@ impl Layout {
         self.belts.iter().position(|belt| belt.position == position)
     }
     pub fn delivery_point_at(&self, position: Position) -> Option<usize> {
-        self.delivery_point.iter().position(|dp| dp.position == position)
+        self.delivery_point
+            .iter()
+            .position(|dp| dp.position == position)
     }
     pub fn next_to_belt(&self, belt_idx: usize) -> Target {
         let belt = &self.belts[belt_idx];
         let next_position = match &belt.direction {
-            Direction::North => Position { x: belt.position.x, y: belt.position.y - 1 },
-            Direction::East => Position { x: belt.position.x + 1, y: belt.position.y },
-            Direction::South => Position { x: belt.position.x, y: belt.position.y + 1 },
-            Direction::West => Position { x: belt.position.x - 1, y: belt.position.y },
+            Direction::North => Position {
+                x: belt.position.x,
+                y: belt.position.y - 1,
+            },
+            Direction::East => Position {
+                x: belt.position.x + 1,
+                y: belt.position.y,
+            },
+            Direction::South => Position {
+                x: belt.position.x,
+                y: belt.position.y + 1,
+            },
+            Direction::West => Position {
+                x: belt.position.x - 1,
+                y: belt.position.y,
+            },
         };
         if let Some(next_belt_idx) = self.belt_at(next_position) {
             Target::Belt(next_belt_idx)
@@ -69,9 +83,8 @@ impl Layout {
         let miner = &self.miners[miner_idx];
 
         if let Some(next_position) = miner.position.step(Direction::East, 1) {
-
             if let Some(next_belt_idx) = self.belt_at(next_position) {
-            return Target::Belt(next_belt_idx);
+                return Target::Belt(next_belt_idx);
             }
         }
         Target::None
@@ -86,5 +99,5 @@ impl Layout {
             }
         }
         Target::None
-    } */   
+    } */
 }
