@@ -1,18 +1,6 @@
 use crate::map::grid;
 use crate::map::ore;
 
-impl Direction {
-    pub fn delta(self) -> (i32, i32) {
-        match self {
-            Direction::North => (0, -1),
-            Direction::East => (1, 0),  
-            Direction::South => (0, 1),
-            Direction::West => (-1, 0),
-        }
-    }
-}
-
-
 #[derive (Debug, Clone)]
 pub struct MinerConfig {
     position: Position,
