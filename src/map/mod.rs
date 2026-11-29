@@ -54,7 +54,13 @@ impl Map {
         if !tiles.iter().any(|t| t.kind == TileKind::DeliveryPoint) {
             return Err("no delivery tile".to_string());
         }
-        Ok(Self { seed, difficulty, width, height, tiles })
+        Ok(Self {
+            seed,
+            difficulty,
+            width,
+            height,
+            tiles,
+        })
     }
 
     pub fn seed(&self) -> &str {
