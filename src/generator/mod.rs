@@ -1,5 +1,6 @@
 mod hardcoded_level;
 
+use crate::items::Item;
 use crate::map::Map;
 use crate::map::TileKind;
 use crate::map::difficulty::Difficulty;
@@ -15,6 +16,8 @@ pub fn generate_level(seed: &str, difficulty: Difficulty) -> Level {
         map: Map::new(seed.to_string(), difficulty, 8, 4, hardcoded_level())
             .expect("hardcoded map is valid"),
         reference: vec![],
+        target_item: Item::IronPlate,
+        target_per_minute: 10,
     }
 }
 
@@ -22,11 +25,13 @@ pub fn generate_level(seed: &str, difficulty: Difficulty) -> Level {
 pub fn print_level(level: &Level) {
     let map = &level.map;
     println!(
-        "seed: {}\ndifficulty: {:?}\nwidth / height: {} / {}\n",
+        "seed: {}\ndifficulty: {:?}\nwidth / height: {} / {}\ntarget: {:?}, {} per minute\n",
         map.seed(),
         map.difficulty(),
         map.width(),
-        map.height()
+        map.height(),
+        level.target_item,
+        level.target_per_minute
     );
     let border = "─".repeat(map.width() as usize * 2 + 1);
     println!("┌{border}┐");
