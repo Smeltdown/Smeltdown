@@ -1,4 +1,4 @@
-use crate::buildings::Building;
+use crate::buildings::buildings;
 use crate::map::Map;
 
 /// A map plus what the player built on it.
@@ -6,7 +6,7 @@ use crate::map::Map;
 pub struct Blueprint {
     /// Read-only generated Map
     map: Map,
-    pub buildings: Vec<Building>,
+    pub buildings: Vec<buildings>,
 }
 
 impl Blueprint {

@@ -1,11 +1,12 @@
-use crate::map::grid;
-use crate::map::ore;
+use crate::map::grid::Position;
+use crate::map::grid::Direction;
+use crate::map::ore::Ore;
 
 #[derive (Debug, Clone)]
 pub struct MinerConfig {
     position: Position,
     direction: Direction,
-    produce: Ore,
+    produce: Ore, //needs to be replaced with Tile 
     production_interval: u32,
 }
 
@@ -21,8 +22,8 @@ pub struct BeltConfig {
 pub struct DeliveryPointConfig {
     position: Position,
     direction: Direction,
-    target_item: Vec<Items>,
-    target_per_minute: u32,
+    target_item: Ore,  //Vec<Items>
+    //target_per_minute: u32,
 }
 
 #[derive (Debug, Clone)]
@@ -66,16 +67,24 @@ impl Layout {
 
     pub fn output_of_miner(&self, miner_idx: usize) -> Target {
         let miner = &self.miners[miner_idx];
-        let next_position = match &miner.direction {   
-            Direction::North => Position { x: miner.position.x, y: miner.position.y - 1 },
-            Direction::East => Position { x: miner.position.x + 1, y: miner.position.y },
-            Direction::South => Position { x: miner.position.x, y: miner.position.y + 1 },
-            Direction::West => Position { x: miner.position.x - 1, y: miner.position.y },
-        };
-        if let Some(next_belt_idx) = self.belt_at(next_position) {
-            Target::Belt(next_belt_idx)
-        } else {
-            Target::None
+
+        if let Some(next_position) = miner.position.step(Direction::East, 1) {
+
+            if let Some(next_belt_idx) = self.belt_at(next_position) {
+            return Target::Belt(next_belt_idx);
+            }
         }
-    }    
+        Target::None
+    }
+    // After (V0.0.1)
+    /*pub fn output_of_miner(&self, miner_idx: usize) -> Target {
+        let miner = &self.miners[miner_idx];
+
+        if let Some(next_position) = miner.position.step(miner.direction, 1) {
+            if let Some(next_belt_idx) = self.belt_at(next_position) {
+            return Target::Belt(next_belt_idx);
+            }
+        }
+        Target::None
+    } */   
 }
