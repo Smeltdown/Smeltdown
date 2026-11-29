@@ -18,8 +18,8 @@ pub fn print_level(level: &Level) {
     let map = level.map();
     println!(
         "seed: {}\ndifficulty: {:?}\nwidth / height: {} / {}\ntarget: {:?}, {} per minute\n",
-        map.seed(),
-        map.difficulty(),
+        level.seed(),
+        level.difficulty(),
         map.width(),
         map.height(),
         level.target_item(),

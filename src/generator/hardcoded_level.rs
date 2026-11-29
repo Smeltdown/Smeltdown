@@ -58,8 +58,10 @@ pub fn hardcoded_level(seed: &str, difficulty: Difficulty) -> Level {
         },
     ];
     Level::new(
-        Map::new(seed.to_string(), difficulty, 8, 4, map_tiles).expect("hardcoded map is valid"),
+        Map::new(8, 4, map_tiles).expect("hardcoded map is valid"),
         vec![],
+        seed.to_string(),
+        difficulty,
         Item::IronPlate,
         10,
     )
