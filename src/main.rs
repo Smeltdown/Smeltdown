@@ -1,8 +1,8 @@
-
 mod buildings;
 mod simulation;
 
 mod generator;
+mod items;
 mod map;
 
 fn main() {
