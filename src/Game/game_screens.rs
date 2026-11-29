@@ -2,7 +2,7 @@ use ggez::{Context, ContextBuilder, GameResult, conf};
 use ggez::graphics::{self, Color, DrawParam, Rect};
 use ggez::event::{self, EventHandler};
 
-trait Screen {
+pub trait Screen {
     // update current screen state
     fn update(&mut self, ctx: &mut Context) -> GameResult;
     // handels rendering of the current screen state
@@ -19,7 +19,7 @@ trait Screen {
 }
 
 
-struct MainMenuScreen;
+pub struct MainMenuScreen;
 
 impl MainMenuScreen {
     pub fn new(ctx: &mut Context) -> GameResult<Self> {
@@ -47,7 +47,7 @@ impl Screen for MainMenuScreen {
     }
 }
 
-struct GameplayScreen;
+pub struct GameplayScreen;
 
 impl GameplayScreen {
     pub fn new(ctx: &mut Context) -> GameResult<Self> {
@@ -75,7 +75,7 @@ impl Screen for GameeplayScreen {
     }
 }
 
-struct RunScreen;
+pub struct RunScreen;
 
 impl RunScreen {
     pub fn new(ctx: &mut Context) -> GameResult<Self> {
@@ -103,7 +103,7 @@ impl Screen for RunScreen {
     }
 }
 
-struct UIScreen;
+pub struct UIScreen;
 
 impl UIScreen {
     pub fn new(ctx: &mut Context) -> GameResult<Self> {
@@ -131,7 +131,7 @@ impl Screen for UIScreen {
     }
 }
 
-struct PauseScreen;
+pub struct PauseScreen;
 
 impl PauseScreen {
     pub fn new(ctx: &mut Context) -> GameResult<Self> {
@@ -159,7 +159,7 @@ impl Screen for PauseScreen {
     }
 }
 
-struct RecipeMenuScreen;
+pub struct RecipeMenuScreen;
 
 impl RecipeMenuScreen {
     pub fn new(ctx: &mut Context) -> GameResult<Self> {
@@ -187,7 +187,7 @@ impl Screen for RecipeMenuScreen {
     }
 }
 
-struct VictoryScreen;
+pub struct VictoryScreen;
 
 impl VictoryScreen {
     pub fn new(ctx: &mut Context) -> GameResult<Self> {
