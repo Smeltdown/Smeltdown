@@ -1,6 +1,8 @@
 use crate::map::grid::Direction;
 use crate::map::grid::Position;
+use crate::map::grid::{Direction, Position};
 use crate::map::ore::Ore;
+use crate::map::{Map, TileKind};
 
 #[derive(Debug, Clone)]
 pub struct MinerConfig {
@@ -24,6 +26,10 @@ pub struct DeliveryPointConfig {
     direction: Direction,
     target_item: Ore, //Vec<Items>
                       //target_per_minute: u32,
+pub enum Building {
+    Miner(MinerConfig),
+    Belt(BeltConfig),
+    // später Assambler() ...
 }
 
 #[derive(Debug, Clone)]
