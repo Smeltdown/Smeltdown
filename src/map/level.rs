@@ -8,7 +8,7 @@ use crate::map::difficulty::Difficulty;
 pub struct Level {
     map: Map,
     /// Buildings of the reference solution, placed on `map`.
-    reference: Vec<Building>,
+    reference_solution: Vec<Building>,
     seed: String,
     difficulty: Difficulty,
     target_item: Item,
@@ -18,7 +18,7 @@ pub struct Level {
 impl Level {
     pub fn new(
         map: Map,
-        reference: Vec<Building>,
+        reference_solution: Vec<Building>,
         seed: String,
         difficulty: Difficulty,
         target_item: Item,
@@ -26,7 +26,7 @@ impl Level {
     ) -> Self {
         Self {
             map,
-            reference,
+            reference_solution,
             seed,
             difficulty,
             target_item,
@@ -38,8 +38,8 @@ impl Level {
         &self.map
     }
 
-    pub fn reference(&self) -> &[Building] {
-        &self.reference
+    pub fn reference_solution(&self) -> &[Building] {
+        &self.reference_solution
     }
 
     pub fn seed(&self) -> &str {
