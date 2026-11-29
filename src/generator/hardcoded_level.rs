@@ -57,11 +57,10 @@ pub fn hardcoded_level(seed: &str, difficulty: Difficulty) -> Level {
             pos: Position { x: 7, y: 2 },
         },
     ];
-    Level {
-        map: Map::new(seed.to_string(), difficulty, 8, 4, map_tiles)
-            .expect("hardcoded map is valid"),
-        reference: vec![],
-        target_item: Item::IronPlate,
-        target_per_minute: 10,
-    }
+    Level::new(
+        Map::new(seed.to_string(), difficulty, 8, 4, map_tiles).expect("hardcoded map is valid"),
+        vec![],
+        Item::IronPlate,
+        10,
+    )
 }
