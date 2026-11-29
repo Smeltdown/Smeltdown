@@ -15,15 +15,15 @@ pub fn generate_level(seed: &str, difficulty: Difficulty) -> Level {
 
 /// Prints an entire level into cli
 pub fn print_level(level: &Level) {
-    let map = &level.map;
+    let map = level.map();
     println!(
         "seed: {}\ndifficulty: {:?}\nwidth / height: {} / {}\ntarget: {:?}, {} per minute\n",
         map.seed(),
         map.difficulty(),
         map.width(),
         map.height(),
-        level.target_item,
-        level.target_per_minute
+        level.target_item(),
+        level.target_per_minute()
     );
     let border = "─".repeat(map.width() as usize * 2 + 1);
     println!("┌{border}┐");
