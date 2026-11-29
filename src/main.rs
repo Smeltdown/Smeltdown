@@ -4,8 +4,22 @@ mod items;
 mod map;
 mod run_state;
 mod simulation;
+mod window;
+use crate::window::window::GameState;
+use ggez::{ContextBuilder, conf, event};
 
 fn main() {
     let level = generator::generate_level("test", map::difficulty::Difficulty::Easy);
     generator::print_level(&level);
+
+    let window_setup = conf::WindowSetup::default().title("window");
+
+    let (mut ctx, event_loop) = ContextBuilder::new("test", "x")
+        .window_setup(window_setup)
+        .build()
+        .expect("failed build");
+
+    let gamestate = GameState::new(&mut ctx).expect("f");
+
+    event::run(ctx, event_loop, gamestate);
 }
