@@ -1,10 +1,10 @@
 mod hardcoded_level;
 
+use crate::items::ore::Ore;
 use crate::map::TileKind;
 use crate::map::difficulty::Difficulty;
 use crate::map::grid::Position;
 use crate::map::level::Level;
-use crate::map::ore::Ore;
 use hardcoded_level::hardcoded_level;
 
 /// Stub: only records `seed` and `difficulty`, always returns the same 8 × 4 map
