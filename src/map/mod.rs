@@ -4,7 +4,6 @@ pub mod grid;
 pub mod level;
 pub mod ore;
 
-use difficulty::Difficulty;
 use grid::Position;
 use ore::Ore;
 use std::collections::HashSet;
@@ -26,8 +25,6 @@ pub struct Tile {
 /// Generator output. Never changes during play. Positions without a tile are empty.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Map {
-    seed: String,
-    difficulty: Difficulty,
     width: u16,
     height: u16,
     tiles: Vec<Tile>,
@@ -35,13 +32,7 @@ pub struct Map {
 
 impl Map {
     /// Fails if a tile is out of bounds, two tiles share a position or there is no delivery tile.
-    pub fn new(
-        seed: String,
-        difficulty: Difficulty,
-        width: u16,
-        height: u16,
-        tiles: Vec<Tile>,
-    ) -> Result<Self, String> {
+    pub fn new(width: u16, height: u16, tiles: Vec<Tile>) -> Result<Self, String> {
         let mut seen = HashSet::new();
         for t in &tiles {
             if t.pos.x >= width || t.pos.y >= height {
@@ -55,20 +46,10 @@ impl Map {
             return Err("no delivery tile".to_string());
         }
         Ok(Self {
-            seed,
-            difficulty,
             width,
             height,
             tiles,
         })
-    }
-
-    pub fn seed(&self) -> &str {
-        &self.seed
-    }
-
-    pub fn difficulty(&self) -> Difficulty {
-        self.difficulty
     }
 
     pub fn width(&self) -> u16 {
