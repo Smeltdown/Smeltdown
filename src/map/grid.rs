@@ -1,0 +1,36 @@
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub struct Position {
+    pub x: u16,
+    pub y: u16,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Direction {
+    North,
+    East,
+    South,
+    West,
+}
+
+impl Position {
+    pub fn step(self, dir: Direction, n: u16) -> Option<Position> {
+        match dir {
+            Direction::North => Some(Position {
+                x: self.x,
+                y: self.y.checked_sub(n)?,
+            }),
+            Direction::East => Some(Position {
+                x: self.x.checked_add(n)?,
+                y: self.y,
+            }),
+            Direction::South => Some(Position {
+                x: self.x,
+                y: self.y.checked_add(n)?,
+            }),
+            Direction::West => Some(Position {
+                x: self.x.checked_sub(n)?,
+                y: self.y,
+            }),
+        }
+    }
+}
