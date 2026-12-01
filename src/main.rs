@@ -5,7 +5,9 @@ mod map;
 mod run_state;
 mod simulation;
 mod window;
+
 use crate::window::window::GameState;
+
 use ggez::{ContextBuilder, conf, event};
 
 fn main() {
