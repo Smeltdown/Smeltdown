@@ -5,7 +5,7 @@ pub struct FlowGraph {
 }
 
 pub enum Node {
-    Belt {
+    Lane {
         length: u16,
         speed: u16,
         min_gap: u16,
