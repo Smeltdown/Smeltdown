@@ -4,7 +4,7 @@ pub struct NodeId(pub u16);
 
 pub struct FlowGraph {
     nodes: Vec<Node>,
-    deliverd_items: u16, //Können wir später noch auslagern
+    delivered_items: u16, //Können wir später noch auslagern
 }
 
 pub enum Node {
