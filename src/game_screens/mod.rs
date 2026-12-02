@@ -1,5 +1,5 @@
-use ggez::{Context, GameResult};
 use ggez::graphics::{self, Color, DrawParam, Rect};
+use ggez::{Context, GameResult};
 
 use ggez::input::keyboard::Key;
 use ggez::winit::keyboard::NamedKey;
@@ -7,30 +7,29 @@ use ggez::winit::keyboard::NamedKey;
 use crate::window::stack_commands::StackCommand;
 
 pub trait Screen {
-    //Code that executes opon entering the screen
+    /// Executes upon pushing the screen
     fn on_enter(&mut self, _ctx: &mut Context) -> GameResult {
         Ok(())
     }
 
-    //Code that executes opon exiting the screen
+    /// Executes upon poping the screen
     fn on_exit(&mut self, _ctx: &mut Context) -> GameResult {
         Ok(())
     }
 
-    //Code that executes when another screen draws above it
+    /// Executes when another screen gets pushed above it
     fn on_pause(&mut self) {}
 
-    //Code that executes when it becomes visible again
+    /// Executes when it is on top of the stack again
     fn on_resume(&mut self) {}
 
-    // update current screen state
+    /// Updates current screen state
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>>;
-    
-    // handels rendering of the current screen state
-    fn draw(&mut self,canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult;
-    
-    // since we want to put the screens on a stack
-    // handels the permissions of the screens below the current one
+
+    /// Handels rendering of the current screen state
+    fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult;
+
+    // handels the permissions of the screens below the current one on the stack
     fn update_below(&self) -> bool {
         false
     }
@@ -39,7 +38,6 @@ pub trait Screen {
         false
     }
 }
-
 
 pub struct MainMenuScreen;
 
@@ -51,33 +49,27 @@ impl MainMenuScreen {
 
 impl Screen for MainMenuScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        if ctx.keyboard.is_logical_key_just_pressed(
-            &Key::Named(NamedKey::Enter)
-        ) {
-            return Ok(Some(
-                StackCommand::Push(
-                    Box::new(GameplayScreen::new())
-                )
-            ));
+        if ctx
+            .keyboard
+            .is_logical_key_just_pressed(&Key::Named(NamedKey::Enter))
+        {
+            return Ok(Some(StackCommand::Push(Box::new(GameplayScreen::new()))));
         }
 
         Ok(None)
     }
 
-    fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context,) -> GameResult {
-        // to be done || this is only a test
-         let rectangle = graphics::Mesh::new_rectangle(
+    fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
+        // TODO: Add proper implementation || this is only a test
+        let rectangle = graphics::Mesh::new_rectangle(
             ctx,
             graphics::DrawMode::fill(),
             graphics::Rect::new(10.0, 10.0, 780.0, 580.0),
             graphics::Color::BLUE,
         )?;
 
-        canvas.draw(
-        &rectangle,
-        graphics::DrawParam::default(),
-        );
-        
+        canvas.draw(&rectangle, graphics::DrawParam::default());
+
         Ok(())
     }
 }
@@ -92,31 +84,27 @@ impl GameplayScreen {
 
 impl Screen for GameplayScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        if ctx.keyboard.is_logical_key_just_pressed(
-            &Key::Named(NamedKey::Enter)
-        ) {
-            return Ok(Some(
-                StackCommand::Pop
-            ));
+        if ctx
+            .keyboard
+            .is_logical_key_just_pressed(&Key::Named(NamedKey::Enter))
+        {
+            return Ok(Some(StackCommand::Pop));
         }
 
         Ok(None)
     }
 
-    fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context,) -> GameResult {
-        // to be done || this is only a test
-         let rectangle = graphics::Mesh::new_rectangle(
+    fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
+        // TODO: Add proper implementation || this is only a test
+        let rectangle = graphics::Mesh::new_rectangle(
             ctx,
             graphics::DrawMode::fill(),
             graphics::Rect::new(10.0, 10.0, 200.0, 200.0),
             graphics::Color::RED,
         )?;
 
-        canvas.draw(
-        &rectangle,
-        graphics::DrawParam::default(),
-        );
-        
+        canvas.draw(&rectangle, graphics::DrawParam::default());
+
         Ok(())
     }
 }
@@ -134,8 +122,8 @@ impl Screen for RunScreen {
         Ok(None)
     }
 
-    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context,) -> GameResult {
-        // to be done
+    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
+        // TODO: Add proper implementation
 
         Ok(())
     }
@@ -158,8 +146,8 @@ impl Screen for UIScreen {
         Ok(None)
     }
 
-    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context,) -> GameResult {
-        // to be done
+    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
+        // TODO: Add proper implementation
 
         Ok(())
     }
@@ -186,8 +174,8 @@ impl Screen for PauseScreen {
         Ok(None)
     }
 
-    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context,) -> GameResult {
-        // to be done
+    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
+        // TODO: Add proper implementation
 
         Ok(())
     }
@@ -210,12 +198,11 @@ impl Screen for RecipeMenuScreen {
         Ok(None)
     }
 
-    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context,) -> GameResult {
-        // to be done
+    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
+        // TODO: Add proper implementation
 
         Ok(())
     }
-
 
     fn draw_below(&self) -> bool {
         true
@@ -235,8 +222,8 @@ impl Screen for VictoryScreen {
         Ok(None)
     }
 
-    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context,) -> GameResult {
-        // to be done
+    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
+        // TODO: Add proper implementation
 
         Ok(())
     }

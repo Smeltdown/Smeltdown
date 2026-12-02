@@ -1,12 +1,11 @@
-
 mod buildings;
 mod simulation;
 
+mod game_screens;
 mod generator;
 mod items;
 mod map;
 mod window;
-mod game_screens;
 use crate::window::window::GameState;
 use ggez::{ContextBuilder, conf, event};
 
