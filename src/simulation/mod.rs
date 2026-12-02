@@ -1,3 +1,4 @@
+use crate::map::blueprint::Blueprint;
 use crate::simulation::flowgraph::FlowGraph;
 
 pub mod flowgraph;
