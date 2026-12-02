@@ -1,31 +1,155 @@
 use ggez::event::{self, EventHandler};
-use ggez::graphics::{self, Color, DrawParam, Rect};
+use ggez::graphics::{self, Canvas, Color, DrawParam, Rect};
 use ggez::{Context, GameResult};
 
-pub struct GameState {}
+use crate::game_screens::MainMenuScreen;
+use crate::game_screens::Screen;
+use crate::window::stack_commands::StackCommand;
+
+pub struct GameState {
+    screen_stack: ScreenStack,
+}
 
 impl GameState {
     pub fn new(_ctx: &mut Context) -> GameResult<GameState> {
-        Ok(GameState {})
+        let initial_screen = Box::new(MainMenuScreen::new());
+
+        let screen_stack = ScreenStack::new(initial_screen, _ctx)?;
+
+        Ok(GameState { screen_stack })
     }
 }
 
 impl EventHandler for GameState {
     fn update(&mut self, _ctx: &mut Context) -> GameResult {
-        Ok(())
+        self.screen_stack.update(_ctx)
     }
 
     fn draw(&mut self, ctx: &mut Context) -> GameResult {
         let mut canvas = graphics::Canvas::from_frame(ctx, Color::BLACK);
-        let square = Rect::new(0.0, 0.0, 100.0, 100.0);
 
-        canvas.draw(
-            &graphics::Quad,
-            DrawParam::default()
-                .dest(square.point())
-                .scale(square.size())
-                .color(Color::GREEN),
-        );
+        self.screen_stack.draw(ctx, &mut canvas)?;
+
         canvas.finish(ctx)
+    }
+}
+
+pub struct ScreenStack {
+    stack: Vec<Box<dyn Screen>>,
+}
+
+impl ScreenStack {
+    /// Creates a new stack
+    pub fn new(mut initial_screen: Box<dyn Screen>, ctx: &mut Context) -> GameResult<Self> {
+        initial_screen.on_enter(ctx)?;
+
+        Ok(Self {
+            stack: vec![initial_screen],
+        })
+    }
+
+    /// Updates the screens and checks if they should update
+    pub fn update(&mut self, ctx: &mut Context) -> GameResult {
+        if self.stack.is_empty() {
+            return Ok(());
+        }
+
+        // Looks for the lowest screen that has the update permission
+        let mut first = self.stack.len() - 1;
+
+        while first > 0 && self.stack[first].update_below() {
+            first -= 1;
+        }
+
+        // Saves commands during updates instead of doing them
+        let mut pending_command = None;
+        // Updates the stack from top to bottom
+        for i in (first..self.stack.len()).rev() {
+            let command = self.stack[i].update(ctx)?;
+
+            if command.is_some() {
+                pending_command = command;
+                break;
+            }
+        }
+
+        // Finaly executes the commands
+        if let Some(command) = pending_command {
+            self.apply_command(ctx, command)?;
+        }
+
+        Ok(())
+    }
+
+    /// Draws the screens and checks if they should draw
+    pub fn draw(&mut self, ctx: &mut Context, canvas: &mut Canvas) -> GameResult {
+        if self.stack.is_empty() {
+            return Ok(());
+        }
+
+        // looks for lowst screen that has the draw permission
+        let mut first = self.stack.len() - 1;
+
+        while first > 0 && self.stack[first].draw_below() {
+            first -= 1;
+        }
+
+        // Draws from bottom to top (order important!)
+        for screen in self.stack[first..].iter_mut() {
+            screen.draw(canvas, ctx)?;
+        }
+
+        Ok(())
+    }
+
+    /// Handles the commands from the stack_commands.rs
+    fn apply_command(&mut self, ctx: &mut Context, command: StackCommand) -> GameResult {
+        match command {
+            StackCommand::Push(mut screen) => {
+                if let Some(current) = self.stack.last_mut() {
+                    current.on_pause();
+                }
+
+                screen.on_enter(ctx)?;
+                self.stack.push(screen);
+            }
+
+            StackCommand::Pop => {
+                // Lowest screen remains
+                if self.stack.len() > 1 {
+                    if let Some(mut screen) = self.stack.pop() {
+                        screen.on_exit(ctx)?;
+                    }
+
+                    if let Some(current) = self.stack.last_mut() {
+                        current.on_resume();
+                    }
+                }
+            }
+
+            StackCommand::Replace(mut screen) => {
+                if let Some(mut current) = self.stack.pop() {
+                    current.on_exit(ctx)?;
+                }
+
+                screen.on_enter(ctx)?;
+                self.stack.push(screen);
+            }
+
+            StackCommand::ClearAndPush(mut screen) => {
+                while let Some(mut current) = self.stack.pop() {
+                    current.on_exit(ctx)?;
+                }
+
+                screen.on_enter(ctx)?;
+                self.stack.push(screen);
+            }
+
+            StackCommand::Quit => {
+                ctx.request_quit();
+            }
+        }
+
+        Ok(())
     }
 }

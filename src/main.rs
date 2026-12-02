@@ -1,6 +1,7 @@
 mod buildings;
 mod simulation;
 
+mod game_screens;
 mod generator;
 mod items;
 mod map;
