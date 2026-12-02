@@ -53,7 +53,7 @@ impl Screen for MainMenuScreen {
             .keyboard
             .is_logical_key_just_pressed(&Key::Named(NamedKey::Enter))
         {
-            return Ok(Some(StackCommand::Push(Box::new(GameplayScreen::new()))));
+            return Ok(Some(StackCommand::Push(Box::new(BuildphaseScreen::new()))));
         }
 
         Ok(None)
@@ -74,15 +74,15 @@ impl Screen for MainMenuScreen {
     }
 }
 
-pub struct GameplayScreen;
+pub struct BuildphaseScreen;
 
-impl GameplayScreen {
+impl BuildphaseScreen {
     pub fn new() -> Self {
         Self
     }
 }
 
-impl Screen for GameplayScreen {
+impl Screen for BuildphaseScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
         if ctx
             .keyboard
