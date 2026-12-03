@@ -12,18 +12,19 @@ pub enum Node {
         length: u16,
         speed: u16,
         min_gap: u16,
-        next: Option<NodeId>,
+        next: LaneNext,
         items: Vec<LaneItem>,
-        sink: Sink,
     },
     Miner {
         ore: Ore,
         interval_ticks: u16,
+        progress_ticks: u16,
         output: Option<OutputPort>,
     },
 }
 
-pub enum Sink {
+pub enum LaneNext {
+    Lane(NodeId),
     Delivery,
     Blocked,
 }
