@@ -5,5 +5,6 @@ pub enum StackCommand {
     Pop,
     Replace(Box<dyn Screen>),
     ClearAndPush(Box<dyn Screen>),
+    Batch(Vec<StackCommand>),
     Quit,
 }

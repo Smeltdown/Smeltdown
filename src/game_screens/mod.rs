@@ -53,7 +53,14 @@ impl Screen for MainMenuScreen {
             .keyboard
             .is_logical_key_just_pressed(&Key::Named(NamedKey::Enter))
         {
-            return Ok(Some(StackCommand::Push(Box::new(BuildphaseScreen::new()))));
+            return Ok(Some(StackCommand::Batch(vec![
+                StackCommand::Push(
+                    Box::new(BuildphaseScreen::new())
+                ),
+                StackCommand::Push(
+                    Box::new(UIScreen::new())
+                ),
+                ])));
         }
 
         Ok(None)

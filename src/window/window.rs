@@ -145,6 +145,12 @@ impl ScreenStack {
                 self.stack.push(screen);
             }
 
+            StackCommand::Batch(commands) => {
+                for command in commands {
+                    self.apply_command(ctx, command)?;
+                }
+            }
+
             StackCommand::Quit => {
                 ctx.request_quit();
             }
