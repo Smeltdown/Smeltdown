@@ -6,6 +6,9 @@ pub struct FlowGraph {
 }
 
 // DeliveryPoint counts as a machine
+/// Every machine has an input and an output side.
+/// `synthesize` will automatically set the side the machine doesn't use to a no-op.
+/// E.g. a `Miner` will have a no-op input.
 pub struct Machine {
     /// How long it takes the machine to produce Output
     pub production_ticks: u16,
