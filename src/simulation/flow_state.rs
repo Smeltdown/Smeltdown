@@ -1,5 +1,6 @@
 use crate::items::Item;
 
+/// State of the simulation at the end of each tick
 pub struct FlowState {
     machines: Vec<MachineState>,
     belts: Vec<BeltState>,
@@ -23,5 +24,6 @@ pub struct OutputBuffer {
 }
 
 pub struct BeltState {
+    /// Holds the explicit state of each belt position
     belt_positions: Box<[Option<Item>]>,
 }
