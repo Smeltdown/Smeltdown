@@ -15,22 +15,22 @@ pub fn generate_level(seed: &str, difficulty: Difficulty) -> Level {
 
 /// Prints an entire level into cli
 pub fn print_level(level: &Level) {
-    let map = level.map();
+    let map = &level.map;
     println!(
         "seed: {}\ndifficulty: {:?}\nwidth / height: {} / {}\ntarget: {:?}, {} per minute\n",
-        level.seed(),
-        level.difficulty(),
-        map.width(),
-        map.height(),
-        level.target_item(),
-        level.target_per_minute()
+        level.seed,
+        level.difficulty,
+        map.width,
+        map.height,
+        level.target_item,
+        level.target_per_minute
     );
-    let border = "─".repeat(map.width() as usize * 2 + 1);
+    let border = "─".repeat(map.width as usize * 2 + 1);
     println!("┌{border}┐");
-    for y in 0..map.height() {
-        let row = (0..map.width())
+    for y in 0..map.height {
+        let row = (0..map.width)
             .map(
-                |x| match map.tiles().iter().find(|t| t.pos == Position { x, y }) {
+                |x| match map.tiles.iter().find(|t| t.pos == Position { x, y }) {
                     None => ".",
                     Some(t) => match t.kind {
                         TileKind::Rock => "R",
