@@ -1,8 +1,8 @@
 use crate::map::blueprint::Blueprint;
 use crate::map::level::Level;
-use crate::simulation::flowgraph::FlowGraph;
+use crate::simulation::flow_graph::FlowGraph;
 
-pub mod flowgraph;
+pub mod flow_graph;
 
 // TILE_LENGTH: u16 = 4; //should be moved to map and called Edge now is TileCount * TileLength
 // LANE_SPEED: u16 = 1;
