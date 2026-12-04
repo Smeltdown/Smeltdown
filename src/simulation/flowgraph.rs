@@ -17,10 +17,9 @@ pub struct FlowGraph {
 }
 
 pub struct Edge {
-    from: NodeId,
-    to: NodeId,
+    end: EdgeEnd,
     length: u16, // If we need more then 655 in one chain either change to u32 or change TILE_LENGTH
-    items: Vec<LaneItem>, // can be named EdgeItem
+    items: Vec<EdgeItem>,
 }
 
 pub enum Node {
@@ -33,21 +32,20 @@ pub enum Node {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum LaneNext {
-    //can be named EdgeNext
-    // Node(NodeId),  needed for inputports
+pub enum EdgeEnd {
     Delivery,
     Blocked,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct LaneItem {
+pub struct EdgeItem {
     item: Item,
-    position_on_lane: u16,
+    position_on_edge: u16,
 }
 
 pub struct OutputPort {
     target: EdgeId,
+    drop_position: u16, // where the machine drops the item on the Edge.
     item: Item,
     amount: u8,
     buffer_capacity: u8,
@@ -55,9 +53,10 @@ pub struct OutputPort {
 }
 
 impl OutputPort {
-    pub fn new(target: EdgeId, item: Item, amount: u8) -> Self {
+    pub fn new(target: EdgeId, drop_position: u16, item: Item, amount: u8) -> Self {
         Self {
             target,
+            drop_position,
             item,
             amount,
             buffer_capacity: 2 * amount,
