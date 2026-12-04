@@ -21,5 +21,5 @@ pub fn simulate(level: Level, flow_graph: FlowGraph) -> Result {
 /// Returns the result of the simulation
 pub struct Result {
     /// Whether the factory reached the target rate of the Level successfully
-    result: bool,
+    pub result: bool,
 }
