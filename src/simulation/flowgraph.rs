@@ -1,24 +1,29 @@
 use crate::items::{Item, ore::Ore};
 
-const LANE_LENGTH: u16 = 100;
+const TILE_LENGTH: u16 = 100; //should be moved to map and called Edge now is TileCount * TileLength
 const LANE_SPEED: u16 = 5;
 const LANE_MIN_GAP: u16 = 20;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct NodeId(pub u16);
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct EdgeId(pub u16);
 
 pub struct FlowGraph {
     nodes: Vec<Node>,
+    edges: Vec<Edge>,
     delivered_items: u16, //Can be moved may need u32 to avoid overflow
 }
 
+pub struct Edge {
+    from: NodeId,
+    to: NodeId,
+    length: u16, // If we need more then 655 in one chain either change to u32 or change TILE_LENGTH
+    items: Vec<LaneItem>, // can be named EdgeItem
+}
+
 pub enum Node {
-    Lane {
-        length: u16,  //may need u32
-        speed: u16,   //may need u32
-        min_gap: u16, //may need u32
-        next: LaneNext,
-        items: Vec<LaneItem>,
-    },
     Miner {
         ore: Ore,
         interval_ticks: u16,
@@ -27,19 +32,22 @@ pub enum Node {
     },
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum LaneNext {
-    Lane(NodeId),
+    //can be named EdgeNext
+    // Node(NodeId),  needed for inputports
     Delivery,
     Blocked,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct LaneItem {
     item: Item,
     position_on_lane: u16,
 }
 
 pub struct OutputPort {
-    target: NodeId,
+    target: EdgeId,
     item: Item,
     amount: u8,
     buffer_capacity: u8,
@@ -47,7 +55,7 @@ pub struct OutputPort {
 }
 
 impl OutputPort {
-    pub fn new(target: NodeId, item: Item, amount: u8) -> Self {
+    pub fn new(target: EdgeId, item: Item, amount: u8) -> Self {
         Self {
             target,
             item,
