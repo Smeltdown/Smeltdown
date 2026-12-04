@@ -1,13 +1,13 @@
 use ggez::event::{self, EventHandler};
-use ggez::graphics::{self, Canvas, Color, DrawMode, Mesh, DrawParam, Rect};
+use ggez::graphics::{self, Canvas, Color, DrawMode, DrawParam, Mesh, Rect};
 use ggez::{Context, GameResult};
 
 use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
 use crate::window::stack_commands::StackCommand;
 
-use crate::map::{Map, Tile, TileKind};
 use crate::map::level::Level;
+use crate::map::{Map, Tile, TileKind};
 
 pub struct GameState {
     screen_stack: ScreenStack,
@@ -20,52 +20,44 @@ impl GameState {
 
         let screen_stack = ScreenStack::new(initial_screen, _ctx)?;
 
-        Ok(GameState { screen_stack, level })
+        Ok(GameState {
+            screen_stack,
+            level,
+        })
     }
 }
 
-fn draw_tile(
-    ctx: &mut Context,
-    canvas: &mut Canvas,
-    tile: &Tile,
-    tile_size: f32,
-) -> GameResult{
+//macth color to each tilekind and draw as rectangle
+fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32) -> GameResult {
     let color = match tile.kind {
-        TileKind::Ore(_) => Color::from_rgb(200,100,50),
-        TileKind::Rock => Color::from_rgb(100,100,25),
-        TileKind::DeliveryPoint => Color::from_rgb(20,10,160),
+        TileKind::Ore(_) => Color::from_rgb(200, 100, 50),
+        TileKind::Rock => Color::from_rgb(100, 100, 25),
+        TileKind::DeliveryPoint => Color::from_rgb(20, 10, 160),
     };
 
     let rect = Mesh::new_rectangle(
-    ctx,
-    DrawMode::fill(),
-    Rect::new(
-        tile.pos.x as f32 * tile_size,
-        tile.pos.y as f32 * tile_size,
-        tile_size,
-        tile_size,
-    ),
-    color,
-)?;
+        ctx,
+        DrawMode::fill(),
+        Rect::new(
+            tile.pos.x as f32 * tile_size,
+            tile.pos.y as f32 * tile_size,
+            tile_size,
+            tile_size,
+        ),
+        color,
+    )?;
 
-canvas.draw(&rect, DrawParam::default());
-Ok(())
+    canvas.draw(&rect, DrawParam::default());
+    Ok(())
 }
 
-fn draw_map(
-    ctx: &mut Context,
-    canvas: &mut Canvas,
-    tile_size: f32,
-    map: &Map,
-
-) -> GameResult {
-    for tile in map.tiles(){
+//draw tilerectangles based on map(hardcoded level rn)
+pub fn draw_map(ctx: &mut Context, canvas: &mut Canvas, tile_size: f32, map: &Map) -> GameResult {
+    for tile in map.tiles() {
         draw_tile(ctx, canvas, tile, tile_size)?;
-
     }
-    Ok(())   
+    Ok(())
 }
-
 
 impl EventHandler for GameState {
     fn update(&mut self, _ctx: &mut Context) -> GameResult {
@@ -76,7 +68,6 @@ impl EventHandler for GameState {
         let mut canvas = graphics::Canvas::from_frame(ctx, Color::BLACK);
 
         self.screen_stack.draw(ctx, &mut canvas)?;
-        draw_map(ctx,&mut canvas, 100.0, &self.level.map())?;
 
         canvas.finish(ctx)
     }
