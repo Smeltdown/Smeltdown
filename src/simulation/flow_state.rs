@@ -14,12 +14,10 @@ pub struct MachineState {
 }
 
 pub struct InputBuffer {
-    pub item: Item,
     pub stored_amount: u8,
 }
 
 pub struct OutputBuffer {
-    pub item: Item,
     pub stored_amount: u8,
 }
 
