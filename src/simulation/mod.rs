@@ -2,6 +2,7 @@ use crate::map::blueprint::Blueprint;
 use crate::map::level::Level;
 
 mod flow_graph;
+mod flow_state;
 pub use flow_graph::FlowGraph;
 
 // TILE_LENGTH: u16 = 4; //should be moved to map and called Edge now is TileCount * TileLength
