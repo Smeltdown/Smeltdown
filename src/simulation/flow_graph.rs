@@ -31,6 +31,7 @@ pub struct Belt {
     pub length: u16,
 }
 
+// A single belt tile has 4 positions, the items move 1 position per tick
 pub struct BeltPosition {
     pub belt: Belt,
     pub position_on_belt: u16,

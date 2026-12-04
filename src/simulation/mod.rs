@@ -5,9 +5,6 @@ mod flow_graph;
 mod flow_state;
 pub use flow_graph::FlowGraph;
 
-// TILE_LENGTH: u16 = 4; //should be moved to map and called Edge now is TileCount * TileLength
-// LANE_SPEED: u16 = 1;
-
 /// Compiles a Blueprint down to a FlowGraph
 pub fn synthesize(blueprint: &Blueprint) -> FlowGraph {
     todo!()
