@@ -22,11 +22,12 @@ pub struct Tile {
 }
 
 /// Generator output. Never changes during play. Positions without a tile are empty.
+#[readonly::make]
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Map {
-    width: u16,
-    height: u16,
-    tiles: Vec<Tile>,
+    pub width: u16,
+    pub height: u16,
+    pub tiles: Vec<Tile>,
 }
 
 impl Map {
@@ -49,17 +50,5 @@ impl Map {
             height,
             tiles,
         })
-    }
-
-    pub fn width(&self) -> u16 {
-        self.width
-    }
-
-    pub fn height(&self) -> u16 {
-        self.height
-    }
-
-    pub fn tiles(&self) -> &[Tile] {
-        &self.tiles
     }
 }
