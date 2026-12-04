@@ -9,10 +9,12 @@ pub struct FlowGraph {
 pub struct Machine {
     /// How long it takes the machine to produce Output
     pub production_ticks: u16,
-    /// Output target
-    pub target: BeltPosition,
+    /// Pointer to belt position onto which this machine outputs items
+    pub output_target: BeltPosition,
     pub output_item: OutputItem,
     pub input_items: Vec<InputItem>,
+    /// Pointer to belt position from which this machine picks up items
+    pub input_source: BeltPosition,
 }
 
 pub struct InputItem {
