@@ -5,7 +5,7 @@ pub struct FlowState {
     belts: Vec<BeltState>,
 }
 
-// Deliverypoint counts as a machine
+// DeliveryPoint counts as a machine
 pub struct MachineState {
     production_cycle_ticks: u16,
     output_buffer: OutputBuffer,

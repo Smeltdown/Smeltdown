@@ -5,7 +5,7 @@ pub struct FlowGraph {
     belts: Vec<Belt>,
 }
 
-// Deliverypoint counts as a machine
+// DeliveryPoint counts as a machine
 pub struct Machine {
     /// How long it takes the machine to produce Output
     production_ticks: u16,
