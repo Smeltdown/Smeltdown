@@ -22,14 +22,14 @@ pub struct Machine {
 
 pub struct InputItem {
     pub item: Item,
-    pub amount: u8,
-    pub buffer: u8,
+    pub required_amount: u8,
+    pub buffer_size: u8,
 }
 
 pub struct OutputItem {
     pub item: Item,
-    pub amount: u8,
-    pub buffer: u8,
+    pub required_amount: u8,
+    pub buffer_size: u8,
 }
 
 pub struct Belt {
