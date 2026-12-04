@@ -23,5 +23,5 @@ pub struct OutputBuffer {
 }
 
 pub struct BeltState {
-    belt_positions: [Option<Item>],
+    belt_positions: Box<[Option<Item>]>,
 }
