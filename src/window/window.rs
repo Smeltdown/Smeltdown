@@ -1,4 +1,4 @@
-use ggez::event::{self, EventHandler};
+use ggez::event::EventHandler;
 use ggez::graphics::{self, Color, DrawParam, Rect};
 use ggez::{Context, GameResult};
 
