@@ -14,7 +14,7 @@ pub struct Machine {
     pub production_ticks: u16,
     /// Pointer to belt position onto which this machine outputs items
     pub output_target: BeltPosition,
-    pub output_item: OutputItem,
+    pub output_item: Option<OutputItem>,
     pub input_items: Vec<InputItem>,
     /// Pointer to belt position from which this machine picks up items
     pub input_source: BeltPosition,
@@ -28,9 +28,12 @@ pub struct InputItem {
 
 pub struct OutputItem {
     pub item: Item,
-    pub required_amount: u8,
+    pub produced_amount: u8,
     pub buffer_size: u8,
 }
+
+#[derive(Clone, Copy, PartialEq, Eq, Hash)]
+pub struct BeltId(pub u16);
 
 pub struct Belt {
     pub length: u16,
@@ -38,6 +41,6 @@ pub struct Belt {
 
 // A single belt tile has 4 positions, the items move 1 position per tick
 pub struct BeltPosition {
-    pub belt: Belt,
+    pub belt: BeltId,
     pub position_on_belt: u16,
 }
