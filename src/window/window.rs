@@ -1,6 +1,7 @@
 use ggez::event::{self, EventHandler};
 use ggez::graphics::{self, Canvas, Color, DrawParam, Rect};
 use ggez::{Context, GameResult};
+use ggez::input::mouse::MouseButton;
 
 use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
@@ -71,6 +72,10 @@ impl ScreenStack {
                 pending_command = command;
                 break;
             }
+        }
+
+        for screen in self.stack[first..].iter_mut() {
+            screen.on_active(ctx)?;
         }
 
         // Finaly executes the commands
