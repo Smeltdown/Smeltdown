@@ -1,4 +1,4 @@
-use ggez::graphics::{self, Color, DrawParam, DrawMode, Mesh, Rect, Text, TextFragment};
+use ggez::graphics::{self, Color, DrawMode, DrawParam, Mesh, Rect, Text, TextFragment};
 use ggez::{Context, GameResult};
 
 use ggez::input::keyboard::Key;
@@ -45,7 +45,7 @@ pub trait Screen {
     }
 }
 
-pub struct MainMenuScreen{
+pub struct MainMenuScreen {
     button_rect: Rect,
 }
 
@@ -67,17 +67,14 @@ impl Screen for MainMenuScreen {
         let mouse_pos = ctx.mouse.position();
         if (ctx
             .keyboard
-            .is_logical_key_just_pressed(&Key::Named(NamedKey::Enter))) || 
-        (self.button_rect.contains(mouse_pos) && ctx.mouse.button_just_pressed(MouseButton::Left))
+            .is_logical_key_just_pressed(&Key::Named(NamedKey::Enter)))
+            || (self.button_rect.contains(mouse_pos)
+                && ctx.mouse.button_just_pressed(MouseButton::Left))
         {
             return Ok(Some(StackCommand::Batch(vec![
-                StackCommand::Push(
-                    Box::new(BuildphaseScreen::new())
-                ),
-                StackCommand::Push(
-                    Box::new(UIScreen::new())
-                ),
-                ])));
+                StackCommand::Push(Box::new(BuildphaseScreen::new())),
+                StackCommand::Push(Box::new(UIScreen::new())),
+            ])));
         }
 
         Ok(None)
@@ -86,12 +83,7 @@ impl Screen for MainMenuScreen {
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
         // TODO: Add proper implementation || this is only a test
 
-        let button = Mesh::new_rectangle(
-            ctx,
-            DrawMode::fill(),
-            self.button_rect,
-            Color::BLUE,
-        )?;
+        let button = Mesh::new_rectangle(ctx, DrawMode::fill(), self.button_rect, Color::BLUE)?;
 
         canvas.draw(&button, DrawParam::default());
 
@@ -114,14 +106,6 @@ impl Screen for BuildphaseScreen {
 
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
         // TODO: Add proper implementation || this is only a test
-        let rectangle = graphics::Mesh::new_rectangle(
-            ctx,
-            graphics::DrawMode::fill(),
-            graphics::Rect::new(10.0, 10.0, 200.0, 200.0),
-            graphics::Color::RED,
-        )?;
-
-        canvas.draw(&rectangle, graphics::DrawParam::default());
 
         Ok(())
     }
@@ -171,8 +155,9 @@ impl UIScreen {
 impl Screen for UIScreen {
     fn on_active(&mut self, ctx: &mut Context) -> GameResult {
         let mouse_pos = ctx.mouse.position();
-        if self.button_rect.contains(mouse_pos) && ctx.mouse.button_just_pressed(MouseButton::Left) {
-                println!("Button wurde geklickt!");
+        if self.button_rect.contains(mouse_pos) && ctx.mouse.button_just_pressed(MouseButton::Left)
+        {
+            println!("Button wurde geklickt!");
         }
 
         Ok(())
@@ -191,32 +176,19 @@ impl Screen for UIScreen {
         } else {
             Color::from_rgb(50, 100, 200)
         };
-        
-        let button = Mesh::new_rectangle(
-            ctx,
-            DrawMode::fill(),
-            self.button_rect,
-            button_color,
-        )?;
+
+        let button = Mesh::new_rectangle(ctx, DrawMode::fill(), self.button_rect, button_color)?;
 
         canvas.draw(&button, DrawParam::default());
 
-        let text = Text::new(
-            TextFragment::new("Run")
-                .scale(60.0)
-        );
+        let text = Text::new(TextFragment::new("Run").scale(60.0));
 
         // Text position
-        let text_position = [
-            self.button_rect.x + 10.0,
-            self.button_rect.y + 15.0,
-        ];
+        let text_position = [self.button_rect.x + 10.0, self.button_rect.y + 15.0];
 
         canvas.draw(
             &text,
-            DrawParam::default()
-            .dest(text_position)
-            .color(Color::WHITE),
+            DrawParam::default().dest(text_position).color(Color::WHITE),
         );
 
         Ok(())

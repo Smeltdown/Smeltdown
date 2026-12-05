@@ -1,7 +1,7 @@
 use ggez::event::{self, EventHandler};
 use ggez::graphics::{self, Canvas, Color, DrawParam, Rect};
-use ggez::{Context, GameResult};
 use ggez::input::mouse::MouseButton;
+use ggez::{Context, GameResult};
 
 use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
