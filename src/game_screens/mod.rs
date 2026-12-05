@@ -4,8 +4,13 @@ use ggez::{Context, GameResult};
 use ggez::input::keyboard::Key;
 use ggez::winit::keyboard::NamedKey;
 
+use crate::generator;
+use crate::map::difficulty::Difficulty;
+use crate::map::level::Level;
 use crate::window::stack_commands::StackCommand;
+use crate::window::window::draw_map;
 
+use generator::hardcoded_level;
 pub trait Screen {
     /// Executes upon pushing the screen
     fn on_enter(&mut self, _ctx: &mut Context) -> GameResult {
@@ -74,11 +79,15 @@ impl Screen for MainMenuScreen {
     }
 }
 
-pub struct BuildphaseScreen;
+pub struct BuildphaseScreen {
+    level: Level,
+}
 
 impl BuildphaseScreen {
     pub fn new() -> Self {
-        Self
+        Self {
+            level: generator::hardcoded_level::hardcoded_level("test", Difficulty::Easy),
+        }
     }
 }
 
@@ -102,6 +111,7 @@ impl Screen for BuildphaseScreen {
             graphics::Rect::new(10.0, 10.0, 200.0, 200.0),
             graphics::Color::RED,
         )?;
+        draw_map(ctx, canvas, 100.0, &self.level.map)?;
 
         canvas.draw(&rectangle, graphics::DrawParam::default());
 
