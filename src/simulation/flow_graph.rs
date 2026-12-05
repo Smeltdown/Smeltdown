@@ -41,6 +41,7 @@ pub struct Belt {
 
 // A single belt tile has 4 positions, the items move 1 position per tick
 pub struct BeltPosition {
+    /// BeltId is asigned by the synthesize function so that BeltState knows on which belt/lane it has to put the item
     pub belt: BeltId,
     pub position_on_belt: u16,
 }
