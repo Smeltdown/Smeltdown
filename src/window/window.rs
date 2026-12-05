@@ -53,7 +53,7 @@ fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32
 
 //draw tilerectangles based on map(hardcoded level rn)
 pub fn draw_map(ctx: &mut Context, canvas: &mut Canvas, tile_size: f32, map: &Map) -> GameResult {
-    for tile in map.tiles() {
+    for tile in map.tiles.iter() {
         draw_tile(ctx, canvas, tile, tile_size)?;
     }
     Ok(())

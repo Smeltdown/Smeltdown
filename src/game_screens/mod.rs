@@ -111,7 +111,7 @@ impl Screen for BuildphaseScreen {
             graphics::Rect::new(10.0, 10.0, 200.0, 200.0),
             graphics::Color::RED,
         )?;
-        draw_map(ctx, canvas, 100.0, &self.level.map())?;
+        draw_map(ctx, canvas, 100.0, &self.level.map)?;
 
         canvas.draw(&rectangle, graphics::DrawParam::default());
 
