@@ -45,36 +45,21 @@ pub trait Screen {
     }
 }
 
-pub struct MainMenuScreen {
-    button_rect: Rect,
-}
+pub struct MainMenuScreen;
 
 impl MainMenuScreen {
     pub fn new() -> Self {
-        Self {
-            button_rect: Rect::new(
-                300.0, // X
-                250.0, // Y
-                300.0, // Breite
-                90.0,  // Höhe
-            ),
-        }
+        Self
     }
 }
 
 impl Screen for MainMenuScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        let mouse_pos = ctx.mouse.position();
-        if (ctx
+        if ctx
             .keyboard
-            .is_logical_key_just_pressed(&Key::Named(NamedKey::Enter)))
-            || (self.button_rect.contains(mouse_pos)
-                && ctx.mouse.button_just_pressed(MouseButton::Left))
+            .is_logical_key_just_pressed(&Key::Named(NamedKey::Enter))
         {
-            return Ok(Some(StackCommand::Batch(vec![
-                StackCommand::Push(Box::new(BuildphaseScreen::new())),
-                StackCommand::Push(Box::new(UIScreen::new())),
-            ])));
+            return Ok(Some(StackCommand::Push(Box::new(BuildphaseScreen::new()))));
         }
 
         Ok(None)
@@ -82,10 +67,14 @@ impl Screen for MainMenuScreen {
 
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
         // TODO: Add proper implementation || this is only a test
+        let rectangle = graphics::Mesh::new_rectangle(
+            ctx,
+            graphics::DrawMode::fill(),
+            graphics::Rect::new(10.0, 10.0, 780.0, 580.0),
+            graphics::Color::BLUE,
+        )?;
 
-        let button = Mesh::new_rectangle(ctx, DrawMode::fill(), self.button_rect, Color::BLUE)?;
-
-        canvas.draw(&button, DrawParam::default());
+        canvas.draw(&rectangle, graphics::DrawParam::default());
 
         Ok(())
     }
@@ -135,61 +124,21 @@ impl Screen for RunScreen {
     }
 }
 
-pub struct UIScreen {
-    button_rect: Rect,
-}
+pub struct UIScreen;
 
 impl UIScreen {
     pub fn new() -> Self {
-        Self {
-            button_rect: Rect::new(
-                650.0, // X
-                500.0, // Y
-                140.0, // Breite
-                90.0,  // Höhe
-            ),
-        }
+        Self
     }
 }
 
 impl Screen for UIScreen {
-    fn on_active(&mut self, ctx: &mut Context) -> GameResult {
-        let mouse_pos = ctx.mouse.position();
-        if self.button_rect.contains(mouse_pos) && ctx.mouse.button_just_pressed(MouseButton::Left)
-        {
-            println!("Button wurde geklickt!");
-        }
-
-        Ok(())
-    }
-
     fn update(&mut self, _ctx: &mut Context) -> GameResult<Option<StackCommand>> {
         Ok(None)
     }
 
-    fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
+    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
         // TODO: Add proper implementation
-        let mouse_pos = ctx.mouse.position();
-
-        let button_color = if self.button_rect.contains(mouse_pos) {
-            Color::from_rgb(80, 140, 240)
-        } else {
-            Color::from_rgb(50, 100, 200)
-        };
-
-        let button = Mesh::new_rectangle(ctx, DrawMode::fill(), self.button_rect, button_color)?;
-
-        canvas.draw(&button, DrawParam::default());
-
-        let text = Text::new(TextFragment::new("Run").scale(60.0));
-
-        // Text position
-        let text_position = [self.button_rect.x + 10.0, self.button_rect.y + 15.0];
-
-        canvas.draw(
-            &text,
-            DrawParam::default().dest(text_position).color(Color::WHITE),
-        );
 
         Ok(())
     }
