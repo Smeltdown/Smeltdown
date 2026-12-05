@@ -124,34 +124,6 @@ impl Screen for RunScreen {
     }
 }
 
-pub struct UIScreen;
-
-impl UIScreen {
-    pub fn new() -> Self {
-        Self
-    }
-}
-
-impl Screen for UIScreen {
-    fn update(&mut self, _ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        Ok(None)
-    }
-
-    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
-        // TODO: Add proper implementation
-
-        Ok(())
-    }
-
-    fn update_below(&self) -> bool {
-        true
-    }
-
-    fn draw_below(&self) -> bool {
-        true
-    }
-}
-
 pub struct PauseScreen;
 
 impl PauseScreen {
@@ -161,7 +133,7 @@ impl PauseScreen {
 }
 
 impl Screen for PauseScreen {
-    fn update(&mut self, _ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+    fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
         Ok(None)
     }
 
@@ -200,15 +172,15 @@ impl Screen for RecipeMenuScreen {
     }
 }
 
-pub struct VictoryScreen;
+pub struct ResultScreen;
 
-impl VictoryScreen {
+impl ResultScreen {
     pub fn new() -> Self {
         Self
     }
 }
 
-impl Screen for VictoryScreen {
+impl Screen for ResultScreen {
     fn update(&mut self, _ctx: &mut Context) -> GameResult<Option<StackCommand>> {
         Ok(None)
     }
