@@ -41,6 +41,6 @@ The state of the simulation at the end of each tick. Internal simulation datatyp
 
 - `MachineState`: Holds the current progress + buffer states.
 - `BeltState`: Holds the entire explicit state of a FlowGraph `Belt`.
-    - A single (uncompiled) Belt Building has 4 positions.
-    - This state has a single Box with all positions of a compiled (see FlowGraph) `Belt` explicitly (i.e. via
+    - A single (uncompiled) Belt Building has 4 slots.
+    - This state has a single Box with all slots of a compiled (see FlowGraph) `Belt` explicitly (i.e. via
       Option<Item>)

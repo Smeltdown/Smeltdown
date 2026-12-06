@@ -12,12 +12,12 @@ pub struct FlowGraph {
 pub struct Machine {
     /// How long it takes the machine to produce Output
     pub production_ticks: u16,
-    /// Pointer to belt position onto which this machine outputs items
-    pub output_target: Option<BeltPosition>,
+    /// Pointer to belt slot onto which this machine outputs items
+    pub output_target: Option<BeltSlot>,
     pub output_item: OutputItem,
     pub input_items: Vec<InputItem>,
-    /// Pointer to belt position from which this machine picks up items
-    pub input_source: Option<BeltPosition>,
+    /// Pointer to belt slot from which this machine picks up items
+    pub input_source: Option<BeltSlot>,
 }
 
 pub struct InputItem {
@@ -39,9 +39,9 @@ pub struct Belt {
     pub length: u16,
 }
 
-// A single belt tile has 4 positions, the items move 1 position per tick
-pub struct BeltPosition {
+// A single belt tile has 4 slots, the items move 1 slot per tick
+pub struct BeltSlot {
     /// BeltId is asigned by the synthesize function so that BeltState knows on which belt/lane it has to put the item
     pub belt: BeltId,
-    pub position_on_belt: u16,
+    pub slot_on_belt: u16,
 }

@@ -27,6 +27,6 @@ pub struct OutputBuffer {
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub struct BeltState {
-    /// Holds the explicit state of each belt position
-    pub belt_positions: Box<[Option<Item>]>,
+    /// Holds the explicit state of each belt slot
+    pub belt_slots: Box<[Option<Item>]>,
 }
