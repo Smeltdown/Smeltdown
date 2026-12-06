@@ -31,8 +31,7 @@ Holds the simplified and compiled `Blueprint`. Cannot be created or inspected ou
 collected and passed to other functions by the rest of the app.
 
 - `Machine`: Something that produces or consumes items. Every machine has an input and an output side. A side it
-  doesn't use (e.g. the input of a `Miner`) is filled with a no-op by `synthesize`, so the simulation can treat all
-  machines the same. Also has buffers: the input buffer of each ingredient holds up to 2× its recipe amount.
+  doesn't use (e.g. the input of a `Miner`) or that isn't connected to a belt is `None`. Also has buffers: the input buffer of each ingredient holds up to 2× its recipe amount.
     - `Miner`, `Assembler` and `DeliveryPoint` are all simplified to this type.
 - `Belt`: Compiled representation of `Belt` Buildings that are connected to each other.
 

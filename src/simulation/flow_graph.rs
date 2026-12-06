@@ -7,17 +7,17 @@ pub struct FlowGraph {
 
 // DeliveryPoint counts as a machine
 /// Every machine has an input and an output side.
-/// `synthesize` will automatically set the side the machine doesn't use to a no-op.
-/// E.g. a `Miner` will have a no-op input.
+/// A side the machine doesn't use or that isn't connected to a belt is `None`.
+/// E.g. a `Miner` has no input source.
 pub struct Machine {
     /// How long it takes the machine to produce Output
     pub production_ticks: u16,
     /// Pointer to belt position onto which this machine outputs items
-    pub output_target: BeltPosition,
+    pub output_target: Option<BeltPosition>,
     pub output_item: OutputItem,
     pub input_items: Vec<InputItem>,
     /// Pointer to belt position from which this machine picks up items
-    pub input_source: BeltPosition,
+    pub input_source: Option<BeltPosition>,
 }
 
 pub struct InputItem {
