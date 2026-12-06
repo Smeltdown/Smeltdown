@@ -45,15 +45,12 @@ pub fn synthesize(blueprint: &Blueprint) -> FlowGraph {
         }
 
         for direction in Direction::ALL {
-            let machine = delivery_point_to_machine(
+            delivery_machines.extend(delivery_point_to_machine(
                 map_tile.pos,
                 direction,
                 &belt_tile_at,
                 &belt_slot_by_tile,
-            );
-            if machine.is_some() {
-                delivery_machines.push(machine.unwrap());
-            }
+            ));
         }
     }
 

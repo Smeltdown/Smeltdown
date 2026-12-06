@@ -60,7 +60,7 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Belt>, HashMap<Posit
             slot_count += 4;
 
             // The belt tile in front, if the chain continues into it
-            let next_tile = tile
+            let Some(next_tile) = tile
                 .position
                 .step(tile.direction, 1)
                 .and_then(|position| belt_tile_at.get(&position).copied())
@@ -71,12 +71,12 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Belt>, HashMap<Posit
                         && !belt_slot_by_tile.contains_key(&next_tile.position)
                         // Doesn't face back at this tile (no head-on belts)
                         && next_tile.position.step(next_tile.direction, 1) != Some(tile.position)
-                });
-            if next_tile.is_none() {
+                })
+            else {
                 break;
-            }
+            };
 
-            tile = next_tile.unwrap();
+            tile = next_tile;
         }
 
         // The chain is done, so slot_count is its total number of slots

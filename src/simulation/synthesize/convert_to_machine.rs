@@ -16,14 +16,11 @@ pub(super) fn miner_to_machine(
     let output_target = miner
         .position
         .step(miner.direction, 1)
-        .and_then(|position| belt_slot_by_tile.get(&position).copied());
-    if output_target.is_none() {
-        return None;
-    }
+        .and_then(|position| belt_slot_by_tile.get(&position).copied())?;
 
     let machine = Machine::new(MachineParts {
         production_ticks: miner.production_ticks,
-        output_target,
+        output_target: Some(output_target),
         output_item: Some(OutputItem {
             item: Item::Ore(miner.produce),
             produced_amount: 1,
@@ -44,23 +41,13 @@ pub(super) fn delivery_point_to_machine(
     belt_slot_by_tile: &HashMap<Position, BeltSlot>,
 ) -> Option<Machine> {
     // Get neighbor position
-    let neighbour_position = delivery_position.step(direction, 1);
-    if neighbour_position.is_none() {
-        return None;
-    }
+    let neighbour_position = delivery_position.step(direction, 1)?;
 
     // Make sure it's a belt
-    let belt_tile = belt_tile_at.get(&neighbour_position.unwrap());
-    if belt_tile.is_none() {
-        return None;
-    }
-    let belt_tile = belt_tile.unwrap();
+    let belt_tile = belt_tile_at.get(&neighbour_position)?;
 
     // Make sure it points to the delivery tile position
-    let belt_target = belt_tile.position.step(belt_tile.direction, 1);
-    if belt_target != Some(delivery_position) {
-        return None;
-    }
+    let belt_target = belt_tile.position.step(belt_tile.direction, 1)?;
 
     let end_tile_slot = belt_slot_by_tile[&belt_tile.position];
     let machine = Machine::new(MachineParts {
