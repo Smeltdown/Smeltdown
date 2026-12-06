@@ -11,7 +11,7 @@ use ggez::{ContextBuilder, conf, event};
 
 fn main() {
     let level = generator::generate_level("test", map::difficulty::Difficulty::Easy);
-    generator::print_level(&level);
+    generator::print_map(&level);
 
     let window_setup = conf::WindowSetup::default().title("window");
 

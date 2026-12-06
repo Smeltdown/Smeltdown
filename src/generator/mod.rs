@@ -14,7 +14,7 @@ pub fn generate_level(seed: &str, difficulty: Difficulty) -> Level {
 }
 
 /// Prints an entire level into cli
-pub fn print_level(level: &Level) {
+pub fn print_map(level: &Level) {
     let map = &level.map;
     println!(
         "seed: {}\ndifficulty: {:?}\nwidth / height: {} / {}\ntarget: {:?}, {} per minute\n",
