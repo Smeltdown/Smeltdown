@@ -15,10 +15,10 @@ pub struct GameState {
 }
 
 impl GameState {
-    pub fn new(_ctx: &mut Context, level: Level) -> GameResult<GameState> {
+    pub fn new(ctx: &mut Context, level: Level) -> GameResult<GameState> {
         let initial_screen = Box::new(MainMenuScreen::new());
 
-        let screen_stack = ScreenStack::new(initial_screen, _ctx)?;
+        let screen_stack = ScreenStack::new(initial_screen, ctx)?;
 
         Ok(GameState {
             screen_stack,
@@ -27,7 +27,7 @@ impl GameState {
     }
 }
 
-//macth color to each tilekind and draw as rectangle
+//match color to each tilekind and draw as rectangle
 fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32) -> GameResult {
     let color = match tile.kind {
         TileKind::Ore(_) => Color::from_rgb(200, 100, 50),
@@ -51,7 +51,7 @@ fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32
     Ok(())
 }
 
-//draw tilerectangles based on map(hardcoded level rn)
+//draw tile rectangles based on map(hardcoded level rn)
 pub fn draw_map(ctx: &mut Context, canvas: &mut Canvas, tile_size: f32, map: &Map) -> GameResult {
     for tile in map.tiles.iter() {
         draw_tile(ctx, canvas, tile, tile_size)?;
@@ -126,7 +126,7 @@ impl ScreenStack {
             return Ok(());
         }
 
-        // looks for lowst screen that has the draw permission
+        // looks for lowest screen that has the draw permission
         let mut first = self.stack.len() - 1;
 
         while first > 0 && self.stack[first].draw_below() {
