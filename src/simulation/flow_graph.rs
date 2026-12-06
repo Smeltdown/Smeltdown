@@ -14,8 +14,8 @@ pub struct Machine {
     pub production_ticks: u16,
     /// Pointer to belt slot onto which this machine outputs items
     pub output_target: Option<BeltSlot>,
-    pub output_item: OutputItem,
-    pub input_items: Vec<InputItem>,
+    pub output_item: Option<OutputItem>,
+    pub input_items: Option<Vec<InputItem>>,
     /// Pointer to belt slot from which this machine picks up items
     pub input_source: Option<BeltSlot>,
 }
