@@ -55,6 +55,7 @@ pub fn print_flow_graph(flow_graph: &FlowGraph) {
         None => "-".to_string(),
     };
 
+    println!("{:─^40}", " Flow graph ");
     println!("belts: {}", flow_graph.belts.len());
     for (id, belt) in flow_graph.belts.iter().enumerate() {
         println!("  belt {id}: {} slots", belt.length);
@@ -94,4 +95,5 @@ pub fn print_flow_graph(flow_graph: &FlowGraph) {
             slot_text(&machine.output_target)
         );
     }
+    println!("{:─^40}", "");
 }

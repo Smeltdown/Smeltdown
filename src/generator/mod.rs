@@ -17,6 +17,7 @@ pub fn generate_level(seed: &str, difficulty: Difficulty) -> Level {
 
 /// Prints the tiles of a map into cli
 pub fn print_map(map: &Map) {
+    println!("{:─^40}", " Map ");
     print_grid(map.width, map.height, 1, |position| {
         match map.tiles.iter().find(|t| t.pos == position) {
             None => ".",
@@ -32,6 +33,7 @@ pub fn print_map(map: &Map) {
         .to_string()
     });
     println!("\nLegend: I=iron;  C=copper;  L=coal;  S=stone;  R=rock;  D=delivery;  .=empty");
+    println!("{:─^40}", "");
 }
 
 /// Prints only the buildings of a blueprint into cli
@@ -43,6 +45,7 @@ pub fn print_blueprint(blueprint: &Blueprint) {
         Direction::West => "<",
     };
 
+    println!("{:─^40}", " Blueprint ");
     print_grid(blueprint.map.width, blueprint.map.height, 2, |position| {
         blueprint
             .buildings
@@ -59,6 +62,7 @@ pub fn print_blueprint(blueprint: &Blueprint) {
             .unwrap_or(". ".to_string())
     });
     println!("\nLegend: M=miner;  B=belt;  ^>v<=direction;  .=empty");
+    println!("{:─^40}", "");
 }
 
 /// Prints a framed grid, `symbol_at` gives the symbol of each position and every symbol is
