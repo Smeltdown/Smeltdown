@@ -9,6 +9,7 @@ pub struct FlowGraph {
 /// Every machine has an input and an output side.
 /// A side the machine doesn't use or that isn't connected to a belt is `None`.
 /// E.g. a `Miner` has no input source.
+#[readonly::make]
 pub struct Machine {
     /// How long it takes the machine to produce Output
     pub production_ticks: u16,
@@ -20,8 +21,49 @@ pub struct Machine {
     pub input_source: Option<BeltSlot>,
 }
 
+/// The fields of a `Machine`. Fields that are left out stay `None`.
+#[derive(Default)]
+pub struct MachineParts {
+    pub production_ticks: u16,
+    pub output_target: Option<BeltSlot>,
+    pub output_item: Option<OutputItem>,
+    pub input_items: Option<Vec<InputItem>>,
+    pub input_source: Option<BeltSlot>,
+}
+
+impl Machine {
+    /// Fails unless the input fields (items and source) are both set or both unset, the same
+    /// holds for the output fields (item and target), and at least one side is set.
+    pub fn new(parts: MachineParts) -> Result<Self, String> {
+        if parts.input_items.is_some() != parts.input_source.is_some() {
+            return Err("input items and input source must be set together".to_string());
+        }
+        if parts.output_item.is_some() != parts.output_target.is_some() {
+            return Err("output item and output target must be set together".to_string());
+        }
+        if parts.input_items.is_none() && parts.output_item.is_none() {
+            return Err("machine has neither an input nor an output".to_string());
+        }
+        Ok(Self {
+            production_ticks: parts.production_ticks,
+            output_target: parts.output_target,
+            output_item: parts.output_item,
+            input_items: parts.input_items,
+            input_source: parts.input_source,
+        })
+    }
+}
+
+/// Which items an input accepts
+#[derive(Debug)]
+pub enum ItemFilter {
+    /// E.g. a delivery point
+    Any,
+    Only(Item),
+}
+
 pub struct InputItem {
-    pub item: Item,
+    pub item: ItemFilter,
     pub required_amount: u8,
     pub buffer_size: u8,
 }
