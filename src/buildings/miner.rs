@@ -6,5 +6,5 @@ pub struct MinerConfig {
     pub position: Position,
     pub direction: Direction,
     pub produce: Ore, //needs to be replaced with Tile
-    pub production_interval: u32,
+    pub production_ticks: u16,
 }
