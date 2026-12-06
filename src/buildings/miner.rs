@@ -3,8 +3,8 @@ use crate::map::grid::{Direction, Position};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MinerConfig {
-    position: Position,
-    direction: Direction,
-    produce: Ore, //needs to be replaced with Tile
-    production_interval: u32,
+    pub position: Position,
+    pub direction: Direction,
+    pub produce: Ore, //needs to be replaced with Tile
+    pub production_interval: u32,
 }
