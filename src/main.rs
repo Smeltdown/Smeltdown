@@ -13,6 +13,12 @@ fn main() {
     let level = generator::generate_level("test", map::difficulty::Difficulty::Easy);
     generator::print_map(&level.map);
 
+    let mut blueprint = map::blueprint::Blueprint::new(level.map.clone());
+    blueprint.buildings = level.reference_solution.clone();
+    generator::print_blueprint(&blueprint);
+
+    simulation::print_flow_graph(&simulation::synthesize(&blueprint));
+
     let window_setup = conf::WindowSetup::default().title("window");
 
     let (mut ctx, event_loop) = ContextBuilder::new("test", "x")
