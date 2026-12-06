@@ -10,9 +10,7 @@ use crate::window::window::GameState;
 use ggez::{ContextBuilder, conf, event};
 
 fn main() {
-    //to test on hardcoded level instead of generated map
-    let level =
-        generator::hardcoded_level::hardcoded_level("test", map::difficulty::Difficulty::Easy);
+    let level = generator::generate_level("test", map::difficulty::Difficulty::Easy);
     generator::print_level(&level);
 
     let window_setup = conf::WindowSetup::default().title("window");

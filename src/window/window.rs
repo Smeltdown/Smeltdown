@@ -28,7 +28,7 @@ impl GameState {
     }
 }
 
-//match color to each tilekind and draw as rectangle
+// match color to each tilekind and draw as rectangle
 fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32) -> GameResult {
     let color = match tile.kind {
         TileKind::Ore(_) => Color::from_rgb(200, 100, 50),
@@ -52,7 +52,7 @@ fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32
     Ok(())
 }
 
-//draw tile rectangles based on map(hardcoded level rn)
+// draw tile rectangles based on map
 pub fn draw_map(ctx: &mut Context, canvas: &mut Canvas, tile_size: f32, map: &Map) -> GameResult {
     for tile in map.tiles.iter() {
         draw_tile(ctx, canvas, tile, tile_size)?;
@@ -61,8 +61,8 @@ pub fn draw_map(ctx: &mut Context, canvas: &mut Canvas, tile_size: f32, map: &Ma
 }
 
 impl EventHandler for GameState {
-    fn update(&mut self, _ctx: &mut Context) -> GameResult {
-        self.screen_stack.update(_ctx)
+    fn update(&mut self, ctx: &mut Context) -> GameResult {
+        self.screen_stack.update(ctx)
     }
 
     fn draw(&mut self, ctx: &mut Context) -> GameResult {
@@ -117,7 +117,7 @@ impl ScreenStack {
             screen.on_active(ctx)?;
         }
 
-        // Finaly executes the commands
+        // Finally executes the commands
         if let Some(command) = pending_command {
             self.apply_command(ctx, command)?;
         }

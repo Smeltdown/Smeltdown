@@ -11,7 +11,6 @@ use crate::map::level::Level;
 use crate::window::stack_commands::StackCommand;
 use crate::window::window::draw_map;
 
-use generator::hardcoded_level;
 pub trait Screen {
     /// Executes when the screen is active and has the update permission
     fn on_active(&mut self, ctx: &mut Context) -> GameResult {
@@ -92,7 +91,7 @@ pub struct BuildphaseScreen {
 impl BuildphaseScreen {
     pub fn new() -> Self {
         Self {
-            level: generator::hardcoded_level::hardcoded_level("test", Difficulty::Easy),
+            level: generator::generate_level("test", Difficulty::Easy),
         }
     }
 }
