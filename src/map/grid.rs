@@ -12,6 +12,15 @@ pub enum Direction {
     West,
 }
 
+impl Direction {
+    pub const ALL: [Direction; 4] = [
+        Direction::North,
+        Direction::East,
+        Direction::South,
+        Direction::West,
+    ];
+}
+
 impl Position {
     pub fn step(self, dir: Direction, n: u16) -> Option<Position> {
         match dir {
