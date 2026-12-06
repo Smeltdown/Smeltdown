@@ -8,8 +8,8 @@ pub struct FlowState {
     pub belts: Vec<BeltState>,
 }
 
-// takes the machines and belts and initializes their States
 impl FlowState {
+    /// takes the machines and belts and initializes their States
     pub fn new(graph: &FlowGraph) -> Self {
         // Takes machines from Graph and creats a State for each one, in the same order
         let machines = graph
