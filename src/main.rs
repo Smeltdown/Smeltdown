@@ -13,7 +13,7 @@ fn main() {
     let level = generator::generate_level("test", map::difficulty::Difficulty::Easy);
     generator::print_level(&level);
 
-    let window_setup = conf::WindowSetup::default().title("window");
+    let window_setup = conf::WindowSetup::default().title("Smeltdown");
 
     let (mut ctx, event_loop) = ContextBuilder::new("test", "x")
         .window_setup(window_setup)
