@@ -1,5 +1,5 @@
 use ggez::event::{self, EventHandler};
-use ggez::graphics::{self, Canvas, Color, DrawParam, Rect};
+use ggez::graphics::{self, Canvas, Color, DrawMode, DrawParam, Mesh, Rect};
 use ggez::input::mouse::MouseButton;
 use ggez::{Context, GameResult};
 
@@ -7,18 +7,57 @@ use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
 use crate::window::stack_commands::StackCommand;
 
+use crate::map::level::Level;
+use crate::map::{Map, Tile, TileKind};
+
 pub struct GameState {
     screen_stack: ScreenStack,
+    pub level: Level,
 }
 
 impl GameState {
-    pub fn new(_ctx: &mut Context) -> GameResult<GameState> {
+    pub fn new(ctx: &mut Context, level: Level) -> GameResult<GameState> {
         let initial_screen = Box::new(MainMenuScreen::new());
 
-        let screen_stack = ScreenStack::new(initial_screen, _ctx)?;
+        let screen_stack = ScreenStack::new(initial_screen, ctx)?;
 
-        Ok(GameState { screen_stack })
+        Ok(GameState {
+            screen_stack,
+            level,
+        })
     }
+}
+
+//match color to each tilekind and draw as rectangle
+fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32) -> GameResult {
+    let color = match tile.kind {
+        TileKind::Ore(_) => Color::from_rgb(200, 100, 50),
+        TileKind::Rock => Color::from_rgb(100, 100, 25),
+        TileKind::DeliveryPoint => Color::from_rgb(20, 10, 160),
+    };
+
+    let rect = Mesh::new_rectangle(
+        ctx,
+        DrawMode::fill(),
+        Rect::new(
+            tile.pos.x as f32 * tile_size,
+            tile.pos.y as f32 * tile_size,
+            tile_size,
+            tile_size,
+        ),
+        color,
+    )?;
+
+    canvas.draw(&rect, DrawParam::default());
+    Ok(())
+}
+
+//draw tile rectangles based on map(hardcoded level rn)
+pub fn draw_map(ctx: &mut Context, canvas: &mut Canvas, tile_size: f32, map: &Map) -> GameResult {
+    for tile in map.tiles.iter() {
+        draw_tile(ctx, canvas, tile, tile_size)?;
+    }
+    Ok(())
 }
 
 impl EventHandler for GameState {
@@ -92,7 +131,7 @@ impl ScreenStack {
             return Ok(());
         }
 
-        // looks for lowst screen that has the draw permission
+        // looks for lowest screen that has the draw permission
         let mut first = self.stack.len() - 1;
 
         while first > 0 && self.stack[first].draw_below() {

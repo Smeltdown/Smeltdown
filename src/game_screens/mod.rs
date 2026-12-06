@@ -5,8 +5,13 @@ use ggez::input::keyboard::Key;
 use ggez::input::mouse::MouseButton;
 use ggez::winit::keyboard::NamedKey;
 
+use crate::generator;
+use crate::map::difficulty::Difficulty;
+use crate::map::level::Level;
 use crate::window::stack_commands::StackCommand;
+use crate::window::window::draw_map;
 
+use generator::hardcoded_level;
 pub trait Screen {
     /// Executes when the screen is active and has the update permission
     fn on_active(&mut self, ctx: &mut Context) -> GameResult {
@@ -80,11 +85,15 @@ impl Screen for MainMenuScreen {
     }
 }
 
-pub struct BuildphaseScreen;
+pub struct BuildphaseScreen {
+    level: Level,
+}
 
 impl BuildphaseScreen {
     pub fn new() -> Self {
-        Self
+        Self {
+            level: generator::hardcoded_level::hardcoded_level("test", Difficulty::Easy),
+        }
     }
 }
 
@@ -95,6 +104,8 @@ impl Screen for BuildphaseScreen {
 
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
         // TODO: Add proper implementation || this is only a test
+
+        draw_map(ctx, canvas, 100.0, &self.level.map)?;
 
         Ok(())
     }

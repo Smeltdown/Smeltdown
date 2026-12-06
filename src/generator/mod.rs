@@ -1,4 +1,4 @@
-mod hardcoded_level;
+pub mod hardcoded_level;
 
 use crate::items::ore::Ore;
 use crate::map::TileKind;
