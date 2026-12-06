@@ -1,3 +1,4 @@
+use super::flow_graph::FlowGraph;
 use crate::items::Item;
 
 #[derive(Clone, PartialEq, Eq, Hash)]
@@ -5,6 +6,39 @@ use crate::items::Item;
 pub struct FlowState {
     pub machines: Vec<MachineState>,
     pub belts: Vec<BeltState>,
+}
+
+// takes the machines and belts and initializes their States
+impl FlowState {
+    pub fn new(graph: &FlowGraph) -> Self {
+        // Takes machines from Graph and creats a State for each one, in the same order
+        let machines = graph
+            .machines
+            .iter()
+            .map(|machine| MachineState {
+                production_cycle_ticks: 0,
+                output_buffer: OutputBuffer { stored_amount: 0 },
+                input_buffer: machine
+                    .input_items
+                    .as_deref()
+                    .unwrap_or(&[])
+                    .iter()
+                    .map(|_| InputBuffer { stored_amount: 0 })
+                    .collect(),
+            })
+            .collect();
+
+        // Takes belts from Graph and creates their slots according to belt length and assigns storage to them
+        let belts = graph
+            .belts
+            .iter()
+            .map(|belt| BeltState {
+                belt_slots: vec![None; belt.length as usize].into_boxed_slice(),
+            })
+            .collect();
+
+        Self { machines, belts }
+    }
 }
 
 #[derive(Clone, PartialEq, Eq, Hash)]
