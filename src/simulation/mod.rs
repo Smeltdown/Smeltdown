@@ -3,6 +3,8 @@ use crate::map::level::Level;
 
 mod flow_graph;
 mod flow_state;
+mod ticks;
+
 pub use flow_graph::FlowGraph;
 
 /// Compiles a Blueprint down to a FlowGraph
