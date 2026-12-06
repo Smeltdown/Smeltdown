@@ -1,5 +1,5 @@
 use ggez::event::{self, EventHandler};
-use ggez::graphics::{self, Canvas, Color, DrawMode, DrawParam, Mesh, Rect};
+use ggez::graphics::{self, Canvas, Color, DrawMode, DrawParam, Mesh, Rect,  Text, TextFragment};
 use ggez::input::mouse::MouseButton;
 use ggez::{Context, GameResult};
 
@@ -30,10 +30,10 @@ impl GameState {
 
 // match color to each tilekind and draw as rectangle
 fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32) -> GameResult {
-    let color = match tile.kind {
-        TileKind::Ore(_) => Color::from_rgb(200, 100, 50),
-        TileKind::Rock => Color::from_rgb(100, 100, 25),
-        TileKind::DeliveryPoint => Color::from_rgb(20, 10, 160),
+    let (color, name) = match tile.kind {
+        TileKind::Ore(_) => (Color::from_rgb(200, 100, 50), "O"),
+        TileKind::Rock => (Color::from_rgb(100, 100, 25), "R"),
+        TileKind::DeliveryPoint => (Color::from_rgb(20, 10, 160), "D"),
     };
 
     let rect = Mesh::new_rectangle(
@@ -49,6 +49,19 @@ fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32
     )?;
 
     canvas.draw(&rect, DrawParam::default());
+
+    let text = Text::new(
+        TextFragment::new(name)
+            .color(Color::WHITE)
+            .scale(PxScale::from(32.0)),
+    );
+    canvas.draw(
+        &text,
+        DrawParam::default().dest([
+            tile.pos.x as f32 * tile_size + tile_size / 4.0 + 15.0,
+            tile.pos.y as f32 * tile_size + tile_size / 4.0 + 10.0,
+        ]),
+    );
     Ok(())
 }
 
