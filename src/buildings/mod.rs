@@ -1,7 +1,7 @@
-pub mod belts;
+pub mod belt;
 pub mod miner;
 
-use belts::BeltConfig;
+use belt::BeltConfig;
 use miner::MinerConfig;
 
 #[derive(Debug, Clone, PartialEq, Eq)]

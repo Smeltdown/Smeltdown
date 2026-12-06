@@ -1,7 +1,8 @@
-use ggez::graphics::{self, Color, DrawParam, Rect};
+use ggez::graphics::{self, Color, DrawMode, DrawParam, Mesh, Rect, Text, TextFragment};
 use ggez::{Context, GameResult};
 
 use ggez::input::keyboard::Key;
+use ggez::input::mouse::MouseButton;
 use ggez::winit::keyboard::NamedKey;
 
 use crate::generator;
@@ -12,6 +13,11 @@ use crate::window::window::draw_map;
 
 use generator::hardcoded_level;
 pub trait Screen {
+    /// Executes when the screen is active and has the update permission
+    fn on_active(&mut self, ctx: &mut Context) -> GameResult {
+        Ok(())
+    }
+
     /// Executes upon pushing the screen
     fn on_enter(&mut self, _ctx: &mut Context) -> GameResult {
         Ok(())
@@ -28,13 +34,13 @@ pub trait Screen {
     /// Executes when it is on top of the stack again
     fn on_resume(&mut self) {}
 
-    /// Updates current screen state
+    /// Updates current screen stack structure
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>>;
 
-    /// Handels rendering of the current screen state
+    /// Handles rendering of the current screen state
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult;
 
-    // handels the permissions of the screens below the current one on the stack
+    // Handles the permissions of the screens below the current one on the stack
     fn update_below(&self) -> bool {
         false
     }
@@ -93,13 +99,6 @@ impl BuildphaseScreen {
 
 impl Screen for BuildphaseScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        if ctx
-            .keyboard
-            .is_logical_key_just_pressed(&Key::Named(NamedKey::Enter))
-        {
-            return Ok(Some(StackCommand::Pop));
-        }
-
         Ok(None)
     }
 
@@ -136,34 +135,6 @@ impl Screen for RunScreen {
     }
 }
 
-pub struct UIScreen;
-
-impl UIScreen {
-    pub fn new() -> Self {
-        Self
-    }
-}
-
-impl Screen for UIScreen {
-    fn update(&mut self, _ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        Ok(None)
-    }
-
-    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
-        // TODO: Add proper implementation
-
-        Ok(())
-    }
-
-    fn update_below(&self) -> bool {
-        true
-    }
-
-    fn draw_below(&self) -> bool {
-        true
-    }
-}
-
 pub struct PauseScreen;
 
 impl PauseScreen {
@@ -173,7 +144,7 @@ impl PauseScreen {
 }
 
 impl Screen for PauseScreen {
-    fn update(&mut self, _ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+    fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
         Ok(None)
     }
 
@@ -212,15 +183,15 @@ impl Screen for RecipeMenuScreen {
     }
 }
 
-pub struct VictoryScreen;
+pub struct ResultScreen;
 
-impl VictoryScreen {
+impl ResultScreen {
     pub fn new() -> Self {
         Self
     }
 }
 
-impl Screen for VictoryScreen {
+impl Screen for ResultScreen {
     fn update(&mut self, _ctx: &mut Context) -> GameResult<Option<StackCommand>> {
         Ok(None)
     }
