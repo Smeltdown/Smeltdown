@@ -40,8 +40,58 @@ pub struct Belt {
 }
 
 // A single belt tile has 4 slots, the items move 1 slot per tick
+#[derive(Clone, Copy)]
 pub struct BeltSlot {
     /// BeltId is asigned by the synthesize function so that BeltState knows on which belt/lane it has to put the item
     pub belt: BeltId,
     pub slot_on_belt: u16,
+}
+
+/// Prints a FlowGraph into cli
+pub fn print_flow_graph(flow_graph: &FlowGraph) {
+    // "belt 0 slot 4", or "-" if the machine isn't connected to a belt
+    let slot_text = |slot: &Option<BeltSlot>| match slot {
+        Some(slot) => format!("belt {} slot {}", slot.belt.0, slot.slot_on_belt),
+        None => "-".to_string(),
+    };
+
+    println!("belts: {}", flow_graph.belts.len());
+    for (id, belt) in flow_graph.belts.iter().enumerate() {
+        println!("  belt {id}: {} slots", belt.length);
+    }
+
+    println!("machines: {}", flow_graph.machines.len());
+    for (id, machine) in flow_graph.machines.iter().enumerate() {
+        // "-" if the machine has no input or output items
+        let input_items = match &machine.input_items {
+            Some(items) => items
+                .iter()
+                .map(|i| {
+                    format!(
+                        "{:?} x{} (buffer {})",
+                        i.item, i.required_amount, i.buffer_size
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(", "),
+            None => "-".to_string(),
+        };
+        let output_item = match &machine.output_item {
+            Some(o) => format!(
+                "{:?} x{} (buffer {})",
+                o.item, o.produced_amount, o.buffer_size
+            ),
+            None => "-".to_string(),
+        };
+
+        println!("  machine {id}: {} ticks", machine.production_ticks);
+        println!(
+            "    in:  {input_items} <- {}",
+            slot_text(&machine.input_source)
+        );
+        println!(
+            "    out: {output_item} -> {}",
+            slot_text(&machine.output_target)
+        );
+    }
 }

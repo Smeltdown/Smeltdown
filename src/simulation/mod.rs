@@ -1,10 +1,10 @@
-use crate::map::blueprint::Blueprint;
 use crate::map::level::Level;
 
 mod flow_graph;
 mod flow_state;
-pub use flow_graph::FlowGraph;
+mod synthesize;
 
+pub use flow_graph::{FlowGraph, print_flow_graph};
 pub use synthesize::synthesize;
 
 /// Starts the tick simulation. Should run in a separate thread
