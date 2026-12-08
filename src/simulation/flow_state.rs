@@ -5,11 +5,11 @@ use crate::items::Item;
 /// State of the simulation at the end of each tick
 pub struct FlowState {
     pub machines: Vec<MachineState>,
-    pub belts: Vec<BeltState>,
+    pub lanes: Vec<LaneState>,
 }
 
 impl FlowState {
-    /// takes the machines and belts and initializes their States
+    /// takes the machines and lanes and initializes their States
     pub fn new(graph: &FlowGraph) -> Self {
         // Takes machines from Graph and creats a State for each one, in the same order
         let machines = graph
@@ -28,16 +28,16 @@ impl FlowState {
             })
             .collect();
 
-        // Takes belts from Graph and creates their slots according to belt length and assigns storage to them
-        let belts = graph
-            .belts
+        // Takes lanes from Graph and creates their slots according to belt length and assigns storage to them
+        let lanes = graph
+            .lanes
             .iter()
-            .map(|belt| BeltState {
-                belt_slots: vec![None; belt.length as usize].into_boxed_slice(),
+            .map(|belt| LaneState {
+                lane_slots: vec![None; belt.length as usize].into_boxed_slice(),
             })
             .collect();
 
-        Self { machines, belts }
+        Self { machines, lanes }
     }
 }
 
@@ -60,7 +60,7 @@ pub struct OutputBuffer {
 }
 
 #[derive(Clone, PartialEq, Eq, Hash)]
-pub struct BeltState {
+pub struct LaneState {
     /// Holds the explicit state of each belt slot
-    pub belt_slots: Box<[Option<Item>]>,
+    pub lane_slots: Box<[Option<Item>]>,
 }

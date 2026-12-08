@@ -2,7 +2,7 @@ use crate::items::Item;
 
 pub struct FlowGraph {
     pub(super) machines: Vec<Machine>,
-    pub(super) belts: Vec<Belt>,
+    pub(super) lanes: Vec<Lane>,
 }
 
 // DeliveryPoint counts as a machine
@@ -13,11 +13,11 @@ pub struct Machine {
     /// How long it takes the machine to produce Output
     pub production_ticks: u16,
     /// Pointer to belt slot onto which this machine outputs items
-    pub output_target: Option<BeltSlot>,
+    pub output_target: Option<LaneSlot>,
     pub output_item: Option<OutputItem>,
     pub input_items: Option<Vec<InputItem>>,
     /// Pointer to belt slot from which this machine picks up items
-    pub input_source: Option<BeltSlot>,
+    pub input_source: Option<LaneSlot>,
 }
 
 pub struct InputItem {
@@ -33,15 +33,15 @@ pub struct OutputItem {
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
-pub struct BeltId(pub u16);
+pub struct LaneId(pub u16);
 
-pub struct Belt {
+pub struct Lane {
     pub length: u16,
 }
 
 // A single belt tile has 4 slots, the items move 1 slot per tick
-pub struct BeltSlot {
+pub struct LaneSlot {
     /// BeltId is asigned by the synthesize function so that BeltState knows on which belt/lane it has to put the item
-    pub belt: BeltId,
+    pub belt: LaneId,
     pub slot_on_belt: u16,
 }
