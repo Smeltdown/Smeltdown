@@ -1,5 +1,7 @@
 use ggez::event::{self, EventHandler};
-use ggez::graphics::{self, Canvas, Color, DrawMode, DrawParam, Mesh, Rect,  Text, TextFragment, PxScale};
+use ggez::graphics::{
+    self, Canvas, Color, DrawMode, DrawParam, Mesh, PxScale, Rect, Text, TextFragment,
+};
 use ggez::input::mouse::MouseButton;
 use ggez::{Context, GameResult};
 
@@ -9,6 +11,7 @@ use crate::window::stack_commands::StackCommand;
 
 use crate::map::level::Level;
 use crate::map::{Map, Tile, TileKind};
+use crate::window::mapgrid::MapGrid;
 
 pub struct GameState {
     screen_stack: ScreenStack,
@@ -65,10 +68,65 @@ fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32
     Ok(())
 }
 
+// draws the grid lines in white
+fn draw_grid(
+    ctx: &mut Context,
+    canvas: &mut Canvas,
+    tile_size: f32,
+    width: usize,
+    height: usize,
+) -> GameResult {
+    let color: Color = Color::WHITE;
+
+    for i in 0..=width {
+        let x = i as f32 * tile_size;
+        let line = Mesh::new_line(
+            ctx,
+            &[
+                ggez::mint::Point2 { x, y: 0.0 },
+                ggez::mint::Point2 {
+                    x,
+                    y: height as f32 * tile_size,
+                },
+            ],
+            1.0,
+            color,
+        )?;
+        canvas.draw(&line, DrawParam::default());
+    }
+    for j in 0..=height {
+        let y = j as f32 * tile_size;
+        let line = Mesh::new_line(
+            ctx,
+            &[
+                ggez::mint::Point2 { x: 0.0, y },
+                ggez::mint::Point2 {
+                    x: width as f32 * tile_size,
+                    y,
+                },
+            ],
+            1.0,
+            color,
+        )?;
+        canvas.draw(&line, DrawParam::default());
+    }
+    Ok(())
+}
+
 // draw tile rectangles based on map
-pub fn draw_map(ctx: &mut Context, canvas: &mut Canvas, tile_size: f32, map: &Map) -> GameResult {
-    for tile in map.tiles.iter() {
-        draw_tile(ctx, canvas, tile, tile_size)?;
+pub fn draw_map(
+    ctx: &mut Context,
+    canvas: &mut Canvas,
+    tile_size: f32,
+    mapgrid: &MapGrid,
+) -> GameResult {
+    draw_grid(ctx, canvas, tile_size, mapgrid.width, mapgrid.height);
+    for row in &mapgrid.cells {
+        for cell in row {
+            if let Some(tile) = &cell.tile {
+                draw_tile(ctx, canvas, tile, tile_size)?;
+            }
+        }
     }
     Ok(())
 }

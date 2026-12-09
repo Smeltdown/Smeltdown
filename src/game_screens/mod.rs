@@ -7,7 +7,8 @@ use ggez::winit::keyboard::NamedKey;
 
 use crate::generator;
 use crate::map::difficulty::Difficulty;
-use crate::map::level::Level;
+use crate::map::level::{self, Level};
+use crate::window::mapgrid::MapGrid;
 use crate::window::stack_commands::StackCommand;
 use crate::window::window::draw_map;
 
@@ -73,7 +74,7 @@ impl Screen for MainMenuScreen {
             .keyboard
             .is_logical_key_just_pressed(&Key::Named(NamedKey::Enter)))
             || (self.start_button.contains(mouse_pos)
-            && ctx.mouse.button_just_pressed(MouseButton::Left))
+                && ctx.mouse.button_just_pressed(MouseButton::Left))
         {
             return Ok(Some(StackCommand::Push(Box::new(BuildphaseScreen::new()))));
         }
@@ -107,19 +108,20 @@ impl Screen for MainMenuScreen {
 
 pub struct BuildphaseScreen {
     level: Level,
+    mapgrid: MapGrid,
     run_button: Rect,
 }
 
 impl BuildphaseScreen {
     pub fn new() -> Self {
+        let level = generator::generate_level("test", Difficulty::Easy);
+
+        let mapgrid = MapGrid::new(level.map.width.into(), level.map.height.into(), &level.map);
+
         Self {
-            level: generator::generate_level("test", Difficulty::Easy),
-            run_button: Rect::new(
-                650.0, // X
-                500.0, // Y
-                140.0, // Width
-                90.0,  // Height
-            )
+            level,
+            mapgrid,
+            run_button: Rect::new(650.0, 500.0, 140.0, 90.0),
         }
     }
 }
@@ -127,9 +129,8 @@ impl BuildphaseScreen {
 impl Screen for BuildphaseScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
         let mouse_pos = ctx.mouse.position();
-        
-        if self.run_button.contains(mouse_pos) && ctx.mouse.button_just_pressed(MouseButton::Left)
-        {
+
+        if self.run_button.contains(mouse_pos) && ctx.mouse.button_just_pressed(MouseButton::Left) {
             return Ok(Some(StackCommand::Push(Box::new(RunScreen::new()))));
         }
 
@@ -138,7 +139,7 @@ impl Screen for BuildphaseScreen {
 
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
         // First the map
-        draw_map(ctx, canvas, 100.0, &self.level.map)?;
+        draw_map(ctx, canvas, 100.0, &self.mapgrid)?;
         // then the buttons
         let mouse_pos = ctx.mouse.position();
 
@@ -157,7 +158,6 @@ impl Screen for BuildphaseScreen {
             &text,
             DrawParam::default().dest(text_position).color(Color::WHITE),
         );
-
 
         Ok(())
     }
