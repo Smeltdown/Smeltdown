@@ -3,7 +3,7 @@ use crate::buildings::miner::MinerConfig;
 use crate::items::Item;
 use crate::map::grid::{Direction, Position};
 use crate::simulation::flow_graph::{
-    LaneSlot, InputItem, ItemFilter, Machine, MachineParts, OutputItem,
+    InputItem, ItemFilter, LaneSlot, Machine, MachineParts, OutputItem,
 };
 use std::collections::HashMap;
 
