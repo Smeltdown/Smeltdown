@@ -69,16 +69,8 @@ impl Screen for MainMenuScreen {
     }
 
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
-        // TODO: Add proper implementation || this is only a test
-        let rectangle = graphics::Mesh::new_rectangle(
-            ctx,
-            graphics::DrawMode::fill(),
-            graphics::Rect::new(10.0, 10.0, 780.0, 580.0),
-            graphics::Color::BLUE,
-        )?;
-
-        canvas.draw(&rectangle, graphics::DrawParam::default());
-
+        // TODO: Add proper implementation
+        
         Ok(())
     } 
 

@@ -87,8 +87,7 @@ impl ScreenStack {
             self.apply_command(ctx, command)?;
         }
 
-
-        // egui part
+    // egui part
         let mut ui_command = None;
 
         {
