@@ -1,4 +1,4 @@
-mod hardcoded_level;
+pub mod hardcoded_level;
 
 use crate::buildings::Building;
 use crate::items::ore::Ore;

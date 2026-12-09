@@ -1,5 +1,5 @@
 use ggez::event::{self, EventHandler};
-use ggez::graphics::{self, Canvas, Color, DrawParam, Rect};
+use ggez::graphics::{self, Canvas, Color, DrawMode, DrawParam, Mesh, Rect,  Text, TextFragment, PxScale};
 use ggez::input::mouse::MouseButton;
 use ggez::{Context, GameResult};
 
@@ -9,23 +9,75 @@ use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
 use crate::window::stack_commands::StackCommand;
 
+use crate::map::level::Level;
+use crate::map::{Map, Tile, TileKind};
+
 pub struct GameState {
     screen_stack: ScreenStack,
+    pub level: Level,
 }
 
 impl GameState {
-    pub fn new(_ctx: &mut Context) -> GameResult<GameState> {
+    pub fn new(ctx: &mut Context, level: Level) -> GameResult<GameState> {
         let initial_screen = Box::new(MainMenuScreen::new());
 
-        let screen_stack = ScreenStack::new(initial_screen, _ctx)?;
+        let screen_stack = ScreenStack::new(initial_screen, ctx)?;
 
-        Ok(GameState { screen_stack })
+        Ok(GameState {
+            screen_stack,
+            level,
+        })
     }
 }
 
+// match color to each tilekind and draw as rectangle
+fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32) -> GameResult {
+    let (color, name) = match tile.kind {
+        TileKind::Ore(_) => (Color::from_rgb(200, 100, 50), "O"),
+        TileKind::Rock => (Color::from_rgb(100, 100, 25), "R"),
+        TileKind::DeliveryPoint => (Color::from_rgb(20, 10, 160), "D"),
+    };
+
+    let rect = Mesh::new_rectangle(
+        ctx,
+        DrawMode::fill(),
+        Rect::new(
+            tile.pos.x as f32 * tile_size,
+            tile.pos.y as f32 * tile_size,
+            tile_size,
+            tile_size,
+        ),
+        color,
+    )?;
+
+    canvas.draw(&rect, DrawParam::default());
+
+    let text = Text::new(
+        TextFragment::new(name)
+            .color(Color::WHITE)
+            .scale(PxScale::from(32.0)),
+    );
+    canvas.draw(
+        &text,
+        DrawParam::default().dest([
+            tile.pos.x as f32 * tile_size + tile_size / 4.0 + 15.0,
+            tile.pos.y as f32 * tile_size + tile_size / 4.0 + 10.0,
+        ]),
+    );
+    Ok(())
+}
+
+// draw tile rectangles based on map
+pub fn draw_map(ctx: &mut Context, canvas: &mut Canvas, tile_size: f32, map: &Map) -> GameResult {
+    for tile in map.tiles.iter() {
+        draw_tile(ctx, canvas, tile, tile_size)?;
+    }
+    Ok(())
+}
+
 impl EventHandler for GameState {
-    fn update(&mut self, _ctx: &mut Context) -> GameResult {
-        self.screen_stack.update(_ctx)
+    fn update(&mut self, ctx: &mut Context) -> GameResult {
+        self.screen_stack.update(ctx)
     }
 
     fn draw(&mut self, ctx: &mut Context) -> GameResult {
@@ -82,7 +134,7 @@ impl ScreenStack {
             screen.on_active(ctx)?;
         }
 
-        // Finaly executes the commands
+        // Finally executes the commands
         if let Some(command) = pending_command {
             self.apply_command(ctx, command)?;
         }
@@ -119,7 +171,7 @@ impl ScreenStack {
             return Ok(());
         }
 
-        // looks for lowst screen that has the draw permission
+        // looks for lowest screen that has the draw permission
         let mut first = self.stack.len() - 1;
 
         while first > 0 && self.stack[first].draw_below() {

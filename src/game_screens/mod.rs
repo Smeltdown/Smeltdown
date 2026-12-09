@@ -1,11 +1,23 @@
 use ggez::graphics::{self, Color, DrawMode, DrawParam, Mesh, Rect, Text, TextFragment};
 use ggez::{Context, GameResult};
 
-
 use ggez::input::mouse::MouseButton;
 use ggez::input::keyboard::KeyCode;
 
+use crate::generator;
+use crate::map::difficulty::Difficulty;
+use crate::map::level::Level;
 use crate::window::stack_commands::StackCommand;
+use crate::window::window::draw_map;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum BtnAction {
+    OpenRecipeMenu,
+    BuildBelt,
+    BuildMiner,
+    Run,
+    NoAct,
+}
 
 pub trait Screen {
     /// Executes when the screen is active and has the update permission
@@ -50,7 +62,7 @@ pub trait Screen {
     }
 }
 
-pub struct MainMenuScreen;
+pub struct MainMenuScreen; 
 
 impl MainMenuScreen {
     pub fn new() -> Self {
@@ -61,6 +73,7 @@ impl MainMenuScreen {
 impl Screen for MainMenuScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
         if ctx.keyboard.is_key_just_pressed(KeyCode::Return)
+
         {
             return Ok(Some(StackCommand::Push(Box::new(BuildphaseScreen::new()))));
         } 
@@ -70,12 +83,11 @@ impl Screen for MainMenuScreen {
 
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
         // TODO: Add proper implementation
-        
+
         Ok(())
     } 
 
     fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
-
         let mut command = None;
 
         egui::CentralPanel::default().frame(egui::Frame::none()).show(ctx, |ui| {
@@ -116,23 +128,121 @@ impl Screen for MainMenuScreen {
 }
 
 
-pub struct BuildphaseScreen;
+pub struct BuildphaseScreen {
+    level: Level,
+    selected_action: BtnAction,
+}
 
 impl BuildphaseScreen {
     pub fn new() -> Self {
-        Self
+        Self {
+            level: generator::generate_level("test", Difficulty::Easy),
+            selected_action: BtnAction::NoAct,
+        }
+    }
+
+    pub fn build_tool_bar(&mut self, ctx: &egui::Context) {
+        egui::TopBottomPanel::bottom("build_toolbar")
+            .exact_height(150.0)
+            .frame(
+                egui::Frame::none()
+                    .fill(egui::Color32::from_rgb(25, 30, 40))
+                    .inner_margin(egui::Margin::same(2.0))
+            )
+            .show(ctx, |ui| {
+
+                ui.horizontal_centered(|ui| {
+
+                    ui.label(
+                        egui::RichText::new("BUILD")
+                            .size(20.0)
+                            .strong()
+                            .color(egui::Color32::WHITE)
+                    );
+
+                    self.tool_bar_button(
+                        ui,
+                        "Recipe Menu",
+                        BtnAction::OpenRecipeMenu,
+                    );
+
+                    self.tool_bar_button(
+                        ui,
+                        "Belt",
+                     BtnAction::BuildBelt,
+                    );
+
+                    self.tool_bar_button(
+                        ui,
+                        "Miner",
+                        BtnAction::BuildMiner,
+                    );
+
+                    self.tool_bar_button(
+                        ui,
+                        "Run",
+                        BtnAction::Run,
+                    );
+                });
+            });
+    }
+
+    pub fn tool_bar_button(
+        &mut self,
+        ui: &mut egui::Ui,
+        label: &str,
+        act: BtnAction,
+    ) {
+        let selected = self.selected_action == act;
+
+        if ui.add_sized(
+                    [150.0, 50.0],
+                    egui::Button::new(label)
+                ).clicked() {
+            self.selected_action = act;
+        }
     }
 }
 
 impl Screen for BuildphaseScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+        match self.selected_action {
+            BtnAction::OpenRecipeMenu => {
+                return Ok(None)
+            }
+
+            BtnAction::BuildBelt => {
+                return Ok(None)
+            }
+
+            BtnAction::BuildMiner => {
+                return Ok(None)
+            }
+
+            BtnAction::Run => {
+                return Ok(Some(StackCommand::Push(Box::new(RunScreen::new()))))
+            }
+
+            BtnAction::NoAct => {
+                return Ok(None)
+            }
+            
+        }
+
         Ok(None)
     }
 
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
-        // TODO: Add proper implementation || this is only a test
+        // Draw the map
+        draw_map(ctx, canvas, 100.0, &self.level.map)?;
 
         Ok(())
+    }
+
+    fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
+        let mut command = None;
+        self.build_tool_bar(ctx);
+        command
     }
 }
 

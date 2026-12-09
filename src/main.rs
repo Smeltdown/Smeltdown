@@ -19,14 +19,14 @@ fn main() {
 
     simulation::print_flow_graph(&simulation::synthesize(&blueprint));
 
-    let window_setup = conf::WindowSetup::default().title("window");
+    let window_setup = conf::WindowSetup::default().title("Smeltdown");
 
     let (mut ctx, event_loop) = ContextBuilder::new("test", "x")
         .window_setup(window_setup)
         .build()
         .expect("failed build");
 
-    let gamestate = GameState::new(&mut ctx).expect("f");
+    let gamestate = GameState::new(&mut ctx, level).expect("failed gamestate");
 
     event::run(ctx, event_loop, gamestate);
 }
