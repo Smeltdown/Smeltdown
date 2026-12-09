@@ -1,12 +1,12 @@
 use crate::buildings::Building;
 use crate::map::blueprint::Blueprint;
 use crate::map::grid::Position;
-use crate::simulation::flow_graph::{Belt, BeltId, BeltSlot};
+use crate::simulation::flow_graph::{Lane, LaneId, LaneSlot};
 use std::collections::HashMap;
 
 /// Chains the blueprint's belt tiles into belts. Also returns the first slot of each belt tile
 /// on its belt.
-pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Belt>, HashMap<Position, BeltSlot>) {
+pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Lane>, HashMap<Position, LaneSlot>) {
     let belt_tiles: Vec<_> = blueprint
         .buildings
         .iter()
@@ -31,8 +31,8 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Belt>, HashMap<Posit
         }
     }
 
-    let mut compiled_belts = Vec::new();
-    let mut belt_slot_by_tile = HashMap::new();
+    let mut compiled_lanes = Vec::new();
+    let mut lane_slot_by_tile = HashMap::new();
     // Real chain starts first; the second pass picks up loops and head-on pairs, which have
     // no start. A tile with exactly one feeder usually continues that feeder's chain, so it is
     // no start.
@@ -43,18 +43,18 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Belt>, HashMap<Posit
     // `tile` is the start of a chain, then moves along it
     for &(mut tile) in starts {
         // Skip if already part of an earlier chain
-        if belt_slot_by_tile.contains_key(&tile.position) {
+        if lane_slot_by_tile.contains_key(&tile.position) {
             continue;
         }
         // Slots assigned so far; every tile adds 4
         let mut slot_count = 0;
         // Walk the chain tile by tile in the belt direction
         loop {
-            belt_slot_by_tile.insert(
+            lane_slot_by_tile.insert(
                 tile.position,
-                BeltSlot {
-                    belt: BeltId(compiled_belts.len() as u16),
-                    slot_on_belt: slot_count,
+                LaneSlot {
+                    lane: LaneId(compiled_lanes.len() as u16),
+                    slot_on_lane: slot_count,
                 },
             );
             slot_count += 4;
@@ -68,7 +68,7 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Belt>, HashMap<Posit
                     // Nothing else feeds it (no merging)
                     feeder_count[&next_tile.position] == 1
                         // Not visited yet (closes loops)
-                        && !belt_slot_by_tile.contains_key(&next_tile.position)
+                        && !lane_slot_by_tile.contains_key(&next_tile.position)
                         // Doesn't face back at this tile (no head-on belts)
                         && next_tile.position.step(next_tile.direction, 1) != Some(tile.position)
                 })
@@ -80,7 +80,7 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Belt>, HashMap<Posit
         }
 
         // The chain is done, so slot_count is its total number of slots
-        compiled_belts.push(Belt { length: slot_count });
+        compiled_lanes.push(Lane { length: slot_count });
     }
-    (compiled_belts, belt_slot_by_tile)
+    (compiled_lanes, lane_slot_by_tile)
 }

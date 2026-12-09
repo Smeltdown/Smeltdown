@@ -28,12 +28,12 @@ impl FlowState {
             })
             .collect();
 
-        // Takes lanes from Graph and creates their slots according to belt length and assigns storage to them
+        // Takes lanes from Graph and creates their slots according to lane length and assigns storage to them
         let lanes = graph
             .lanes
             .iter()
-            .map(|belt| LaneState {
-                lane_slots: vec![None; belt.length as usize].into_boxed_slice(),
+            .map(|lane| LaneState {
+                lane_slots: vec![None; lane.length as usize].into_boxed_slice(),
             })
             .collect();
 
@@ -61,6 +61,6 @@ pub struct OutputBuffer {
 
 #[derive(Clone, PartialEq, Eq, Hash)]
 pub struct LaneState {
-    /// Holds the explicit state of each belt slot
+    /// Holds the explicit state of each lane slot
     pub lane_slots: Box<[Option<Item>]>,
 }
