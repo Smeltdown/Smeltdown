@@ -40,8 +40,9 @@ pub struct Lane {
 }
 
 // A single belt tile has 4 slots, the items move 1 slot per tick
+#[derive(Clone, Copy)]
 pub struct LaneSlot {
     /// BeltId is asigned by the synthesize function so that BeltState knows on which belt/lane it has to put the item
-    pub belt: LaneId,
-    pub slot_on_belt: u16,
+    pub lane: LaneId,
+    pub slot_on_lane: u16,
 }
