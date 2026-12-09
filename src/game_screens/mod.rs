@@ -1,9 +1,9 @@
 use ggez::graphics::{self, Color, DrawMode, DrawParam, Mesh, Rect, Text, TextFragment};
 use ggez::{Context, GameResult};
 
-use ggez::input::keyboard::Key;
+
 use ggez::input::mouse::MouseButton;
-use ggez::winit::keyboard::NamedKey;
+use ggez::input::keyboard::KeyCode;
 
 use crate::window::stack_commands::StackCommand;
 
@@ -43,6 +43,11 @@ pub trait Screen {
     fn draw_below(&self) -> bool {
         false
     }
+
+    /// Handles rendering of the (egui) UI-elements
+    fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
+        None
+    }
 }
 
 pub struct MainMenuScreen;
@@ -55,12 +60,10 @@ impl MainMenuScreen {
 
 impl Screen for MainMenuScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        if ctx
-            .keyboard
-            .is_logical_key_just_pressed(&Key::Named(NamedKey::Enter))
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Return)
         {
             return Ok(Some(StackCommand::Push(Box::new(BuildphaseScreen::new()))));
-        }
+        } 
 
         Ok(None)
     }
@@ -77,8 +80,49 @@ impl Screen for MainMenuScreen {
         canvas.draw(&rectangle, graphics::DrawParam::default());
 
         Ok(())
+    } 
+
+    fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
+
+        let mut command = None;
+
+        egui::CentralPanel::default().frame(egui::Frame::none()).show(ctx, |ui| {
+            ui.vertical_centered(|ui| {
+                ui.add_space(100.0);
+
+                ui.heading(
+                    egui::RichText::new("Smeltdown")
+                    .size(40.0)
+                    .color(egui::Color32::WHITE)
+                );
+
+                ui.add_space(50.0);
+
+                if ui.add_sized(
+                    [200.0, 50.0],
+                    egui::Button::new("Start Game")
+                ).clicked() {
+                    command = Some(
+                        StackCommand::Push(
+                            Box::new(BuildphaseScreen::new())
+                        )
+                    );
+                }
+
+                ui.add_space(30.0);
+
+                if ui.button("Quit").clicked() {
+                    command = Some(
+                        StackCommand::Quit
+                    );
+                }
+            });
+        });
+
+        command
     }
 }
+
 
 pub struct BuildphaseScreen;
 

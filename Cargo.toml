@@ -4,5 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-ggez = "0.10.0"
+ggez = "0.9.3"
 readonly = "0.2"
+ggegui = "0.4.0"
+egui = "0.26.2"
