@@ -7,21 +7,63 @@ pub struct FlowGraph {
 
 // DeliveryPoint counts as a machine
 /// Every machine has an input and an output side.
-/// A side the machine doesn't use or that isn't connected to a belt is `None`.
+/// A side the machine doesn't use or that isn't connected to a lane is `None`.
 /// E.g. a `Miner` has no input source.
+#[readonly::make]
 pub struct Machine {
     /// How long it takes the machine to produce Output
     pub production_ticks: u16,
-    /// Pointer to belt slot onto which this machine outputs items
+    /// Pointer to lane slot onto which this machine outputs items
     pub output_target: Option<LaneSlot>,
     pub output_item: Option<OutputItem>,
     pub input_items: Option<Vec<InputItem>>,
-    /// Pointer to belt slot from which this machine picks up items
+    /// Pointer to lane slot from which this machine picks up items
     pub input_source: Option<LaneSlot>,
 }
 
+/// The fields of a `Machine`. Fields that are left out stay `None`.
+#[derive(Default)]
+pub struct MachineParts {
+    pub production_ticks: u16,
+    pub output_target: Option<LaneSlot>,
+    pub output_item: Option<OutputItem>,
+    pub input_items: Option<Vec<InputItem>>,
+    pub input_source: Option<LaneSlot>,
+}
+
+impl Machine {
+    /// Fails unless the input fields (items and source) are both set or both unset, the same
+    /// holds for the output fields (item and target), and at least one side is set.
+    pub fn new(parts: MachineParts) -> Result<Self, String> {
+        if parts.input_items.is_some() != parts.input_source.is_some() {
+            return Err("input items and input source must be set together".to_string());
+        }
+        if parts.output_item.is_some() != parts.output_target.is_some() {
+            return Err("output item and output target must be set together".to_string());
+        }
+        if parts.input_items.is_none() && parts.output_item.is_none() {
+            return Err("machine has neither an input nor an output".to_string());
+        }
+        Ok(Self {
+            production_ticks: parts.production_ticks,
+            output_target: parts.output_target,
+            output_item: parts.output_item,
+            input_items: parts.input_items,
+            input_source: parts.input_source,
+        })
+    }
+}
+
+/// Which items an input accepts
+#[derive(Debug)]
+pub enum ItemFilter {
+    /// E.g. a delivery point
+    Any,
+    Only(Item),
+}
+
 pub struct InputItem {
-    pub item: Item,
+    pub item: ItemFilter,
     pub required_amount: u8,
     pub buffer_size: u8,
 }
@@ -39,10 +81,61 @@ pub struct Lane {
     pub length: u16,
 }
 
-// A single belt tile has 4 slots, the items move 1 slot per tick
+// A single lane tile has 4 slots, the items move 1 slot per tick
 #[derive(Clone, Copy)]
 pub struct LaneSlot {
-    /// BeltId is asigned by the synthesize function so that BeltState knows on which belt/lane it has to put the item
+    /// LaneId is assigned by the synthesize function so LaneState knows which lane to use.
     pub lane: LaneId,
     pub slot_on_lane: u16,
+}
+
+/// Prints a FlowGraph into cli
+pub fn print_flow_graph(flow_graph: &FlowGraph) {
+    // "lane 0 slot 4", or "-" if the machine isn't connected to a lane
+    let slot_text = |slot: &Option<LaneSlot>| match slot {
+        Some(slot) => format!("lane {} slot {}", slot.lane.0, slot.slot_on_lane),
+        None => "-".to_string(),
+    };
+
+    println!("{:─^40}", " Flow graph ");
+    println!("lanes: {}", flow_graph.lanes.len());
+    for (id, lane) in flow_graph.lanes.iter().enumerate() {
+        println!("  lane {id}: {} slots", lane.length);
+    }
+
+    println!("machines: {}", flow_graph.machines.len());
+    for (id, machine) in flow_graph.machines.iter().enumerate() {
+        // "-" if the machine has no input or output items
+        let input_items = match &machine.input_items {
+            Some(items) => items
+                .iter()
+                .map(|i| {
+                    format!(
+                        "{:?} x{} (buffer {})",
+                        i.item, i.required_amount, i.buffer_size
+                    )
+                })
+                .collect::<Vec<_>>()
+                .join(", "),
+            None => "-".to_string(),
+        };
+        let output_item = match &machine.output_item {
+            Some(o) => format!(
+                "{:?} x{} (buffer {})",
+                o.item, o.produced_amount, o.buffer_size
+            ),
+            None => "-".to_string(),
+        };
+
+        println!("  machine {id}: {} ticks", machine.production_ticks);
+        println!(
+            "    in:  {input_items} <- {}",
+            slot_text(&machine.input_source)
+        );
+        println!(
+            "    out: {output_item} -> {}",
+            slot_text(&machine.output_target)
+        );
+    }
+    println!("{:─^40}", "");
 }

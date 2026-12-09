@@ -1,16 +1,13 @@
-use crate::map::blueprint::Blueprint;
 use crate::map::level::Level;
 
 mod flow_graph;
 mod flow_state;
 mod ticks;
 
-pub use flow_graph::FlowGraph;
+mod synthesize;
 
-/// Compiles a Blueprint down to a FlowGraph
-pub fn synthesize(blueprint: &Blueprint) -> FlowGraph {
-    todo!()
-}
+pub use flow_graph::{FlowGraph, print_flow_graph};
+pub use synthesize::synthesize;
 
 /// Starts the tick simulation. Should run in a separate thread
 pub fn simulate(level: Level, flow_graph: FlowGraph) -> Result {
