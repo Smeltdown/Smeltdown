@@ -44,6 +44,9 @@ impl Machine {
         if parts.input_items.is_none() && parts.output_item.is_none() {
             return Err("machine has neither an input nor an output".to_string());
         }
+        if parts.production_ticks == 0 {
+            return Err("production_ticks must be at least 1".to_string());
+        }
         Ok(Self {
             production_ticks: parts.production_ticks,
             output_target: parts.output_target,
