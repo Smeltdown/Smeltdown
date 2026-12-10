@@ -40,14 +40,14 @@ fn start_production(machine: &Machine, state: &mut MachineState) {
         .zip(state.input_buffer.iter())
         .all(|(input_item, buffer)| buffer.stored_amount >= input_item.required_amount);
 
-    let buffer = match &machine.output_item {
+    let has_room = match &machine.output_item {
         Some(output) => {
             state.output_buffer.stored_amount + output.produced_amount <= output.buffer_size
         }
         None => true,
     };
 
-    if !(ingredients && buffer) {
+    if !(ingredients && has_room) {
         return;
     }
 
