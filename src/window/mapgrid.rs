@@ -1,6 +1,7 @@
-use crate::map::{Map, Tile};
+use crate::map::{Map, Tile, grid::Position};
 
 pub struct Cell {
+    pub position: Position,
     pub tile: Option<Tile>,
 }
 
@@ -15,14 +16,14 @@ impl MapGrid {
     pub fn new(width: usize, height: usize, map: &Map) -> Self {
         // Makes cells that have a tile if one exists in the same coordinates
         let mut cells = (0..height)
-            .map(|x| {
+            .map(|y| {
                 (0..width)
-                    .map(|y| Cell {
-                        tile: map
-                            .tiles
-                            .iter()
-                            .find(|t| t.pos.x as usize == x && t.pos.y as usize == y)
-                            .cloned(),
+                    .map(|x| Cell {
+                        position: Position {
+                            x: x as u16,
+                            y: y as u16,
+                        },
+                        tile: None,
                     })
                     .collect::<Vec<_>>()
             })
