@@ -28,7 +28,7 @@ impl FlowState {
             })
             .collect();
 
-        // Takes lanes from Graph and creates their slots according to lane length and assigns storage to them
+        // Takes lanes from Graph and creats their slots according to lane length and assigns storage to them
         let lanes = graph
             .lanes
             .iter()

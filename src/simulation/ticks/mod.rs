@@ -6,6 +6,7 @@ use crate::simulation::{FlowGraph, flow_state::FlowState};
 mod lane_ticks;
 mod machine_ticks;
 
+/// first ticks lanes then machines
 pub(super) fn tick(graph: &FlowGraph, state: &mut FlowState, delivered: &mut Vec<Item>) {
     debug_assert_eq!(graph.machines.len(), state.machines.len());
     debug_assert_eq!(graph.lanes.len(), state.lanes.len());
