@@ -1,8 +1,8 @@
 use ggez::graphics::{self, Color, DrawMode, DrawParam, Mesh, Rect, Text, TextFragment};
 use ggez::{Context, GameResult};
 
-use ggez::input::mouse::MouseButton;
 use ggez::input::keyboard::KeyCode;
+use ggez::input::mouse::MouseButton;
 
 use crate::generator;
 use crate::map::difficulty::Difficulty;
@@ -30,7 +30,7 @@ pub trait Screen {
         Ok(())
     }
 
-    /// Executes upon poping the screen
+    /// Executes upon popping the screen
     fn on_exit(&mut self, _ctx: &mut Context) -> GameResult {
         Ok(())
     }
@@ -62,7 +62,7 @@ pub trait Screen {
     }
 }
 
-pub struct MainMenuScreen; 
+pub struct MainMenuScreen;
 
 impl MainMenuScreen {
     pub fn new() -> Self {
@@ -72,16 +72,12 @@ impl MainMenuScreen {
 
 impl Screen for MainMenuScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape)
-
-        {
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
             return Ok(Some(StackCommand::Quit));
-        } 
-        if ctx.keyboard.is_key_just_pressed(KeyCode::Return)
-
-        {
-            return Ok(Some(StackCommand::Push(Box::new(BuildphaseScreen::new()))));   
-        } 
+        }
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Return) {
+            return Ok(Some(StackCommand::Push(Box::new(BuildphaseScreen::new()))));
+        }
 
         Ok(None)
     }
@@ -90,62 +86,57 @@ impl Screen for MainMenuScreen {
         // TODO: Add proper implementation
 
         Ok(())
-    } 
+    }
 
     fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
         let mut command = None;
 
         egui::CentralPanel::default()
-        .frame(egui::Frame::default().fill(egui::Color32::TRANSPARENT))
-        .show(ctx, |ui| {
-            ui.vertical_centered(|ui| {
-                ui.add_space(100.0);
+            .frame(egui::Frame::default().fill(egui::Color32::TRANSPARENT))
+            .show(ctx, |ui| {
+                ui.vertical_centered(|ui| {
+                    ui.add_space(100.0);
 
-                ui.heading(
-                    egui::RichText::new("Smeltdown")
-                    .size(40.0)
-                    .color(egui::Color32::WHITE)
-                );
-
-                ui.add_space(50.0);
-
-                if ui.add_sized(
-                    [200.0, 50.0],
-                    egui::Button::new("Start Game")
-                ).clicked() {
-                    command = Some(
-                        StackCommand::Push(
-                            Box::new(BuildphaseScreen::new())
-                        )
+                    ui.heading(
+                        egui::RichText::new("Smeltdown")
+                            .size(40.0)
+                            .color(egui::Color32::WHITE),
                     );
-                }
 
-                ui.add_space(30.0);
+                    ui.add_space(50.0);
 
-                if ui.button("Quit").clicked() {
-                    command = Some(
-                        StackCommand::Quit
-                    );
-                }
-                // This must be done to prevent a loading error for text that's sized 40
-                // Because of that we load all characters outside of the window
-                ui.add_space(3000.0);
+                    if ui
+                        .add_sized([200.0, 50.0], egui::Button::new("Start Game"))
+                        .clicked()
+                    {
+                        command = Some(StackCommand::Push(Box::new(BuildphaseScreen::new())));
+                    }
 
-                ui.heading(
-                    egui::RichText::new("ABCDEFGHIJKLMNOPQRSTUVWXYZ\
+                    ui.add_space(30.0);
+
+                    if ui.button("Quit").clicked() {
+                        command = Some(StackCommand::Quit);
+                    }
+                    // This must be done to prevent a loading error for text that's sized 40
+                    // Because of that we load all characters outside of the window
+                    ui.add_space(3000.0);
+
+                    ui.heading(
+                        egui::RichText::new(
+                            "ABCDEFGHIJKLMNOPQRSTUVWXYZ\
                                         abcdefghijklmnopqrstuvwxyz\
                                         0123456789\
-                                        !?.,:;-_(){}[]")
-                    .size(40.0)
-                    .color(egui::Color32::WHITE)
-                );
+                                        !?.,:;-_(){}[]",
+                        )
+                        .size(40.0)
+                        .color(egui::Color32::WHITE),
+                    );
+                });
             });
-        });
 
         command
     }
 }
-
 
 pub struct BuildphaseScreen {
     level: Level,
@@ -166,32 +157,27 @@ impl BuildphaseScreen {
             .frame(
                 egui::Frame::none()
                     .fill(egui::Color32::from_rgb(25, 30, 40))
-                    .inner_margin(egui::Margin::same(2.0))
+                    .inner_margin(egui::Margin::same(2.0)),
             )
             .show(ctx, |ui| {
                 ui.horizontal_centered(|ui| {
                     ui.add_space(85.0);
 
-                    self.tool_bar_button(ui, "Recipe Menu", BtnAction::OpenRecipeMenu,);
-                    self.tool_bar_button(ui, "Belt", BtnAction::BuildBelt,);
-                    self.tool_bar_button(ui, "Miner", BtnAction::BuildMiner,);
-                    self.tool_bar_button(ui, "Run", BtnAction::Run,);
+                    self.tool_bar_button(ui, "Recipe Menu", BtnAction::OpenRecipeMenu);
+                    self.tool_bar_button(ui, "Belt", BtnAction::BuildBelt);
+                    self.tool_bar_button(ui, "Miner", BtnAction::BuildMiner);
+                    self.tool_bar_button(ui, "Run", BtnAction::Run);
                 });
             });
     }
 
-    pub fn tool_bar_button(
-        &mut self,
-        ui: &mut egui::Ui,
-        label: &str,
-        act: BtnAction,
-    ) {
+    pub fn tool_bar_button(&mut self, ui: &mut egui::Ui, label: &str, act: BtnAction) {
         let selected = self.selected_action == act;
-        
-        if ui.add_sized(
-                    [150.0, 50.0],
-                    egui::Button::new(label)
-                ).clicked() {
+
+        if ui
+            .add_sized([150.0, 50.0], egui::Button::new(label))
+            .clicked()
+        {
             self.selected_action = act;
         }
     }
@@ -203,33 +189,20 @@ impl Screen for BuildphaseScreen {
     }
 
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape)
-
-        {
-            return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));   
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
+            return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));
         }
 
         match self.selected_action {
-            BtnAction::OpenRecipeMenu => {
-                return Ok(None)
-            }
+            BtnAction::OpenRecipeMenu => return Ok(None),
 
-            BtnAction::BuildBelt => {
-                return Ok(None)
-            }
+            BtnAction::BuildBelt => return Ok(None),
 
-            BtnAction::BuildMiner => {
-                return Ok(None)
-            }
+            BtnAction::BuildMiner => return Ok(None),
 
-            BtnAction::Run => {
-                return Ok(Some(StackCommand::Push(Box::new(RunScreen::new()))))
-            }
+            BtnAction::Run => return Ok(Some(StackCommand::Push(Box::new(RunScreen::new())))),
 
-            BtnAction::NoAct => {
-                return Ok(None)
-            }
-            
+            BtnAction::NoAct => return Ok(None),
         }
 
         Ok(None)
@@ -259,10 +232,8 @@ impl RunScreen {
 
 impl Screen for RunScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape)
-
-        {
-            return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));   
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
+            return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));
         }
 
         Ok(None)
@@ -285,12 +256,15 @@ impl Screen for RunScreen {
             .frame(
                 egui::Frame::none()
                     .fill(egui::Color32::from_rgb(25, 30, 40))
-                    .inner_margin(egui::Margin::same(2.0))
+                    .inner_margin(egui::Margin::same(2.0)),
             )
             .show(ctx, |ui| {
                 ui.horizontal_centered(|ui| {
                     ui.add_space(560.0);
-                    if ui.add_sized([150.0, 50.0], egui::Button::new("Stop")).clicked() {
+                    if ui
+                        .add_sized([150.0, 50.0], egui::Button::new("Stop"))
+                        .clicked()
+                    {
                         command = Some(StackCommand::Pop);
                     }
                 });
@@ -309,9 +283,8 @@ impl PauseScreen {
 
 impl Screen for PauseScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape)
-        {
-            return Ok(Some(StackCommand::Pop));   
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
+            return Ok(Some(StackCommand::Pop));
         }
 
         Ok(None)
@@ -328,65 +301,63 @@ impl Screen for PauseScreen {
     }
 
     fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
-    let mut command = None;
+        let mut command = None;
 
-    egui::CentralPanel::default()
-        .frame(egui::Frame::none())
-        .show(ctx, |ui| {
-            ui.centered_and_justified(|ui| {
-                egui::Frame::none()
-                    .fill(egui::Color32::from_rgba_unmultiplied(
-                        25, 30, 40, 245
-                    ))
-                    .stroke(egui::Stroke::new(
-                        1.5,
-                        egui::Color32::from_rgb(75, 85, 105)
-                    ))
-                    .inner_margin(egui::Margin::same(30.0))
-                    .show(ui, |ui| {
-                        ui.set_width(350.0);
+        egui::CentralPanel::default()
+            .frame(egui::Frame::none())
+            .show(ctx, |ui| {
+                ui.centered_and_justified(|ui| {
+                    egui::Frame::none()
+                        .fill(egui::Color32::from_rgba_unmultiplied(25, 30, 40, 245))
+                        .stroke(egui::Stroke::new(1.5, egui::Color32::from_rgb(75, 85, 105)))
+                        .inner_margin(egui::Margin::same(30.0))
+                        .show(ui, |ui| {
+                            ui.set_width(350.0);
 
-                        ui.vertical_centered(|ui| {
-                            ui.add_space(40.0);
+                            ui.vertical_centered(|ui| {
+                                ui.add_space(40.0);
 
-                            ui.heading(
-                                egui::RichText::new("Game Paused")
-                                    .size(40.0)
-                                    .color(egui::Color32::WHITE)
-                            );
+                                ui.heading(
+                                    egui::RichText::new("Game Paused")
+                                        .size(40.0)
+                                        .color(egui::Color32::WHITE),
+                                );
 
-                            ui.add_space(40.0);
+                                ui.add_space(40.0);
 
-                            if ui.add_sized(
-                                [200.0, 50.0],
-                                egui::Button::new("Resume")
-                            ).clicked() {
-                                command = Some(StackCommand::Pop);
-                            }
+                                if ui
+                                    .add_sized([200.0, 50.0], egui::Button::new("Resume"))
+                                    .clicked()
+                                {
+                                    command = Some(StackCommand::Pop);
+                                }
 
-                            ui.add_space(20.0);
+                                ui.add_space(20.0);
 
-                            if ui.add_sized(
-                                [200.0, 50.0],
-                                egui::Button::new("Return to Main Menu")
-                            ).clicked() {
-                                command = Some(StackCommand::ClearAndPush(
-                                    Box::new(MainMenuScreen::new())
-                                ));
-                            }
+                                if ui
+                                    .add_sized(
+                                        [200.0, 50.0],
+                                        egui::Button::new("Return to Main Menu"),
+                                    )
+                                    .clicked()
+                                {
+                                    command = Some(StackCommand::ClearAndPush(Box::new(
+                                        MainMenuScreen::new(),
+                                    )));
+                                }
 
-                            ui.add_space(20.0);
+                                ui.add_space(20.0);
 
-                            if ui.add_sized(
-                                [200.0, 50.0],
-                                egui::Button::new("Quit")
-                            ).clicked() {
-                                command = Some(StackCommand::Quit);
-                            }
+                                if ui
+                                    .add_sized([200.0, 50.0], egui::Button::new("Quit"))
+                                    .clicked()
+                                {
+                                    command = Some(StackCommand::Quit);
+                                }
+                            });
                         });
-                    });
+                });
             });
-        });
 
         command
     }
@@ -402,9 +373,8 @@ impl RecipeMenuScreen {
 
 impl Screen for RecipeMenuScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape)
-        {
-            return Ok(Some(StackCommand::Pop));   
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
+            return Ok(Some(StackCommand::Pop));
         }
 
         Ok(None)
@@ -431,10 +401,8 @@ impl ResultScreen {
 
 impl Screen for ResultScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape)
-
-        {
-            return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));   
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
+            return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));
         }
 
         Ok(None)
