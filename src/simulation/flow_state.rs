@@ -11,7 +11,7 @@ pub struct FlowState {
 impl FlowState {
     /// takes the machines and lanes and initializes their States
     pub fn new(graph: &FlowGraph) -> Self {
-        // Takes machines from Graph and creats a State for each one, in the same order
+        // Takes machines from Graph and creates a State for each one, in the same order
         let machines = graph
             .machines
             .iter()
@@ -28,7 +28,7 @@ impl FlowState {
             })
             .collect();
 
-        // Takes lanes from Graph and creats their slots according to lane length and assigns storage to them
+        // Takes lanes from Graph and creates their slots according to lane length and assigns memory to them
         let lanes = graph
             .lanes
             .iter()

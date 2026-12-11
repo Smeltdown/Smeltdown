@@ -2,7 +2,12 @@ use crate::items::Item;
 use crate::simulation::flow_graph::{ItemFilter, Machine};
 use crate::simulation::flow_state::{LaneState, MachineState};
 
-pub fn machine_tick(
+/// Machine tick goes through 4 steps per machine
+///
+/// For more details on the steps see the helper functions below
+///
+/// Order (pick up Items -> start production -> produce -> output items onto lane)
+pub(super) fn machine_tick(
     machine: &Machine,
     state: &mut MachineState,
     lanes: &mut [LaneState],
@@ -14,24 +19,27 @@ pub fn machine_tick(
     output_to_lane(machine, state, lanes);
 }
 
-/// Picks Items from lane and puts them into input_buffer if its a deliverypoint it also adds it to delivered
+/// Picks one item from the lane and puts it into input_buffer if its a delivery point it also adds it to delivered
 fn pick_from_lane(
     machine: &Machine,
     state: &mut MachineState,
     lane_state: &mut [LaneState],
     delivered: &mut Vec<Item>,
 ) {
+    // If machine has no input skip this function
     let (Some(source), Some(inputs)) = (machine.input_source, machine.input_items.as_deref())
     else {
         return;
     };
 
+    // simplification for v0.0.1 The machine only reads one lane slot
     let slot = &mut lane_state[source.lane.0 as usize].lane_slots[source.slot_on_lane as usize];
 
     let Some(item) = *slot else {
         return;
     };
 
+    // Checks if the item on the lane is one the inputs wants and accepts it if there is room in the buffer
     let Some(index) = inputs
         .iter()
         .zip(state.input_buffer.iter())
@@ -79,7 +87,7 @@ fn start_production(machine: &Machine, state: &mut MachineState) {
         return;
     }
 
-    // Subtracts the items needed to craft the output by the required_amount from the items inside the buffers stored_amount
+    // Consumes the items needed for one craft
     for (input_item, buffer) in inputs.iter().zip(state.input_buffer.iter_mut()) {
         buffer.stored_amount -= input_item.required_amount;
     }
@@ -87,23 +95,25 @@ fn start_production(machine: &Machine, state: &mut MachineState) {
     state.production_cycle_ticks = machine.production_ticks;
 }
 
-/// Continues an ongoing Production
+/// Continues an ongoing production, if finished move item to output_buffer
 fn produce(machine: &Machine, state: &mut MachineState) {
-    // 0 means that the machine is currently crafting nothing
+    // 0 means that the machine is currently idle
     if state.production_cycle_ticks == 0 {
         return;
     }
-    // Cant underflow because of the early return it makes sure that you dont subract from 0
+
+    // Cant underflow because of the early return it makes sure that the counter is at least 1
     state.production_cycle_ticks -= 1;
+
     if state.production_cycle_ticks == 0 {
         if let Some(output) = &machine.output_item {
-            // Cant overflow beacause production only started because there was enough room in the buffer
+            // Cant overflow because production only started because there was enough room in the buffer
             state.output_buffer.stored_amount += output.produced_amount;
         }
     }
 }
 
-/// Moves one Item from output_buffer to lane_slots if the slot is free
+/// Moves one item from output_buffer to lane_slots if the slot is free
 fn output_to_lane(machine: &Machine, state: &mut MachineState, lane_state: &mut [LaneState]) {
     if state.output_buffer.stored_amount == 0 {
         return;
