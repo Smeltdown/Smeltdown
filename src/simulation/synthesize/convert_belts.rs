@@ -4,8 +4,8 @@ use crate::map::grid::Position;
 use crate::simulation::flow_graph::{Lane, LaneId, LaneSlot};
 use std::collections::HashMap;
 
-/// Chains the blueprint's belt tiles into belts. Also returns the first slot of each belt tile
-/// on its belt.
+/// Chains the blueprint's belt tiles into lanes. Also returns the first slot of each belt tile
+/// on its lane.
 pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Lane>, HashMap<Position, LaneSlot>) {
     let belt_tiles: Vec<_> = blueprint
         .buildings
@@ -48,7 +48,7 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Lane>, HashMap<Posit
         }
         // Slots assigned so far; every tile adds 4
         let mut slot_count = 0;
-        // Walk the chain tile by tile in the belt direction
+        // Walk the chain tile by tile in the lane direction
         loop {
             lane_slot_by_tile.insert(
                 tile.position,
