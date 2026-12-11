@@ -1,6 +1,7 @@
 use ggez::event::{self, EventHandler};
 use ggez::graphics::{self, Canvas, Color, DrawMode, DrawParam, Mesh, Rect,  Text, TextFragment, PxScale};
 use ggez::input::mouse::MouseButton;
+use ggez::input::keyboard::{KeyCode, KeyInput};
 use ggez::{Context, GameResult};
 
 use ggegui::Gui;
@@ -86,6 +87,16 @@ impl EventHandler for GameState {
         self.screen_stack.draw(ctx, &mut canvas)?;
 
         canvas.finish(ctx)
+    }
+
+    // Musst be implemented, because the default request close when the Escape key gets pressed
+    fn key_down_event(
+        &mut self,
+        ctx: &mut Context,
+        input: KeyInput,
+        _repeated: bool,
+    ) -> GameResult {
+        Ok(())
     }
 }
 

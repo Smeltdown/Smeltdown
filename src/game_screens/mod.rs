@@ -72,10 +72,15 @@ impl MainMenuScreen {
 
 impl Screen for MainMenuScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape)
+
+        {
+            return Ok(Some(StackCommand::Quit));
+        } 
         if ctx.keyboard.is_key_just_pressed(KeyCode::Return)
 
         {
-            return Ok(Some(StackCommand::Push(Box::new(BuildphaseScreen::new()))));
+            return Ok(Some(StackCommand::Push(Box::new(BuildphaseScreen::new()))));   
         } 
 
         Ok(None)
@@ -90,7 +95,9 @@ impl Screen for MainMenuScreen {
     fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
         let mut command = None;
 
-        egui::CentralPanel::default().frame(egui::Frame::none()).show(ctx, |ui| {
+        egui::CentralPanel::default()
+        .frame(egui::Frame::default().fill(egui::Color32::TRANSPARENT))
+        .show(ctx, |ui| {
             ui.vertical_centered(|ui| {
                 ui.add_space(100.0);
 
@@ -120,6 +127,18 @@ impl Screen for MainMenuScreen {
                         StackCommand::Quit
                     );
                 }
+                // This must be done to prevent a loading error for text that's sized 40
+                // Because of that we load all characters outside of the window
+                ui.add_space(3000.0);
+
+                ui.heading(
+                    egui::RichText::new("ABCDEFGHIJKLMNOPQRSTUVWXYZ\
+                                        abcdefghijklmnopqrstuvwxyz\
+                                        0123456789\
+                                        !?.,:;-_(){}[]")
+                    .size(40.0)
+                    .color(egui::Color32::WHITE)
+                );
             });
         });
 
@@ -184,6 +203,12 @@ impl Screen for BuildphaseScreen {
     }
 
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape)
+
+        {
+            return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));   
+        }
+
         match self.selected_action {
             BtnAction::OpenRecipeMenu => {
                 return Ok(None)
@@ -233,7 +258,13 @@ impl RunScreen {
 }
 
 impl Screen for RunScreen {
-    fn update(&mut self, _ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+    fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape)
+
+        {
+            return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));   
+        }
+
         Ok(None)
     }
 
@@ -278,6 +309,11 @@ impl PauseScreen {
 
 impl Screen for PauseScreen {
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape)
+        {
+            return Ok(Some(StackCommand::Pop));   
+        }
+
         Ok(None)
     }
 
@@ -290,6 +326,70 @@ impl Screen for PauseScreen {
     fn draw_below(&self) -> bool {
         true
     }
+
+    fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
+    let mut command = None;
+
+    egui::CentralPanel::default()
+        .frame(egui::Frame::none())
+        .show(ctx, |ui| {
+            ui.centered_and_justified(|ui| {
+                egui::Frame::none()
+                    .fill(egui::Color32::from_rgba_unmultiplied(
+                        25, 30, 40, 245
+                    ))
+                    .stroke(egui::Stroke::new(
+                        1.5,
+                        egui::Color32::from_rgb(75, 85, 105)
+                    ))
+                    .inner_margin(egui::Margin::same(30.0))
+                    .show(ui, |ui| {
+                        ui.set_width(350.0);
+
+                        ui.vertical_centered(|ui| {
+                            ui.add_space(40.0);
+
+                            ui.heading(
+                                egui::RichText::new("Game Paused")
+                                    .size(40.0)
+                                    .color(egui::Color32::WHITE)
+                            );
+
+                            ui.add_space(40.0);
+
+                            if ui.add_sized(
+                                [200.0, 50.0],
+                                egui::Button::new("Resume")
+                            ).clicked() {
+                                command = Some(StackCommand::Pop);
+                            }
+
+                            ui.add_space(20.0);
+
+                            if ui.add_sized(
+                                [200.0, 50.0],
+                                egui::Button::new("Return to Main Menu")
+                            ).clicked() {
+                                command = Some(StackCommand::ClearAndPush(
+                                    Box::new(MainMenuScreen::new())
+                                ));
+                            }
+
+                            ui.add_space(20.0);
+
+                            if ui.add_sized(
+                                [200.0, 50.0],
+                                egui::Button::new("Quit")
+                            ).clicked() {
+                                command = Some(StackCommand::Quit);
+                            }
+                        });
+                    });
+            });
+        });
+
+        command
+    }
 }
 
 pub struct RecipeMenuScreen;
@@ -301,7 +401,12 @@ impl RecipeMenuScreen {
 }
 
 impl Screen for RecipeMenuScreen {
-    fn update(&mut self, _ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+    fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape)
+        {
+            return Ok(Some(StackCommand::Pop));   
+        }
+
         Ok(None)
     }
 
@@ -325,7 +430,13 @@ impl ResultScreen {
 }
 
 impl Screen for ResultScreen {
-    fn update(&mut self, _ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+    fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape)
+
+        {
+            return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));   
+        }
+
         Ok(None)
     }
 
