@@ -150,39 +150,13 @@ impl BuildphaseScreen {
                     .inner_margin(egui::Margin::same(2.0))
             )
             .show(ctx, |ui| {
-
                 ui.horizontal_centered(|ui| {
+                    ui.add_space(85.0);
 
-                    ui.label(
-                        egui::RichText::new("BUILD")
-                            .size(20.0)
-                            .strong()
-                            .color(egui::Color32::WHITE)
-                    );
-
-                    self.tool_bar_button(
-                        ui,
-                        "Recipe Menu",
-                        BtnAction::OpenRecipeMenu,
-                    );
-
-                    self.tool_bar_button(
-                        ui,
-                        "Belt",
-                     BtnAction::BuildBelt,
-                    );
-
-                    self.tool_bar_button(
-                        ui,
-                        "Miner",
-                        BtnAction::BuildMiner,
-                    );
-
-                    self.tool_bar_button(
-                        ui,
-                        "Run",
-                        BtnAction::Run,
-                    );
+                    self.tool_bar_button(ui, "Recipe Menu", BtnAction::OpenRecipeMenu,);
+                    self.tool_bar_button(ui, "Belt", BtnAction::BuildBelt,);
+                    self.tool_bar_button(ui, "Miner", BtnAction::BuildMiner,);
+                    self.tool_bar_button(ui, "Run", BtnAction::Run,);
                 });
             });
     }
@@ -194,7 +168,7 @@ impl BuildphaseScreen {
         act: BtnAction,
     ) {
         let selected = self.selected_action == act;
-
+        
         if ui.add_sized(
                     [150.0, 50.0],
                     egui::Button::new(label)
@@ -205,6 +179,10 @@ impl BuildphaseScreen {
 }
 
 impl Screen for BuildphaseScreen {
+    fn on_resume(&mut self) {
+        self.selected_action = BtnAction::NoAct;
+    }
+
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
         match self.selected_action {
             BtnAction::OpenRecipeMenu => {
@@ -267,6 +245,26 @@ impl Screen for RunScreen {
 
     fn draw_below(&self) -> bool {
         true
+    }
+
+    fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
+        let mut command = None;
+        egui::TopBottomPanel::bottom("Run_toolbar")
+            .exact_height(150.0)
+            .frame(
+                egui::Frame::none()
+                    .fill(egui::Color32::from_rgb(25, 30, 40))
+                    .inner_margin(egui::Margin::same(2.0))
+            )
+            .show(ctx, |ui| {
+                ui.horizontal_centered(|ui| {
+                    ui.add_space(560.0);
+                    if ui.add_sized([150.0, 50.0], egui::Button::new("Stop")).clicked() {
+                        command = Some(StackCommand::Pop);
+                    }
+                });
+            });
+        command
     }
 }
 
