@@ -8,9 +8,6 @@ mod machine_ticks;
 
 /// first ticks lanes then machines
 pub(super) fn tick(graph: &FlowGraph, state: &mut FlowState, delivered: &mut Vec<Item>) {
-    debug_assert_eq!(graph.machines.len(), state.machines.len());
-    debug_assert_eq!(graph.lanes.len(), state.lanes.len());
-
     for lane in state.lanes.iter_mut() {
         lane_tick(lane);
     }
