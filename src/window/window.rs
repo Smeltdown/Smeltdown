@@ -1,7 +1,12 @@
 use ggez::event::{self, EventHandler};
-use ggez::graphics::{self, Canvas, Color, DrawMode, DrawParam, Mesh, Rect,  Text, TextFragment, PxScale};
+use ggez::graphics::{
+    self, Canvas, Color, DrawMode, DrawParam, Mesh, PxScale, Rect, Text, TextFragment,
+};
+use ggez::input::keyboard::{KeyCode, KeyInput};
 use ggez::input::mouse::MouseButton;
 use ggez::{Context, GameResult};
+
+use ggegui::Gui;
 
 use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
@@ -85,10 +90,21 @@ impl EventHandler for GameState {
 
         canvas.finish(ctx)
     }
+
+    // Musst be implemented, because the default request close when the Escape key gets pressed
+    fn key_down_event(
+        &mut self,
+        ctx: &mut Context,
+        input: KeyInput,
+        _repeated: bool,
+    ) -> GameResult {
+        Ok(())
+    }
 }
 
 pub struct ScreenStack {
     stack: Vec<Box<dyn Screen>>,
+    gui: Gui,
 }
 
 impl ScreenStack {
@@ -98,6 +114,7 @@ impl ScreenStack {
 
         Ok(Self {
             stack: vec![initial_screen],
+            gui: Gui::new(ctx),
         })
     }
 
@@ -135,6 +152,29 @@ impl ScreenStack {
             self.apply_command(ctx, command)?;
         }
 
+        // egui part
+        let mut ui_command = None;
+
+        {
+            // begins egui-Frame
+            let gui_ctx = self.gui.ctx();
+
+            // build UI of the current screen
+            if let Some(screen) = self.stack.last_mut() {
+                ui_command = screen.ui(&gui_ctx);
+            }
+            // Since gui_ctx gets dropped around here,
+            // end_frame() gets triggerd.
+        }
+
+        // Input for the next egui-Frame gets updated
+        self.gui.update(ctx);
+
+        // Stack-Command executes  after the Screen-Borrow
+        if let Some(command) = ui_command {
+            self.apply_command(ctx, command)?;
+        }
+
         Ok(())
     }
 
@@ -155,6 +195,7 @@ impl ScreenStack {
         for screen in self.stack[first..].iter_mut() {
             screen.draw(canvas, ctx)?;
         }
+        canvas.draw(&self.gui, graphics::DrawParam::default());
 
         Ok(())
     }
