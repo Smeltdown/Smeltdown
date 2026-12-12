@@ -1,7 +1,11 @@
-use ggez::event::{self, EventHandler};
-use ggez::graphics::{self, Canvas, Color, DrawMode, DrawParam, Mesh, Rect,  Text, TextFragment, PxScale};
-use ggez::input::mouse::MouseButton;
+use ggez::event::EventHandler;
+use ggez::graphics::{
+    self, Canvas, Color, DrawMode, DrawParam, Mesh, PxScale, Rect, Text, TextFragment,
+};
+use ggez::input::keyboard::{KeyCode, KeyInput};
 use ggez::{Context, GameResult};
+
+use ggegui::Gui;
 
 use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
@@ -82,13 +86,29 @@ impl EventHandler for GameState {
         let mut canvas = graphics::Canvas::from_frame(ctx, Color::BLACK);
 
         self.screen_stack.draw(ctx, &mut canvas)?;
+        // Build egui UI
+        self.screen_stack.draw_ui(ctx)?;
+
+        // Render egui
+        canvas.draw(&self.screen_stack.gui, graphics::DrawParam::default());
 
         canvas.finish(ctx)
+    }
+
+    // Musst be implemented, because the default requests close when the Escape key gets pressed
+    fn key_down_event(
+        &mut self,
+        ctx: &mut Context,
+        input: KeyInput,
+        _repeated: bool,
+    ) -> GameResult {
+        Ok(())
     }
 }
 
 pub struct ScreenStack {
     stack: Vec<Box<dyn Screen>>,
+    gui: Gui,
 }
 
 impl ScreenStack {
@@ -96,8 +116,21 @@ impl ScreenStack {
     pub fn new(mut initial_screen: Box<dyn Screen>, ctx: &mut Context) -> GameResult<Self> {
         initial_screen.on_enter(ctx)?;
 
+        let mut gui = Gui::new(ctx);
+        // This must be done to prevent a loading error for text that's sized 40.
+        // This error only occurs on later screens.
+        // Laying out the text rasterizes all characters into the font atlas.
+        gui.ctx().fonts(|f| {
+            f.layout_no_wrap(
+                ('!'..='~').collect(),
+                egui::FontId::proportional(40.0),
+                egui::Color32::WHITE,
+            )
+        });
+
         Ok(Self {
             stack: vec![initial_screen],
+            gui,
         })
     }
 
@@ -154,6 +187,45 @@ impl ScreenStack {
         // Draws from bottom to top (order important!)
         for screen in self.stack[first..].iter_mut() {
             screen.draw(canvas, ctx)?;
+        }
+
+        Ok(())
+    }
+
+    pub fn draw_ui(&mut self, ctx: &mut Context) -> GameResult {
+        if self.stack.is_empty() {
+            return Ok(());
+        }
+
+        // Find lowest screen that allows drawing below
+        let mut first = self.stack.len() - 1;
+
+        while first > 0 && self.stack[first].draw_below() {
+            first -= 1;
+        }
+
+        let mut ui_command = None;
+
+        {
+            let gui_ctx = self.gui.ctx();
+
+            // Draw UI from bottom to top
+            for i in first..self.stack.len() {
+                let interactive = i == self.stack.len() - 1;
+
+                let command = self.stack[i].ui(&gui_ctx, interactive);
+
+                if command.is_some() {
+                    ui_command = command;
+                }
+            }
+        }
+
+        // Update egui input
+        self.gui.update(ctx);
+
+        if let Some(command) = ui_command {
+            self.apply_command(ctx, command)?;
         }
 
         Ok(())
