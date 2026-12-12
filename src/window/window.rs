@@ -91,7 +91,7 @@ impl EventHandler for GameState {
         canvas.finish(ctx)
     }
 
-    // Musst be implemented, because the default request close when the Escape key gets pressed
+    // Musst be implemented, because the default requests close when the Escape key gets pressed
     fn key_down_event(
         &mut self,
         ctx: &mut Context,
@@ -164,7 +164,7 @@ impl ScreenStack {
                 ui_command = screen.ui(&gui_ctx);
             }
             // Since gui_ctx gets dropped around here,
-            // end_frame() gets triggerd.
+            // end_frame() gets triggered.
         }
 
         // Input for the next egui-Frame gets updated
