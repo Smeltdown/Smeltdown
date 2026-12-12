@@ -87,6 +87,11 @@ impl EventHandler for GameState {
         let mut canvas = graphics::Canvas::from_frame(ctx, Color::BLACK);
 
         self.screen_stack.draw(ctx, &mut canvas)?;
+        // Build egui UI
+        self.screen_stack.draw_ui(ctx)?;
+
+        // Render egui
+        canvas.draw(&self.screen_stack.gui, graphics::DrawParam::default());
 
         canvas.finish(ctx)
     }
@@ -152,29 +157,6 @@ impl ScreenStack {
             self.apply_command(ctx, command)?;
         }
 
-        // egui part
-        let mut ui_command = None;
-
-        {
-            // begins egui-Frame
-            let gui_ctx = self.gui.ctx();
-
-            // build UI of the current screen
-            if let Some(screen) = self.stack.last_mut() {
-                ui_command = screen.ui(&gui_ctx);
-            }
-            // Since gui_ctx gets dropped around here,
-            // end_frame() gets triggered.
-        }
-
-        // Input for the next egui-Frame gets updated
-        self.gui.update(ctx);
-
-        // Stack-Command executes  after the Screen-Borrow
-        if let Some(command) = ui_command {
-            self.apply_command(ctx, command)?;
-        }
-
         Ok(())
     }
 
@@ -195,7 +177,45 @@ impl ScreenStack {
         for screen in self.stack[first..].iter_mut() {
             screen.draw(canvas, ctx)?;
         }
-        canvas.draw(&self.gui, graphics::DrawParam::default());
+
+        Ok(())
+    }
+
+    pub fn draw_ui(&mut self, ctx: &mut Context) -> GameResult {
+        if self.stack.is_empty() {
+            return Ok(());
+        }
+
+        // Find lowest screen that allows drawing below
+        let mut first = self.stack.len() - 1;
+
+        while first > 0 && self.stack[first].draw_below() {
+            first -= 1;
+        }
+
+        let mut ui_command = None;
+
+        {
+            let gui_ctx = self.gui.ctx();
+
+            // Draw UI from bottom to top
+            for i in first..self.stack.len() {
+                let interactive = i == self.stack.len() - 1;
+
+                let command = self.stack[i].ui(&gui_ctx, interactive);
+
+                if command.is_some() {
+                    ui_command = command;
+                }
+            }
+        }
+
+        // Update egui input
+        self.gui.update(ctx);
+
+        if let Some(command) = ui_command {
+            self.apply_command(ctx, command)?;
+        }
 
         Ok(())
     }

@@ -57,14 +57,14 @@ pub trait Screen {
     }
 
     /// Handles rendering of the (egui) UI-elements
-    fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
+    fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
         None
     }
 }
 
 pub struct LoadTextScreen;
 
-impl LoadTextScreen{
+impl LoadTextScreen {
     pub fn new() -> Self {
         Self
     }
@@ -79,7 +79,7 @@ impl Screen for LoadTextScreen {
         Ok(())
     }
 
-    fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
+    fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
         let mut command = Some(StackCommand::ClearAndPush(Box::new(MainMenuScreen::new())));
         egui::CentralPanel::default()
             .frame(egui::Frame::default().fill(egui::Color32::TRANSPARENT))
@@ -132,7 +132,7 @@ impl Screen for MainMenuScreen {
         Ok(())
     }
 
-    fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
+    fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
         let mut command = None;
 
         egui::CentralPanel::default()
@@ -181,23 +181,29 @@ impl BuildphaseScreen {
         }
     }
 
-    pub fn build_tool_bar(&mut self, ctx: &egui::Context) {
-        egui::TopBottomPanel::bottom("build_toolbar")
-            .exact_height(150.0)
-            .frame(
+    pub fn build_tool_bar(&mut self, ctx: &egui::Context, interactive: bool) {
+        egui::Area::new(egui::Id::new("build_toolbar"))
+            .order(egui::Order::Background)
+            .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, 0.0))
+            .show(ctx, |ui| {
                 egui::Frame::none()
                     .fill(egui::Color32::from_rgb(25, 30, 40))
-                    .inner_margin(egui::Margin::same(2.0)),
-            )
-            .show(ctx, |ui| {
-                ui.horizontal_centered(|ui| {
-                    ui.add_space(85.0);
+                    .inner_margin(egui::Margin::same(2.0))
+                    .show(ui, |ui| {
+                        ui.set_min_size(egui::vec2(ctx.screen_rect().width(), 150.0));
 
-                    self.tool_bar_button(ui, "Recipe Menu", BtnAction::OpenRecipeMenu);
-                    self.tool_bar_button(ui, "Belt", BtnAction::BuildBelt);
-                    self.tool_bar_button(ui, "Miner", BtnAction::BuildMiner);
-                    self.tool_bar_button(ui, "Run", BtnAction::Run);
-                });
+                        ui.set_max_size(egui::vec2(ctx.screen_rect().width(), 150.0));
+
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            ui.add_space(85.0);
+                            ui.add_enabled_ui(interactive, |ui| {
+                                self.tool_bar_button(ui, "Recipe Menu", BtnAction::OpenRecipeMenu);
+                                self.tool_bar_button(ui, "Belt", BtnAction::BuildBelt);
+                                self.tool_bar_button(ui, "Miner", BtnAction::BuildMiner);
+                                self.tool_bar_button(ui, "Run", BtnAction::Run);
+                            });
+                        });
+                    });
             });
     }
 
@@ -245,9 +251,9 @@ impl Screen for BuildphaseScreen {
         Ok(())
     }
 
-    fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
+    fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
         let mut command = None;
-        self.build_tool_bar(ctx);
+        self.build_tool_bar(ctx, interactive);
         command
     }
 }
@@ -279,26 +285,32 @@ impl Screen for RunScreen {
         true
     }
 
-    fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
+    fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
         let mut command = None;
-        egui::TopBottomPanel::bottom("Run_toolbar")
-            .exact_height(150.0)
-            .frame(
+        egui::Area::new(egui::Id::new("run_toolbar"))
+            .order(egui::Order::Middle)
+            .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, 0.0))
+            .show(ctx, |ui| {
                 egui::Frame::none()
                     .fill(egui::Color32::from_rgb(25, 30, 40))
-                    .inner_margin(egui::Margin::same(2.0)),
-            )
-            .show(ctx, |ui| {
-                ui.horizontal_centered(|ui| {
-                    ui.add_space(560.0);
-                    if ui
-                        .add_sized([150.0, 50.0], egui::Button::new("Stop"))
-                        .clicked()
-                    {
-                        command = Some(StackCommand::Pop);
-                    }
-                });
+                    .inner_margin(egui::Margin::same(2.0))
+                    .show(ui, |ui| {
+                        ui.set_min_size(egui::vec2(ctx.screen_rect().width(), 150.0));
+
+                        ui.set_max_size(egui::vec2(ctx.screen_rect().width(), 150.0));
+
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            ui.add_space(560.0);
+                            if ui
+                                .add_sized([150.0, 50.0], egui::Button::new("Stop"))
+                                .clicked()
+                            {
+                                command = Some(StackCommand::Pop);
+                            }
+                        });
+                    });
             });
+
         command
     }
 }
@@ -330,12 +342,23 @@ impl Screen for PauseScreen {
         true
     }
 
-    fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
+    fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
         let mut command = None;
 
-        egui::CentralPanel::default()
-            .frame(egui::Frame::none())
+        egui::Area::new(egui::Id::new("pause_overlay"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(egui::Pos2::ZERO)
             .show(ctx, |ui| {
+                let screen_size = ctx.screen_rect().size();
+
+                ui.set_min_size(screen_size);
+
+                ui.painter().rect_filled(
+                    egui::Rect::from_min_size(egui::Pos2::ZERO, screen_size),
+                    0.0,
+                    egui::Color32::from_black_alpha(150),
+                );
+
                 ui.centered_and_justified(|ui| {
                     egui::Frame::none()
                         .fill(egui::Color32::from_rgba_unmultiplied(25, 30, 40, 245))
