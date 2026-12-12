@@ -12,30 +12,27 @@ pub use flow_graph::{FlowGraph, print_flow_graph};
 pub use synthesize::synthesize;
 use ticks::tick;
 
+// MAX_TICKS is Minutes * seconds * ticks_per_second
+const MAX_TICKS: u32 = 10 * 60 * 60;
+
 /// Starts the tick simulation. Should run in a separate thread
 pub fn simulate(level: Level, flow_graph: FlowGraph) -> Result {
-    const DEBUG_TICKS: u32 = 600;
-
     let mut state = FlowState::new(&flow_graph);
-    let mut delivered: Vec<Item> = Vec::new();
-    let mut target_count: u32 = 0;
-    let mut all_count: u32 = 0;
 
-    for tick_number in 0..DEBUG_TICKS {
+    let mut delivered: Vec<Item> = Vec::new();
+
+    //v.0.0.1 only
+    let mut total_delivered: u32 = 0;
+
+    for _ in 0..MAX_TICKS {
         delivered.clear();
         tick(&flow_graph, &mut state, &mut delivered);
-        target_count += delivered
-            .iter()
-            .filter(|item| **item == level.target_item)
-            .count() as u32;
-        all_count += delivered.len() as u32;
-        println!("tick {tick_number}: {:?}", state.lanes[0].lane_slots)
+        total_delivered += delivered.len() as u32;
+        // v.0.0.1 only
+        if total_delivered >= level.target_per_minute as u32 {
+            return Result { result: (true) };
+        }
     }
-
-    println!(
-        "{DEBUG_TICKS} ticks, {all_count} items delivered, {target_count} x {:?} ",
-        level.target_item
-    );
 
     Result { result: false }
 }
