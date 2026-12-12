@@ -7,7 +7,7 @@ use crate::simulation::flow_state::{LaneState, MachineState};
 /// For more details on the steps see the helper functions below
 ///
 /// Order (pick up Items -> start production -> produce -> output items onto lane)
-pub(super) fn machine_tick(
+pub(super) fn tick_machine(
     machine: &Machine,
     state: &mut MachineState,
     lanes: &mut [LaneState],
@@ -64,7 +64,7 @@ fn pick_from_lane(
 
 /// Start new Production if all ingredients are present and there is still room in the output_buffer.
 fn start_production(machine: &Machine, state: &mut MachineState) {
-    if state.production_cycle_ticks != 0 {
+    if state.remaining_production_ticks != 0 {
         return;
     }
 
@@ -92,20 +92,20 @@ fn start_production(machine: &Machine, state: &mut MachineState) {
         buffer.stored_amount -= input_item.required_amount;
     }
 
-    state.production_cycle_ticks = machine.production_ticks;
+    state.remaining_production_ticks = machine.production_ticks;
 }
 
 /// Continues an ongoing production, if finished move item to output_buffer
 fn produce(machine: &Machine, state: &mut MachineState) {
     // 0 means that the machine is currently idle
-    if state.production_cycle_ticks == 0 {
+    if state.remaining_production_ticks == 0 {
         return;
     }
 
     // Cant underflow because of the early return it makes sure that the counter is at least 1
-    state.production_cycle_ticks -= 1;
+    state.remaining_production_ticks -= 1;
 
-    if state.production_cycle_ticks == 0 {
+    if state.remaining_production_ticks == 0 {
         if let Some(output) = &machine.output_item {
             // Cant overflow because production only started because there was enough room in the buffer
             state.output_buffer.stored_amount += output.produced_amount;

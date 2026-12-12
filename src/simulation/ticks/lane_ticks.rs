@@ -12,7 +12,7 @@ use crate::simulation::flow_state::LaneState;
 /// that means swap will swap slots (8,9),(7,8),(6,7),...,(0,1)
 ///
 /// Only works for single lanes as in v0.0.1 so no merged lanes
-pub(super) fn lane_tick(lane: &mut LaneState) {
+pub(super) fn tick_lane(lane: &mut LaneState) {
     let slots = &mut lane.lane_slots;
 
     let slots_length = slots.len();

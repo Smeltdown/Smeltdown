@@ -16,7 +16,7 @@ impl FlowState {
             .machines
             .iter()
             .map(|machine| MachineState {
-                production_cycle_ticks: 0,
+                remaining_production_ticks: 0,
                 output_buffer: OutputBuffer { stored_amount: 0 },
                 input_buffer: machine
                     .input_items
@@ -44,7 +44,8 @@ impl FlowState {
 #[derive(Clone, PartialEq, Eq, Hash)]
 // DeliveryPoint counts as a machine
 pub struct MachineState {
-    pub production_cycle_ticks: u16,
+    /// remaining ticks until the production of the item is finished at 0 the machine is idle
+    pub remaining_production_ticks: u16,
     pub output_buffer: OutputBuffer,
     pub input_buffer: Vec<InputBuffer>,
 }
