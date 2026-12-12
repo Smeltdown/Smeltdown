@@ -6,6 +6,7 @@ use crate::simulation::{FlowGraph, flow_state::FlowState};
 mod lane_ticks;
 mod machine_ticks;
 
+/// Ticks lanes then machines
 /// Lanes are ticked first because we want the items to move 1 slot per tick if machines ticks first
 /// and belt moves second the item will "skip" slot 0 and be at slot 1 at the start of the next tick
 
