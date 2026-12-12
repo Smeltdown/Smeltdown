@@ -1,14 +1,13 @@
-use ggez::event::{self, EventHandler};
+use ggez::event::EventHandler;
 use ggez::graphics::{
     self, Canvas, Color, DrawMode, DrawParam, Mesh, PxScale, Rect, Text, TextFragment,
 };
 use ggez::input::keyboard::{KeyCode, KeyInput};
-use ggez::input::mouse::MouseButton;
 use ggez::{Context, GameResult};
 
 use ggegui::Gui;
 
-use crate::game_screens::LoadTextScreen;
+use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
 use crate::window::stack_commands::StackCommand;
 
@@ -22,7 +21,7 @@ pub struct GameState {
 
 impl GameState {
     pub fn new(ctx: &mut Context, level: Level) -> GameResult<GameState> {
-        let initial_screen = Box::new(LoadTextScreen::new());
+        let initial_screen = Box::new(MainMenuScreen::new());
 
         let screen_stack = ScreenStack::new(initial_screen, ctx)?;
 
@@ -117,9 +116,21 @@ impl ScreenStack {
     pub fn new(mut initial_screen: Box<dyn Screen>, ctx: &mut Context) -> GameResult<Self> {
         initial_screen.on_enter(ctx)?;
 
+        let mut gui = Gui::new(ctx);
+        // This must be done to prevent a loading error for text that's sized 40.
+        // This error only occurs on later screens.
+        // Laying out the text rasterizes all characters into the font atlas.
+        gui.ctx().fonts(|f| {
+            f.layout_no_wrap(
+                ('!'..='~').collect(),
+                egui::FontId::proportional(40.0),
+                egui::Color32::WHITE,
+            )
+        });
+
         Ok(Self {
             stack: vec![initial_screen],
-            gui: Gui::new(ctx),
+            gui,
         })
     }
 
