@@ -62,6 +62,50 @@ pub trait Screen {
     }
 }
 
+pub struct LoadTextScreen;
+
+impl LoadTextScreen{
+    pub fn new() -> Self {
+        Self
+    }
+}
+
+impl Screen for LoadTextScreen {
+    fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+        Ok(None)
+    }
+
+    fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
+        Ok(())
+    }
+
+    fn ui(&mut self, ctx: &egui::Context) -> Option<StackCommand> {
+        let mut command = Some(StackCommand::ClearAndPush(Box::new(MainMenuScreen::new())));
+        egui::CentralPanel::default()
+            .frame(egui::Frame::default().fill(egui::Color32::TRANSPARENT))
+            .show(ctx, |ui| {
+                ui.vertical_centered(|ui| {
+                    // This must be done to prevent a loading error for text that's sized 40.
+                    // This error only occurs on later screens.
+                    // Because of that we load all characters outside of the window
+                    ui.add_space(4000.0);
+
+                    ui.heading(
+                        egui::RichText::new(
+                            "ABCDEFGHIJKLMNOPQRSTUVWXYZ\
+                            abcdefghijklmnopqrstuvwxyz\
+                            0123456789\
+                            !?.,:;-_(){}[]",
+                        )
+                        .size(40.0)
+                        .color(egui::Color32::WHITE),
+                    );
+                });
+            });
+        command
+    }
+}
+
 pub struct MainMenuScreen;
 
 impl MainMenuScreen {
@@ -117,20 +161,6 @@ impl Screen for MainMenuScreen {
                     if ui.button("Quit").clicked() {
                         command = Some(StackCommand::Quit);
                     }
-                    // This must be done to prevent a loading error for text that's sized 40
-                    // Because of that we load all characters outside of the window
-                    ui.add_space(3000.0);
-
-                    ui.heading(
-                        egui::RichText::new(
-                            "ABCDEFGHIJKLMNOPQRSTUVWXYZ\
-                                        abcdefghijklmnopqrstuvwxyz\
-                                        0123456789\
-                                        !?.,:;-_(){}[]",
-                        )
-                        .size(40.0)
-                        .color(egui::Color32::WHITE),
-                    );
                 });
             });
 

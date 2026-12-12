@@ -8,7 +8,7 @@ use ggez::{Context, GameResult};
 
 use ggegui::Gui;
 
-use crate::game_screens::MainMenuScreen;
+use crate::game_screens::LoadTextScreen;
 use crate::game_screens::Screen;
 use crate::window::stack_commands::StackCommand;
 
@@ -22,7 +22,7 @@ pub struct GameState {
 
 impl GameState {
     pub fn new(ctx: &mut Context, level: Level) -> GameResult<GameState> {
-        let initial_screen = Box::new(MainMenuScreen::new());
+        let initial_screen = Box::new(LoadTextScreen::new());
 
         let screen_stack = ScreenStack::new(initial_screen, ctx)?;
 
