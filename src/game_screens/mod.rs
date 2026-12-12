@@ -1,4 +1,5 @@
 use ggez::graphics::{self, Color, DrawMode, DrawParam, Mesh, Rect, Text, TextFragment};
+use ggez::winit::window;
 use ggez::{Context, GameResult};
 
 use ggez::input::keyboard::Key;
@@ -7,10 +8,13 @@ use ggez::winit::keyboard::NamedKey;
 
 use crate::generator;
 use crate::map::difficulty::Difficulty;
+use crate::map::grid::Position;
 use crate::map::level::{self, Level};
-use crate::window::mapgrid::MapGrid;
+use crate::window::mapgrid::MachineKind::Miner;
+use crate::window::mapgrid::Shape::Square;
+use crate::window::mapgrid::{Machine, MachineKind, MapGrid};
 use crate::window::stack_commands::StackCommand;
-use crate::window::window::draw_map;
+use crate::window::window::{TILE_SIZE, draw_machine, draw_map};
 
 pub trait Screen {
     /// Executes when the screen is active and has the update permission
@@ -121,7 +125,12 @@ impl BuildphaseScreen {
         Self {
             level,
             mapgrid,
-            run_button: Rect::new(650.0, 500.0, 140.0, 90.0),
+            run_button: Rect::new(
+                650.0, // X
+                500.0, // Y
+                140.0, // Width
+                90.0,  // Height
+            ),
         }
     }
 }
@@ -134,13 +143,29 @@ impl Screen for BuildphaseScreen {
             return Ok(Some(StackCommand::Push(Box::new(RunScreen::new()))));
         }
 
+        if ctx.mouse.button_just_pressed(MouseButton::Left) {
+            let grid_x = (mouse_pos.x / TILE_SIZE) as u16;
+            let grid_y = (mouse_pos.y / TILE_SIZE) as u16;
+
+            let machine = Machine::new(
+                Position {
+                    x: grid_x,
+                    y: grid_y,
+                },
+                Miner,
+                Square(2),
+            );
+
+            self.mapgrid.add_machine(machine);
+        }
+
         Ok(None)
     }
 
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
         // First the map
         draw_map(ctx, canvas, 100.0, &self.mapgrid)?;
-        // then the buttons
+
         let mouse_pos = ctx.mouse.position();
 
         let button_color = if self.run_button.contains(mouse_pos) {
@@ -148,6 +173,10 @@ impl Screen for BuildphaseScreen {
         } else {
             Color::from_rgb(50, 100, 200)
         };
+        // draws currently in grid placed machines
+        for machine in &self.mapgrid.machine {
+            draw_machine(ctx, canvas, machine, &self.mapgrid)?;
+        }
 
         let button = Mesh::new_rectangle(ctx, DrawMode::fill(), self.run_button, button_color)?;
         canvas.draw(&button, DrawParam::default());
