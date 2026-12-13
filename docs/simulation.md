@@ -12,6 +12,10 @@ FlowGraph    static, built once per run
 FlowState    per-tick state, changes during a run
  ├─ machines: Vec<MachineState>
  └─ lanes: Vec<LaneState>
+
+FlowView     UI-facing view of a FlowState, sent to the app after every tick
+ ├─ machines: Vec<MachineView>
+ └─ lanes: Vec<LaneView>
 ```
 
 Pipeline: the player's `Blueprint` is converted once into an abstract `FlowGraph`. `simulate` runs that graph against
@@ -26,7 +30,7 @@ per tick.
 - `simulate(Level, &Blueprint) -> SimulationHandle`: synthesizes the `Blueprint` and runs the `FlowGraph` tick by tick
   in
   a separate thread, checking it against the `Level`'s win condition (target item and rate). The app gets the state and
-  the result through the returned `SimulationHandle` (see `simulation_api.md` and `flow_view.md`).
+  the result through the returned `SimulationHandle` (see `simulation_api.md`).
 
 ## FlowGraph (`flow_graph.rs`)
 
@@ -48,3 +52,14 @@ The state of the simulation at the end of each tick. Internal simulation datatyp
     - A single (uncompiled) Belt Building has 4 slots.
     - This state has a single Box with all slots of a compiled (see FlowGraph) `Lane` explicitly (i.e. via
       Option<Item>)
+
+## FlowView (`flow_view.rs`)
+
+The UI-facing, read-only version of a `FlowState`, built after every tick and sent to the app (see
+`simulation_api.md`). Everything is precomputed (percentages are integers), so the UI does not have to interpret
+simulation internals. It only knows `Position`s; what is built there (e.g. the direction of a belt) is in the
+`Blueprint`.
+
+- `MachineView`: the `position`, the `progress` of the current production in percent (`0` while idle) and how full each
+  input and the output buffer are, in percent.
+- `LaneView`: the `positions` of the lane's tiles and the item in each slot. Slot `s` is on tile `positions[s / 4]`.
