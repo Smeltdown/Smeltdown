@@ -237,7 +237,7 @@ impl Screen for BuildphaseScreen {
                             y: grid_y,
                         },
                         Miner,
-                        Square(1),
+                        Square(2),
                         South,
                     );
 
