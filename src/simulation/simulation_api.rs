@@ -30,7 +30,9 @@ impl Drop for SimulationHandle {
 
 pub enum SimulationEvent {
     FlowView {
+        /// Which tick the attached `flow_view` shows
         tick_counter: u32,
+        /// Total of items delivered at the time of the attached `flow_view`
         /// TODO: replace the total of delivered items with items per minute
         delivered_amount: u32,
         flow_view: FlowView,
