@@ -23,16 +23,4 @@ impl Item {
             Item::Circuit => "Ci",
         }
     }
-
-    /// Legend entry, e.g. "Pf=iron plate"
-    pub fn legend(&self) -> String {
-        let name = match self {
-            Item::Ore(ore) => return ore.legend(),
-            Item::IronPlate => "iron plate",
-            Item::CopperPlate => "copper plate",
-            Item::Gear => "gear",
-            Item::Circuit => "circuit",
-        };
-        format!("{}={name}", self.short_name())
-    }
 }

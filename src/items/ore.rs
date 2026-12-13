@@ -17,15 +17,4 @@ impl Ore {
             Ore::Stone => "St",
         }
     }
-
-    /// Legend entry, e.g. "Fe=iron"
-    pub fn legend(&self) -> String {
-        let name = match self {
-            Ore::Iron => "iron",
-            Ore::Copper => "copper",
-            Ore::Coal => "coal",
-            Ore::Stone => "stone",
-        };
-        format!("{}={name}", self.short_name())
-    }
 }
