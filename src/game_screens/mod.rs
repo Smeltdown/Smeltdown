@@ -325,9 +325,34 @@ impl Screen for RunScreen {
                         ui.set_max_size(egui::vec2(ctx.screen_rect().width(), 150.0));
 
                         ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                            ui.add_space(560.0);
+                            // Seven equally wide buttons with the same gap between them and at both
+                            // edges
+                            let button_width = 100.0;
+                            let gap = ((ui.available_width() - 7.0 * button_width) / 8.0).max(0.0);
+                            ui.spacing_mut().item_spacing.x = gap;
+                            ui.add_space(0.0);
+
+                            // TODO: Fast-forward shouldn't be able to be undone, so disable other speed buttons if pressed
+                            ui.add_enabled_ui(interactive, |ui| {
+                                for (label, speed) in [
+                                    ("Pause", Speed::Paused),
+                                    ("0.5x", Speed::Half),
+                                    ("1x", Speed::Realtime),
+                                    ("2x", Speed::Double),
+                                    ("4x", Speed::Quadruple),
+                                    ("Fast-forward", Speed::Unlimited),
+                                ] {
+                                    let button =
+                                        egui::Button::new(label).selected(self.speed == speed);
+                                    if ui.add_sized([button_width, 50.0], button).clicked() {
+                                        self.speed = speed;
+                                        self.simulation.set_speed(speed);
+                                    }
+                                }
+                            });
+
                             if ui
-                                .add_sized([150.0, 50.0], egui::Button::new("Stop"))
+                                .add_sized([button_width, 50.0], egui::Button::new("Stop"))
                                 .clicked()
                             {
                                 command = Some(StackCommand::Pop);
