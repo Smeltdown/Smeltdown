@@ -108,9 +108,40 @@ impl MapGrid {
                 self.cells[y as usize][x as usize].machine = Some(self.machine.len());
             }
         }
-
+        println!("id: {}", id);
         self.machine.push(machine); // add machine to vector
 
         Ok(())
     }
+
+    pub fn remove_machine(&mut self, x: usize, y: usize) -> Result<(), String> {
+        if x >= self.width || y >= self.height {
+            return Err("attempt to remove outside of grid".to_string());
+        }
+
+        let machine_id = self.cells[y][x]
+            .machine
+            .ok_or_else(|| return "no machine at this position".to_string())?;
+
+        //remove machine index from grid
+        self.machine.remove(machine_id);
+
+        //remove machine from every cell it occupied and have every bigger index move one back
+        for row in &mut self.cells {
+            for cell in row {
+                if let Some(id) = cell.machine {
+                    if id == machine_id {
+                        cell.machine = None;
+                    } else if id > machine_id {
+                        cell.machine = Some(id - 1);
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
 }
+
+//(self.cells[y as usize][x as usize].machine.len() == id) {
+//                  self.cells[y as usize][x as usize].machine = None();
+//            }

@@ -197,14 +197,22 @@ impl Screen for BuildphaseScreen {
         }
         let mouse_pos = ctx.mouse.position();
 
+        let grid_x = (mouse_pos.x / TILE_SIZE) as u16;
+        let grid_y = (mouse_pos.y / TILE_SIZE) as u16;
+
+        if ctx.mouse.button_just_pressed(MouseButton::Right) {
+            if let Err(error) = self
+                .mapgrid
+                .remove_machine(grid_x as usize, grid_y as usize)
+            {
+                println!("Couldn't remove machine: {}", error)
+            }
+        }
         match self.selected_action {
             BtnAction::OpenRecipeMenu => return Ok(None),
 
             BtnAction::BuildBelt => {
                 if ctx.mouse.button_just_pressed(MouseButton::Left) {
-                    let grid_x = (mouse_pos.x / TILE_SIZE) as u16;
-                    let grid_y = (mouse_pos.y / TILE_SIZE) as u16;
-
                     let machine = Machine::new(
                         Position {
                             x: grid_x,
@@ -215,16 +223,13 @@ impl Screen for BuildphaseScreen {
                     );
 
                     if let Err(error) = self.mapgrid.add_machine(machine) {
-                        println!("Could not place belt: {}", error);
+                        println!("Couldn't place belt: {}", error);
                     }
                 }
             }
 
             BtnAction::BuildMiner => {
                 if ctx.mouse.button_just_pressed(MouseButton::Left) {
-                    let grid_x = (mouse_pos.x / TILE_SIZE) as u16;
-                    let grid_y = (mouse_pos.y / TILE_SIZE) as u16;
-
                     let machine = Machine::new(
                         Position {
                             x: grid_x,
@@ -235,7 +240,7 @@ impl Screen for BuildphaseScreen {
                     );
 
                     if let Err(error) = self.mapgrid.add_machine(machine) {
-                        println!("Could not place miner: {}", error);
+                        println!("Couldn't place miner: {}", error);
                     }
                 }
             }
