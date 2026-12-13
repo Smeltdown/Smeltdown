@@ -8,7 +8,7 @@ use crate::map::blueprint::Blueprint;
 use crate::map::difficulty::Difficulty;
 use crate::map::level::Level;
 use crate::simulation::{
-    FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
+    FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, print_flow_view, simulate,
 };
 use crate::window::stack_commands::StackCommand;
 use crate::window::window::draw_map;
@@ -302,6 +302,10 @@ impl Screen for RunScreen {
 
     fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
         // TODO: Draw `flow_view` onto the map using `blueprint` to find the building at each position
+
+        if let Some(flow_view) = &self.flow_view {
+            print_flow_view(flow_view, self.tick_counter);
+        }
 
         Ok(())
     }
