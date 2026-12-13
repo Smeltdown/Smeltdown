@@ -11,3 +11,16 @@ pub enum Item {
     Gear,
     Circuit,
 }
+
+impl Item {
+    /// 2-letter name for compact cli output
+    pub fn short_name(&self) -> &'static str {
+        match self {
+            Item::Ore(ore) => ore.short_name(),
+            Item::IronPlate => "Pf",
+            Item::CopperPlate => "Pc",
+            Item::Gear => "Ge",
+            Item::Circuit => "Ci",
+        }
+    }
+}
