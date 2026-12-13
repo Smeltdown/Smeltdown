@@ -6,7 +6,7 @@ use ggez::{Context, GameResult};
 
 use crate::generator;
 use crate::map::difficulty::Difficulty;
-use crate::map::grid::Direction::South;
+use crate::map::grid::Direction;
 use crate::map::grid::Position;
 use crate::map::level::Level;
 use crate::window::mapgrid::MachineKind::{Belt, Miner};
@@ -133,6 +133,7 @@ pub struct BuildphaseScreen {
     level: Level,
     selected_action: BtnAction,
     mapgrid: MapGrid,
+    direction: Direction,
 }
 
 impl BuildphaseScreen {
@@ -145,6 +146,7 @@ impl BuildphaseScreen {
             level: generator::generate_level("test", Difficulty::Easy),
             selected_action: BtnAction::NoAct,
             mapgrid,
+            direction: Direction::South,
         }
     }
 
@@ -208,6 +210,16 @@ impl Screen for BuildphaseScreen {
                 println!("Couldn't remove machine: {}", error)
             }
         }
+
+        if ctx.keyboard.is_key_just_pressed(KeyCode::R) {
+            match self.direction {
+                Direction::North => self.direction = Direction::East,
+                Direction::East => self.direction = Direction::South,
+                Direction::South => self.direction = Direction::West,
+                Direction::West => self.direction = Direction::North,
+            }
+        }
+
         match self.selected_action {
             BtnAction::OpenRecipeMenu => return Ok(None),
 
@@ -220,7 +232,7 @@ impl Screen for BuildphaseScreen {
                         },
                         Belt,
                         Square(1),
-                        South,
+                        self.direction,
                     );
 
                     if let Err(error) = self.mapgrid.add_machine(machine) {
@@ -238,7 +250,7 @@ impl Screen for BuildphaseScreen {
                         },
                         Miner,
                         Square(2),
-                        South,
+                        self.direction,
                     );
 
                     if let Err(error) = self.mapgrid.add_machine(machine) {
