@@ -51,7 +51,7 @@ pub fn print_flow_state(state: &FlowState, tick: u32) {
         .max()
         .unwrap_or(0)
         .max(81);
-    println!("{:─^width$}", format!(" Tick {tick:>5} "));
+    println!("{:─^width$}", format!(" FlowState: Tick {tick:>5} "));
     for (id, lane) in state.lanes.iter().enumerate() {
         // Every slot is 2 characters wide, "--" is an empty slot
         let slots = lane
