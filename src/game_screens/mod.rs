@@ -307,6 +307,8 @@ impl Screen for RunScreen {
     fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
         // TODO: Draw `flow_view` onto the map using `blueprint` to find the building at each position
 
+        // TODO: Implement interpolation (e.g. bridge the 4 lane positions into a smooth animation) e.g. using previous FlowViews
+
         if let Some(flow_view) = &self.flow_view {
             print_flow_view(flow_view, self.tick_counter);
         }
