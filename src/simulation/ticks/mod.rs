@@ -1,7 +1,7 @@
 use crate::items::Item;
 use crate::simulation::ticks::lane_ticks::tick_lane;
 use crate::simulation::ticks::machine_ticks::tick_machine;
-use crate::simulation::{FlowGraph, flow_state::FlowState};
+use crate::simulation::{flow_graph::FlowGraph, flow_state::FlowState};
 
 mod lane_ticks;
 mod machine_ticks;

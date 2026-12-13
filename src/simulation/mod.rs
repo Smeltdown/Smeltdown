@@ -1,4 +1,5 @@
 use crate::items::Item;
+use crate::map::blueprint::Blueprint;
 use crate::map::level::Level;
 use crate::simulation::flow_state::FlowState;
 
@@ -8,15 +9,17 @@ mod ticks;
 
 mod synthesize;
 
-pub use flow_graph::{FlowGraph, print_flow_graph};
-pub use synthesize::synthesize;
+use flow_graph::print_flow_graph;
+use synthesize::synthesize;
 use ticks::tick;
 
 // MAX_TICKS is Minutes * seconds * ticks_per_second
 const MAX_TICKS: u32 = 10 * 60 * 60;
 
 /// Starts the tick simulation. Should run in a separate thread
-pub fn simulate(level: Level, flow_graph: FlowGraph) -> Result {
+pub fn simulate(level: Level, blueprint: &Blueprint) -> Result {
+    let flow_graph = synthesize(blueprint);
+    print_flow_graph(&flow_graph);
     let mut state = FlowState::new(&flow_graph);
 
     let mut delivered: Vec<Item> = Vec::new();
