@@ -12,16 +12,16 @@ use std::collections::HashMap;
 
 /// Compiles a Blueprint down to a FlowGraph
 pub fn synthesize(blueprint: &Blueprint) -> FlowGraph {
-    // belts: list of all compiled belts
-    // belt_slot_by_tile: used below by machines, not part of the final FlowGraph
-    let (belts, belt_slot_by_tile) = compress_belts(blueprint);
+    // lanes: list of all compiled lanes
+    // lane_slot_by_tile: used below by machines, not part of the final FlowGraph
+    let (lanes, lane_slot_by_tile) = compress_belts(blueprint);
 
     // Every miner building that is connected to a belt becomes a machine
     let miner_machines = blueprint
         .buildings
         .iter()
         .filter_map(|building| match building {
-            Building::Miner(miner) => miner_to_machine(miner, &belt_slot_by_tile),
+            Building::Miner(miner) => miner_to_machine(miner, &lane_slot_by_tile),
             _ => None,
         });
 
@@ -49,12 +49,12 @@ pub fn synthesize(blueprint: &Blueprint) -> FlowGraph {
                 map_tile.pos,
                 direction,
                 &belt_tile_at,
-                &belt_slot_by_tile,
+                &lane_slot_by_tile,
             ));
         }
     }
 
     let machines = miner_machines.chain(delivery_machines).collect();
 
-    FlowGraph { machines, belts }
+    FlowGraph { machines, lanes }
 }
