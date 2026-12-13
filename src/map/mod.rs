@@ -15,6 +15,26 @@ pub enum TileKind {
     Ore(Ore),
 }
 
+impl TileKind {
+    /// 2-letter name for compact cli output
+    pub fn short_name(&self) -> &'static str {
+        match self {
+            TileKind::Rock => "Rk",
+            TileKind::DeliveryPoint => "Dp",
+            TileKind::Ore(ore) => ore.short_name(),
+        }
+    }
+
+    /// Legend entry, e.g. "Rk=rock"
+    pub fn legend(&self) -> String {
+        match self {
+            TileKind::Rock => format!("{}=rock", self.short_name()),
+            TileKind::DeliveryPoint => format!("{}=delivery", self.short_name()),
+            TileKind::Ore(ore) => ore.legend(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Tile {
     pub kind: TileKind,
