@@ -31,7 +31,10 @@ pub fn print_map(map: &Map) {
             kinds.push(tile.kind);
         }
     }
-    let legend = kinds.iter().map(|kind| format!("{}={kind:?}", kind.short_name())).collect::<Vec<_>>();
+    let legend = kinds
+        .iter()
+        .map(|kind| format!("{}={kind:?}", kind.short_name()))
+        .collect::<Vec<_>>();
     println!("\nLegend: {};  .=empty", legend.join(";  "));
     println!("{:─^40}", "");
 }
