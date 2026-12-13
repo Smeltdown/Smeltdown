@@ -1,8 +1,7 @@
-use ggez::graphics::{self, Color, DrawMode, DrawParam, Mesh, Rect, Text, TextFragment};
+use ggez::graphics::{self};
 use ggez::{Context, GameResult};
 
 use ggez::input::keyboard::KeyCode;
-use ggez::input::mouse::MouseButton;
 
 use crate::generator;
 use crate::map::difficulty::Difficulty;
@@ -61,7 +60,6 @@ pub trait Screen {
         None
     }
 }
-
 
 pub struct MainMenuScreen;
 
