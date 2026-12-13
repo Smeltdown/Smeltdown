@@ -79,8 +79,8 @@ pub fn draw_machine(
     mapgrid: &MapGrid,
 ) -> GameResult {
     let color = match machine.kind {
-        MachineKind::Belt => (Color::from_rgb(70, 20, 20)),
-        MachineKind::Miner => (Color::from_rgb(40, 10, 20)),
+        MachineKind::Belt => (Color::from_rgb(70, 70, 70)),
+        MachineKind::Miner => (Color::from_rgb(70, 10, 20)),
     };
     let (width, height) = match machine.shape {
         Shape::Square(size) => (size, size),

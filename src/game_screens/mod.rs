@@ -7,6 +7,7 @@ use ggez::input::mouse::MouseButton;
 
 use crate::generator;
 use crate::map::difficulty::Difficulty;
+use crate::map::grid::Direction::South;
 use crate::map::grid::Position;
 use crate::map::level::{self, Level};
 use crate::window::mapgrid::MachineKind::{Belt, Miner};
@@ -220,6 +221,7 @@ impl Screen for BuildphaseScreen {
                         },
                         Belt,
                         Square(1),
+                        South,
                     );
 
                     if let Err(error) = self.mapgrid.add_machine(machine) {
@@ -237,6 +239,7 @@ impl Screen for BuildphaseScreen {
                         },
                         Miner,
                         Square(1),
+                        South,
                     );
 
                     if let Err(error) = self.mapgrid.add_machine(machine) {

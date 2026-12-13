@@ -1,4 +1,7 @@
-use crate::map::{Map, Tile, TileKind, grid::Position};
+use crate::map::{
+    Map, Tile, TileKind,
+    grid::{Direction, Position},
+};
 
 pub struct Cell {
     pub pos: Position,
@@ -10,6 +13,7 @@ pub struct Machine {
     pub pos: Position,
     pub kind: MachineKind,
     pub shape: Shape,
+    pub direction: Direction,
 }
 
 pub enum MachineKind {
@@ -29,8 +33,13 @@ pub struct MapGrid {
 }
 
 impl Machine {
-    pub fn new(pos: Position, kind: MachineKind, shape: Shape) -> Self {
-        Self { pos, kind, shape }
+    pub fn new(pos: Position, kind: MachineKind, shape: Shape, direction: Direction) -> Self {
+        Self {
+            pos,
+            kind,
+            shape,
+            direction,
+        }
     }
 }
 
@@ -68,7 +77,7 @@ impl MapGrid {
             machine: Vec::new(),
         }
     }
-    pub fn add_machine(&mut self, machine: Machine) -> Result<(), String> {
+    pub fn add_machine(&mut self, machine: Machine) -> Result<bool, String> {
         let id = self.machine.len();
 
         let x: u16 = machine.pos.x;
@@ -81,7 +90,7 @@ impl MapGrid {
 
         if machine.pos.x + width > self.width as u16 || machine.pos.y + height > self.height as u16
         {
-            return Err("Machine is out of bounds".to_string());
+            return Ok(false);
         }
 
         for y in machine.pos.y..machine.pos.y + height {
@@ -108,10 +117,15 @@ impl MapGrid {
                 self.cells[y as usize][x as usize].machine = Some(self.machine.len());
             }
         }
-        println!("id: {}", id);
+
+        // prints new machine's attributes
+        println!(
+            "id: {}, x: {}, y: {}, dir: {:#?}",
+            id, x, y, machine.direction
+        );
         self.machine.push(machine); // add machine to vector
 
-        Ok(())
+        Ok(true)
     }
 
     pub fn remove_machine(&mut self, x: usize, y: usize) -> Result<(), String> {
