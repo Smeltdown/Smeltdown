@@ -28,5 +28,5 @@ fn main() {
 
     let gamestate = GameState::new(&mut ctx, level).expect("failed gamestate");
 
-    event::run(ctx, event_loop, gamestate).expect("failed event::run");
+    event::run(ctx, event_loop, gamestate);
 }
