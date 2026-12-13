@@ -43,7 +43,7 @@ pub fn simulate(level: Level, blueprint: &Blueprint) -> SimulationHandle {
         flow_view: FlowView::new(&flow_graph, &state),
     });
 
-    let speed = Arc::new(Mutex::new(Speed::Realtime));
+    let speed = Arc::new(Mutex::new(Speed::default()));
     let stop_requested = Arc::new(AtomicBool::new(false));
 
     std::thread::spawn({

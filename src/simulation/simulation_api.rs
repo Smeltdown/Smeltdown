@@ -40,11 +40,13 @@ pub enum SimulationEvent {
 
 /// How fast the simulation runs. Everything except `Unlimited` is paced to wall-clock time and
 /// sends a `FlowView` for every tick to the UI.
-#[derive(Clone, Copy)]
+/// The default is `Realtime`, which every run starts at.
+#[derive(Clone, Copy, Default)]
 pub enum Speed {
     /// No ticks until the speed changes. The state stays as it is.
     Paused,
     Half,
+    #[default]
     Realtime,
     Double,
     Quadruple,
