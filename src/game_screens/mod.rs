@@ -1,18 +1,17 @@
-use ggez::graphics::{self, Color, DrawMode, DrawParam, Mesh, Rect, Text, TextFragment};
-use ggez::winit::window;
-use ggez::{Context, GameResult};
+use ggez::graphics::{self};
 
 use ggez::input::keyboard::KeyCode;
 use ggez::input::mouse::MouseButton;
+use ggez::{Context, GameResult};
 
 use crate::generator;
 use crate::map::difficulty::Difficulty;
 use crate::map::grid::Direction::South;
 use crate::map::grid::Position;
-use crate::map::level::{self, Level};
+use crate::map::level::Level;
 use crate::window::mapgrid::MachineKind::{Belt, Miner};
 use crate::window::mapgrid::Shape::Square;
-use crate::window::mapgrid::{Machine, MachineKind, MapGrid};
+use crate::window::mapgrid::{Machine, MapGrid};
 use crate::window::stack_commands::StackCommand;
 use crate::window::window::{TILE_SIZE, draw_machine, draw_map};
 

@@ -1,12 +1,11 @@
 pub mod hardcoded_level;
 
 use crate::buildings::Building;
-use crate::items::ore::Ore;
+use crate::map::Map;
 use crate::map::blueprint::Blueprint;
 use crate::map::difficulty::Difficulty;
 use crate::map::grid::{Direction, Position};
 use crate::map::level::Level;
-use crate::map::{Map, TileKind};
 use hardcoded_level::hardcoded_level;
 
 /// Stub: only records `seed` and `difficulty`, always returns the same 8 × 4 map
@@ -18,21 +17,22 @@ pub fn generate_level(seed: &str, difficulty: Difficulty) -> Level {
 /// Prints the tiles of a map into cli
 pub fn print_map(map: &Map) {
     println!("{:─^40}", " Map ");
-    print_grid(map.width, map.height, 1, |position| {
+    print_grid(map.width, map.height, 2, |position| {
         match map.tiles.iter().find(|t| t.pos == position) {
-            None => ".",
-            Some(t) => match t.kind {
-                TileKind::Rock => "R",
-                TileKind::DeliveryPoint => "D",
-                TileKind::Ore(Ore::Iron) => "I",
-                TileKind::Ore(Ore::Copper) => "C",
-                TileKind::Ore(Ore::Coal) => "L",
-                TileKind::Ore(Ore::Stone) => "S",
-            },
+            None => ". ",
+            Some(t) => t.kind.short_name(),
         }
         .to_string()
     });
-    println!("\nLegend: I=iron;  C=copper;  L=coal;  S=stone;  R=rock;  D=delivery;  .=empty");
+    // Only the tile kinds that are on the map
+    let mut kinds = Vec::new();
+    for tile in &map.tiles {
+        if !kinds.contains(&tile.kind) {
+            kinds.push(tile.kind);
+        }
+    }
+    let legend = kinds.iter().map(|kind| format!("{}={kind:?}", kind.short_name())).collect::<Vec<_>>();
+    println!("\nLegend: {};  .=empty", legend.join(";  "));
     println!("{:─^40}", "");
 }
 

@@ -2,7 +2,7 @@ use ggez::event::EventHandler;
 use ggez::graphics::{
     self, Canvas, Color, DrawMode, DrawParam, Mesh, PxScale, Rect, Text, TextFragment,
 };
-use ggez::input::keyboard::{KeyCode, KeyInput};
+use ggez::input::keyboard::KeyInput;
 use ggez::{Context, GameResult};
 
 use ggegui::Gui;
