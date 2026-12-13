@@ -37,7 +37,8 @@ pub struct MachineParts {
 
 impl Machine {
     /// Fails unless the input fields (items and source) are both set or both unset, the same
-    /// holds for the output fields (item and target), and at least one side is set.
+    /// holds for the output fields (item and target), at least one side is set, and
+    /// `production_ticks` and every `buffer_size` are not 0.
     pub fn new(parts: MachineParts) -> Result<Self, String> {
         if parts.input_items.is_some() != parts.input_source.is_some() {
             return Err("input items and input source must be set together".to_string());
@@ -49,7 +50,16 @@ impl Machine {
             return Err("machine has neither an input nor an output".to_string());
         }
         if parts.production_ticks == 0 {
-            return Err("production_ticks must be at least 1".to_string());
+            return Err("production_ticks cannot be 0".to_string());
+        }
+        if parts
+            .input_items
+            .iter()
+            .flatten()
+            .any(|i| i.buffer_size == 0)
+            || parts.output_item.iter().any(|o| o.buffer_size == 0)
+        {
+            return Err("buffer_size cannot be 0".to_string());
         }
         Ok(Self {
             position: parts.position,
