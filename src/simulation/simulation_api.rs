@@ -1,4 +1,4 @@
-use super::{FlowView, Result};
+use super::{FlowView, SimulationResult};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::Receiver;
 use std::sync::{Arc, Mutex};
@@ -35,7 +35,7 @@ pub enum SimulationEvent {
         delivered_amount: u32,
         flow_view: FlowView,
     },
-    SimulationResult(Result),
+    SimulationResult(SimulationResult),
 }
 
 /// How fast the simulation runs. Everything except `Unlimited` is paced to wall-clock time and

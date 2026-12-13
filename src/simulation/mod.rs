@@ -148,7 +148,7 @@ fn simulation_thread(
 }
 
 /// Returns the result of the simulation
-pub struct Result {
+pub struct SimulationResult {
     /// Whether the factory reached the target rate of the Level successfully
     pub result: bool,
 }
