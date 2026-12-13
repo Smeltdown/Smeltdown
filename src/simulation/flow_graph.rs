@@ -109,31 +109,43 @@ pub fn print_flow_graph(flow_graph: &FlowGraph) {
         let input_items = match &machine.input_items {
             Some(items) => items
                 .iter()
-                .map(|i| {
-                    format!(
-                        "{:?} x{} (buffer {})",
-                        i.item, i.required_amount, i.buffer_size
-                    )
-                })
+                .map(|i| format!("{} {:?}", i.required_amount, i.item))
                 .collect::<Vec<_>>()
-                .join(", "),
+                .join("; "),
             None => "-".to_string(),
         };
         let output_item = match &machine.output_item {
-            Some(o) => format!(
-                "{:?} x{} (buffer {})",
-                o.item, o.produced_amount, o.buffer_size
-            ),
+            Some(o) => format!("{} {:?}", o.produced_amount, o.item),
             None => "-".to_string(),
         };
+        // " (buffer 2, 3)", or nothing if there are no items
+        let buffer_text = |sizes: Vec<String>| match sizes.is_empty() {
+            true => String::new(),
+            false => format!(" (buffer {})", sizes.join(", ")),
+        };
+        let input_buffer = buffer_text(
+            machine
+                .input_items
+                .iter()
+                .flatten()
+                .map(|i| i.buffer_size.to_string())
+                .collect(),
+        );
+        let output_buffer = buffer_text(
+            machine
+                .output_item
+                .iter()
+                .map(|o| o.buffer_size.to_string())
+                .collect(),
+        );
 
         println!("  machine {id}: {} ticks", machine.production_ticks);
         println!(
-            "    in:  {input_items} <- {}",
+            "    inputs{input_buffer}: {input_items} <- {}",
             slot_text(&machine.input_source)
         );
         println!(
-            "    out: {output_item} -> {}",
+            "    output{output_buffer}: {output_item} -> {}",
             slot_text(&machine.output_target)
         );
     }
