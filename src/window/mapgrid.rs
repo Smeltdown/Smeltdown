@@ -102,11 +102,16 @@ impl MapGrid {
                     // doesn't allow machines to have overlap
                 }
                 if let Some(tile) = &self.cells[y as usize][x as usize].tile {
-                    // doesn't allow placement on Deliverypoint
+                    // doesn't allow placement on Deliverypoint and rock
 
                     if tile.kind == TileKind::DeliveryPoint {
                         return Err("Can't place machine on delivery point".to_string());
                         // doesn't allow placement on Deliverypoint
+                    }
+
+                    if tile.kind == TileKind::Rock {
+                        return Err("Can't place machine on rock".to_string());
+                        // doesn't allow placement on rock
                     }
                 }
             }
