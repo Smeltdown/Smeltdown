@@ -275,7 +275,11 @@ impl RunScreen {
                     self.delivered_amount = delivered_amount;
                     self.flow_view = Some(flow_view);
                 }
-                SimulationEvent::SimulationResult(result) => self.result = Some(result),
+                SimulationEvent::SimulationResult(result) => {
+                    // TODO: Show result screen to player
+                    println!("reached target: {}", result.result);
+                    self.result = Some(result);
+                }
             }
         }
     }
