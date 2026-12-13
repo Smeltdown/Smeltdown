@@ -5,11 +5,13 @@ use crate::simulation::flow_state::FlowState;
 
 mod flow_graph;
 mod flow_state;
+mod flow_view;
 mod ticks;
 
 mod synthesize;
 
 use flow_graph::print_flow_graph;
+use flow_view::{FlowView, print_flow_view};
 use synthesize::synthesize;
 use ticks::tick;
 
@@ -30,7 +32,8 @@ pub fn simulate(level: Level, blueprint: &Blueprint) -> Result {
     for tick_number in 0..MAX_TICKS {
         delivered.clear();
         tick(&flow_graph, &mut state, &mut delivered);
-        flow_state::print_flow_state(&state, tick_number);
+        // flow_state::print_flow_state(&state, tick_number);
+        print_flow_view(&FlowView::new(&flow_graph, &state), tick_number);
         total_delivered += delivered.len() as u32;
         // Simplification for v.0.0.1 only
         if total_delivered >= level.target_per_minute as u32 {
