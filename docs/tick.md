@@ -54,7 +54,7 @@ Executes 4 steps for each machine, in this order:
 1. `pick_from_lane`: takes one `item` from the `lane` slot the machine reads from into a fitting input buffer. Does
    nothing if the machine has no input, the `slot` is empty, no input accepts the `item`, or the buffer is full.
    A delivery point also pushes the `item` to `delivered`.
-2. `start_production`: starts a craft if the machine is idle (`remaining_production_ticks == 0`), all ingredients are in
+2. `start_production`: starts a new production cycle if the machine is idle (`remaining_production_ticks == 0`), all ingredients are in
    the input buffers and the output buffer has room for the result. Consumes the ingredients.
    A Miner always passes the `has_all_ingredients` check because it has no input.
 3. `produce`: counts `remaining_production_ticks` down by one. When it reaches 0 the craft is finished and the result is
@@ -62,4 +62,4 @@ Executes 4 steps for each machine, in this order:
 4. `output_to_lane`: moves one `item` from the output buffer onto the `lane` slot the machine outputs to, if that
    `slot` is free and the output buffer has an item. Does nothing if the machine has no output.
 
-`remaining_production_ticks` counts down, so `0` means idle and no extra variable is needed.
+`remaining_production_ticks` counts down, so `0` means idle and no extra variable for an idle state is needed.
