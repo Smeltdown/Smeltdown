@@ -50,8 +50,12 @@ pub fn simulate(level: Level, blueprint: &Blueprint) -> SimulationHandle {
         let stop_requested = stop_requested.clone();
         move || {
             simulation_thread(
-                flow_graph,
-                state,
+                SimulationVars {
+                    flow_graph,
+                    state,
+                    tick_counter: 0,
+                    total_delivered: 0,
+                },
                 level.target_per_minute,
                 event_sender,
                 speed,
@@ -68,10 +72,18 @@ pub fn simulate(level: Level, blueprint: &Blueprint) -> SimulationHandle {
     }
 }
 
+/// All mutable simulation vars
+struct SimulationVars {
+    flow_graph: FlowGraph,
+    state: FlowState,
+    tick_counter: u32,
+    // TODO: replace the total of delivered items with items per minute
+    total_delivered: u32,
+}
+
 /// main function that runs in the separate simulation thread
 fn simulation_thread(
-    flow_graph: FlowGraph,
-    mut state: FlowState,
+    mut sim_vars: SimulationVars,
     target_amount: u16,
     event_sender: Sender<SimulationEvent>,
     speed: Arc<Mutex<Speed>>,
@@ -80,9 +92,6 @@ fn simulation_thread(
     // Used to track real time that passed since last loop iteration
     let mut last_iteration_start = Instant::now();
     let mut owed_ticks: f32 = 0.0;
-    let mut tick_counter: u32 = 0;
-    // TODO: replace the total of delivered items with items per minute
-    let mut total_delivered: u32 = 0;
 
     // Start the actual loop
     let result = loop {
@@ -118,13 +127,10 @@ fn simulation_thread(
 
         // Simulate the required ticks and return immediately if a result is returned by it
         if let Some(result) = simulate_tick_batch(
+            &mut sim_vars,
             ticks_to_do,
             // Unlimited (aka fast-forward) mode doesn't send views
             !matches!(current_speed, Speed::Unlimited),
-            &flow_graph,
-            &mut state,
-            &mut tick_counter,
-            &mut total_delivered,
             target_amount,
             &event_sender,
         ) {
@@ -146,9 +152,9 @@ fn simulation_thread(
     // Always send the final state to have the UI update to all final values
     // Especially to make a final update after Unlimited (aka fast-forward) mode
     let _ = event_sender.send(SimulationEvent::FlowView {
-        tick_counter,
-        delivered_amount: total_delivered,
-        flow_view: FlowView::new(&flow_graph, &state),
+        tick_counter: sim_vars.tick_counter,
+        delivered_amount: sim_vars.total_delivered,
+        flow_view: FlowView::new(&sim_vars.flow_graph, &sim_vars.state),
     });
     let _ = event_sender.send(SimulationEvent::SimulationResult(result));
 }
