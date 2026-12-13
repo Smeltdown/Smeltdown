@@ -22,6 +22,9 @@ use ticks::simulate_tick_batch;
 // MAX_TICKS is 10 min * TPS constant
 pub const MAX_TICKS: u32 = 600 * (TICKS_PER_SECOND as u32);
 const TICKS_PER_SECOND: u16 = 10;
+// After a freeze, the simulation makes up at most this many seconds of lost time
+// Without it, a 10minute freeze (e.g. the OS waking up from sleep) would try to run 6000 ticks in one go
+const MAX_CATCH_UP_SECONDS: f32 = 0.25;
 
 /// Starts the tick simulation in a separate thread at `Speed::Realtime`. Dropping the handle
 /// stops it.
@@ -91,7 +94,10 @@ fn simulation_thread(
         // The current speed set by the user.
         let current_speed = *speed.lock().unwrap();
         // Real time that has passed since the previous loop started, in seconds
-        let elapsed_seconds = last_iteration_start.elapsed().as_secs_f32();
+        let elapsed_seconds = last_iteration_start
+            .elapsed()
+            .as_secs_f32()
+            .min(MAX_CATCH_UP_SECONDS);
         // Restart the stopwatch now, so the next loop also counts the time spent on ticks and sleep
         last_iteration_start = Instant::now();
 
