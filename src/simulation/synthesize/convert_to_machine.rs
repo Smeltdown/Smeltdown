@@ -19,6 +19,7 @@ pub(super) fn miner_to_machine(
         .and_then(|position| lane_slot_by_tile.get(&position).copied())?;
 
     let machine = Machine::new(MachineParts {
+        position: miner.position,
         production_ticks: miner.production_ticks,
         output_target: Some(output_target),
         output_item: Some(OutputItem {
@@ -51,6 +52,7 @@ pub(super) fn delivery_point_to_machine(
 
     let end_tile_slot = lane_slot_by_tile[&belt_tile.position];
     let machine = Machine::new(MachineParts {
+        position: delivery_position,
         production_ticks: 1,
         input_items: Some(vec![InputItem {
             item: ItemFilter::Any,
