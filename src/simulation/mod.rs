@@ -27,9 +27,10 @@ pub fn simulate(level: Level, blueprint: &Blueprint) -> Result {
     //v.0.0.1 only
     let mut total_delivered: u32 = 0;
 
-    for _ in 0..MAX_TICKS {
+    for tick_number in 0..MAX_TICKS {
         delivered.clear();
         tick(&flow_graph, &mut state, &mut delivered);
+        flow_state::print_flow_state(&state, tick_number);
         total_delivered += delivered.len() as u32;
         // Simplification for v.0.0.1 only
         if total_delivered >= level.target_per_minute as u32 {
