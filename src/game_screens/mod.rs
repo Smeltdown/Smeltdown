@@ -4,8 +4,12 @@ use ggez::{Context, GameResult};
 use ggez::input::keyboard::KeyCode;
 
 use crate::generator;
+use crate::map::blueprint::Blueprint;
 use crate::map::difficulty::Difficulty;
 use crate::map::level::Level;
+use crate::simulation::{
+    FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
+};
 use crate::window::stack_commands::StackCommand;
 use crate::window::window::draw_map;
 
@@ -191,7 +195,16 @@ impl Screen for BuildphaseScreen {
 
             BtnAction::BuildMiner => return Ok(None),
 
-            BtnAction::Run => return Ok(Some(StackCommand::Push(Box::new(RunScreen::new())))),
+            BtnAction::Run => {
+                // FIXME: use the actual blueprint built by the player
+                let mut blueprint = Blueprint::new(self.level.map.clone());
+                blueprint.buildings = self.level.reference_solution.clone();
+
+                return Ok(Some(StackCommand::Push(Box::new(RunScreen::new(
+                    self.level.clone(),
+                    blueprint,
+                )))));
+            }
 
             BtnAction::NoAct => return Ok(None),
         }
@@ -213,25 +226,82 @@ impl Screen for BuildphaseScreen {
     }
 }
 
-pub struct RunScreen;
+pub struct RunScreen {
+    /// Runs the simulation. Popping the screen (e.g. via Stop) ends the simulation.
+    simulation: SimulationHandle,
+    /// Current simulation speed set by player
+    speed: Speed,
+    /// What is built on the map, needed to actually draw a FlowView
+    blueprint: Blueprint,
+    /// Newest state of the simulation, to be drawn together with a blueprint
+    /// Only `None` inside `new`, until the starting state of the simulation arrives
+    flow_view: Option<FlowView>,
+    /// Number of ticks simulated up to the newest `flow_view`
+    tick_counter: u32,
+    /// Items that have to be delivered to win
+    target_amount: u16,
+    /// Items delivered up to newest `flow_view`
+    delivered_amount: u32,
+    /// Set as soon as the run is over
+    result: Option<SimulationResult>,
+}
 
 impl RunScreen {
-    pub fn new() -> Self {
-        Self
+    pub fn new(level: Level, blueprint: Blueprint) -> Self {
+        let mut screen = Self {
+            target_amount: level.target_per_minute,
+            simulation: simulate(level, &blueprint),
+            speed: Speed::default(),
+            blueprint,
+            flow_view: None,
+            tick_counter: 0,
+            delivered_amount: 0,
+            result: None,
+        };
+        // Simulation sends the initial pre-simulation state immediately
+        screen.handle_events();
+        screen
+    }
+
+    fn handle_events(&mut self) {
+        for event in self.simulation.new_events() {
+            match event {
+                SimulationEvent::FlowView {
+                    tick_counter,
+                    delivered_amount,
+                    flow_view,
+                } => {
+                    self.tick_counter = tick_counter;
+                    self.delivered_amount = delivered_amount;
+                    self.flow_view = Some(flow_view);
+                }
+                SimulationEvent::SimulationResult(result) => self.result = Some(result),
+            }
+        }
     }
 }
 
 impl Screen for RunScreen {
+    fn on_pause(&mut self) {
+        self.simulation.set_speed(Speed::Paused);
+    }
+
+    fn on_resume(&mut self) {
+        self.simulation.set_speed(self.speed);
+    }
+
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
         if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
             return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));
         }
 
+        self.handle_events();
+
         Ok(None)
     }
 
     fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
-        // TODO: Add proper implementation
+        // TODO: Draw `flow_view` onto the map using `blueprint` to find the building at each position
 
         Ok(())
     }
