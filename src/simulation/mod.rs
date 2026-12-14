@@ -23,7 +23,7 @@ use ticks::simulate_tick_batch;
 pub const MAX_TICKS: u32 = 600 * (TICKS_PER_SECOND as u32);
 const TICKS_PER_SECOND: u16 = 10;
 // After a freeze, the simulation makes up at most this many seconds of lost time
-// Without it, a 10minute freeze (e.g. the OS waking up from sleep) would try to run 6000 ticks in one go
+// Without it, a 10-minute freeze (e.g. the OS waking up from sleep) would try to run 6000 ticks in one go
 const MAX_CATCH_UP_SECONDS: f32 = 0.25;
 // Ticks per loop in Unlimited (aka fast-forward) mode
 const UNLIMITED_BATCH_TICKS: u32 = 1000;
