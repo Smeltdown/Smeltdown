@@ -35,7 +35,7 @@ pub(super) fn simulate_tick_batch(
         // -> Factory doesn't deliver required amount or takes too long to ramp up
         // -> Show fail to user
         if sim_vars.tick_counter >= MAX_TICKS {
-            return Some(SimulationResult { result: false });
+            return Some(SimulationResult { success: false });
         }
 
         let mut delivered_items: Vec<Item> = Vec::new();
@@ -63,7 +63,7 @@ pub(super) fn simulate_tick_batch(
         // TODO: after v0.0.1: make this win on the rate instead of the total of delivered items
         // Return true if target_amount is reached
         if sim_vars.total_delivered >= target_amount as u32 {
-            return Some(SimulationResult { result: true });
+            return Some(SimulationResult { success: true });
         }
     }
 

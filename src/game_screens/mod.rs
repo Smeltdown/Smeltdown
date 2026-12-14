@@ -277,7 +277,7 @@ impl RunScreen {
                 }
                 SimulationEvent::SimulationResult(result) => {
                     // TODO: Show result screen to player
-                    println!("reached target: {}", result.result);
+                    println!("reached target: {}", result.success);
                     self.result = Some(result);
                 }
             }
