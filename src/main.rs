@@ -6,7 +6,7 @@ mod generator;
 mod items;
 mod map;
 mod window;
-use crate::{simulation::Result, window::window::GameState};
+use crate::window::window::GameState;
 use ggez::{ContextBuilder, conf, event};
 
 fn main() {
@@ -26,7 +26,7 @@ fn main() {
 
     let window_setup = conf::WindowSetup::default().title("Smeltdown");
 
-    let (mut ctx, event_loop) = ContextBuilder::new("Simulation", "Smeltdown")
+    let (mut ctx, event_loop) = ContextBuilder::new("Smeltdown", "Smeltdown")
         .window_setup(window_setup)
         .build()
         .expect("failed build");
