@@ -28,9 +28,8 @@ per tick.
   become machines and lanes. The Map's `DeliveryPoint` tiles also become `Machine`. Private to the simulation, called by
   `simulate`.
 - `simulate(Level, &Blueprint) -> SimulationHandle`: synthesizes the `Blueprint` and runs the `FlowGraph` tick by tick
-  in
-  a separate thread, checking it against the `Level`'s win condition (target item and rate). The app gets the state and
-  the result through the returned `SimulationHandle` (see `simulation_api.md`).
+  in a separate thread, checking it against the `Level`'s win condition (target item and rate). The app gets the state
+  and the result through the returned `SimulationHandle` (see `simulation_api.md`).
 
 ## FlowGraph (`flow_graph.rs`)
 
