@@ -26,7 +26,7 @@ fn main() {
 
     let window_setup = conf::WindowSetup::default().title("Smeltdown");
 
-    let (mut ctx, event_loop) = ContextBuilder::new("test", "x")
+    let (mut ctx, event_loop) = ContextBuilder::new("Simulation", "Smeltdown")
         .window_setup(window_setup)
         .build()
         .expect("failed build");
