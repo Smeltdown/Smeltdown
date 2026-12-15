@@ -5,12 +5,11 @@ use ggez::graphics::{
 use ggez::input::keyboard::KeyInput;
 use ggez::{Context, GameResult};
 
-use ggegui::Gui;
-
 use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
-use crate::window::mapgrid::Shape::Rectangle;
+use crate::map::grid::Direction;
 use crate::window::stack_commands::StackCommand;
+use ggegui::Gui;
 
 use crate::map::level::Level;
 use crate::map::{Tile, TileKind};
@@ -72,19 +71,20 @@ fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32
     Ok(())
 }
 
-pub fn draw_machine(
-    ctx: &mut Context,
-    canvas: &mut Canvas,
-    machine: &Machine,
-    mapgrid: &MapGrid,
-) -> GameResult {
+pub fn draw_machine(ctx: &mut Context, canvas: &mut Canvas, machine: &Machine) -> GameResult {
     let color = match machine.kind {
         MachineKind::Belt => (Color::from_rgb(70, 70, 70)),
         MachineKind::Miner => (Color::from_rgb(70, 10, 20)),
     };
+    let direction = match machine.direction {
+        Direction::North => "Λ",
+        Direction::East => ">",
+        Direction::South => "v",
+        Direction::West => "<",
+    };
     let (width, height) = match machine.shape {
-        Shape::Square(size) => (size, size),
-        Shape::Rectangle(width, height) => (width, height),
+        Shape::Square(size) => (size as f32, size as f32),
+        Shape::Rectangle(width, height) => (width as f32, height as f32),
     };
 
     let rect = Mesh::new_rectangle(
@@ -99,6 +99,19 @@ pub fn draw_machine(
         color,
     )?;
     canvas.draw(&rect, DrawParam::default());
+
+    let direction = Text::new(
+        TextFragment::new(direction)
+            .color(Color::WHITE)
+            .scale(PxScale::from(32.0)),
+    );
+    canvas.draw(
+        &direction,
+        DrawParam::default().dest([
+            machine.pos.x as f32 * TILE_SIZE + TILE_SIZE / 4.0 + 15.0,
+            machine.pos.y as f32 * TILE_SIZE + TILE_SIZE / 4.0 + 10.0,
+        ]),
+    );
 
     Ok(())
 }

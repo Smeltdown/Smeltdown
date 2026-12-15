@@ -13,7 +13,7 @@ use crate::window::mapgrid::MachineKind::{Belt, Miner};
 use crate::window::mapgrid::Shape::Square;
 use crate::window::mapgrid::{Machine, MapGrid};
 use crate::window::stack_commands::StackCommand;
-use crate::window::window::{TILE_SIZE, draw_machine, draw_map, draw_grid};
+use crate::window::window::{TILE_SIZE, draw_grid, draw_machine, draw_map};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum BtnAction {
@@ -278,7 +278,7 @@ impl Screen for BuildphaseScreen {
 
         // draws currently in grid placed machines
         for machine in &self.mapgrid.machine {
-            draw_machine(ctx, canvas, machine, &self.mapgrid)?;
+            draw_machine(ctx, canvas, machine)?;
         }
         // Draws grid if toggle = true
         if self.grid_toggle {
