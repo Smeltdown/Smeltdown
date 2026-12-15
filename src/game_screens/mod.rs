@@ -153,6 +153,13 @@ impl BuildphaseScreen {
     }
 
     pub fn build_tool_bar(&mut self, ctx: &egui::Context, interactive: bool) {
+        let direction = match self.direction {
+                    Direction::North => "A",
+                    Direction::East => ">",
+                    Direction::South => "v",
+                    Direction::West => "<",
+                };
+
         egui::Area::new(egui::Id::new("build_toolbar"))
             .order(egui::Order::Background)
             .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, 0.0))
@@ -172,6 +179,20 @@ impl BuildphaseScreen {
                                 self.tool_bar_button(ui, "Belt", BtnAction::BuildBelt);
                                 self.tool_bar_button(ui, "Miner", BtnAction::BuildMiner);
                                 self.tool_bar_button(ui, "Run", BtnAction::Run);
+                                if self.selected_action == BtnAction::BuildBelt || self.selected_action == BtnAction::BuildMiner {
+                                   if ui
+                                    .add_sized([50.0, 50.0], egui::Button::new(direction))
+                                    .clicked()
+                                    {
+                                        match self.direction {
+                                            Direction::North => self.direction = Direction::East,
+                                            Direction::East => self.direction = Direction::South,
+                                            Direction::South => self.direction = Direction::West,
+                                            Direction::West => self.direction = Direction::North,
+                                        }
+                                    }
+                                }
+
                             });
                         });
                     });
@@ -180,12 +201,17 @@ impl BuildphaseScreen {
 
     pub fn tool_bar_button(&mut self, ui: &mut egui::Ui, label: &str, act: BtnAction) {
         let selected = self.selected_action == act;
-
         if ui
-            .add_sized([150.0, 50.0], egui::Button::new(label))
+            .add_sized([150.0, 50.0], egui::Button::new(label).selected(selected && self.selected_action != BtnAction::Run))
             .clicked()
         {
-            self.selected_action = act;
+            if !selected {
+                self.selected_action = act;
+                self.direction = Direction::South;
+            }
+            else {
+                self.selected_action = BtnAction::NoAct;
+            }
         }
     }
 }
