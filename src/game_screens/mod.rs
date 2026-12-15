@@ -13,7 +13,7 @@ use crate::window::mapgrid::MachineKind::{Belt, Miner};
 use crate::window::mapgrid::Shape::Square;
 use crate::window::mapgrid::{Machine, MapGrid};
 use crate::window::stack_commands::StackCommand;
-use crate::window::window::{TILE_SIZE, draw_machine, draw_map};
+use crate::window::window::{TILE_SIZE, draw_machine, draw_map, draw_grid};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum BtnAction {
@@ -134,6 +134,7 @@ pub struct BuildphaseScreen {
     selected_action: BtnAction,
     mapgrid: MapGrid,
     direction: Direction,
+    grid_toggle: bool,
 }
 
 impl BuildphaseScreen {
@@ -147,6 +148,7 @@ impl BuildphaseScreen {
             selected_action: BtnAction::NoAct,
             mapgrid,
             direction: Direction::South,
+            grid_toggle: true,
         }
     }
 
@@ -209,6 +211,10 @@ impl Screen for BuildphaseScreen {
             {
                 println!("Couldn't remove machine: {}", error)
             }
+        }
+
+        if ctx.keyboard.is_key_just_pressed(KeyCode::T) {
+            self.grid_toggle = !self.grid_toggle;
         }
 
         if ctx.keyboard.is_key_just_pressed(KeyCode::R) {
@@ -274,7 +280,10 @@ impl Screen for BuildphaseScreen {
         for machine in &self.mapgrid.machine {
             draw_machine(ctx, canvas, machine, &self.mapgrid)?;
         }
-
+        // Draws grid if toggle = true
+        if self.grid_toggle {
+            draw_grid(ctx, canvas, 100.0, self.mapgrid.width, self.mapgrid.height)?;
+        }
         Ok(())
     }
 

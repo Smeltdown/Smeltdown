@@ -104,7 +104,7 @@ pub fn draw_machine(
 }
 
 // draws the grid lines in white
-fn draw_grid(
+pub fn draw_grid(
     ctx: &mut Context,
     canvas: &mut Canvas,
     tile_size: f32,
@@ -162,7 +162,6 @@ pub fn draw_map(
             }
         }
     }
-    draw_grid(ctx, canvas, tile_size, mapgrid.width, mapgrid.height)?;
     Ok(())
 }
 
