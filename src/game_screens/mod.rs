@@ -4,16 +4,17 @@ use ggez::input::keyboard::KeyCode;
 use ggez::input::mouse::MouseButton;
 use ggez::{Context, GameResult};
 
+use crate::buildings::Building;
+use crate::buildings::belt::BeltConfig;
+use crate::buildings::miner::MinerConfig;
 use crate::generator;
+use crate::items::ore::Ore::Iron;
+use crate::map::blueprint::Blueprint;
 use crate::map::difficulty::Difficulty;
-use crate::map::grid::Direction;
-use crate::map::grid::Position;
+use crate::map::grid::{Direction, Position};
 use crate::map::level::Level;
-use crate::window::mapgrid::MachineKind::{Belt, Miner};
-use crate::window::mapgrid::Shape::Square;
-use crate::window::mapgrid::{Machine, MapGrid};
 use crate::window::stack_commands::StackCommand;
-use crate::window::window::{TILE_SIZE, draw_grid, draw_machine, draw_map};
+use crate::window::window::{TILE_SIZE, draw_building, draw_grid, draw_map};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum BtnAction {
@@ -132,7 +133,7 @@ impl Screen for MainMenuScreen {
 pub struct BuildphaseScreen {
     level: Level,
     selected_action: BtnAction,
-    mapgrid: MapGrid,
+    blueprint: Blueprint,
     direction: Direction,
     grid_toggle: bool,
 }
@@ -141,12 +142,12 @@ impl BuildphaseScreen {
     pub fn new() -> Self {
         let level = generator::generate_level("test", Difficulty::Easy);
 
-        let mapgrid = MapGrid::new(level.map.width.into(), level.map.height.into(), &level.map);
+        let blueprint = Blueprint::new(level.map.clone());
 
         Self {
             level: generator::generate_level("test", Difficulty::Easy),
             selected_action: BtnAction::NoAct,
-            mapgrid,
+            blueprint,
             direction: Direction::South,
             grid_toggle: true,
         }
@@ -154,11 +155,11 @@ impl BuildphaseScreen {
 
     pub fn build_tool_bar(&mut self, ctx: &egui::Context, interactive: bool) {
         let direction = match self.direction {
-                    Direction::North => "A",
-                    Direction::East => ">",
-                    Direction::South => "v",
-                    Direction::West => "<",
-                };
+            Direction::North => "A",
+            Direction::East => ">",
+            Direction::South => "v",
+            Direction::West => "<",
+        };
 
         egui::Area::new(egui::Id::new("build_toolbar"))
             .order(egui::Order::Background)
@@ -179,10 +180,12 @@ impl BuildphaseScreen {
                                 self.tool_bar_button(ui, "Belt", BtnAction::BuildBelt);
                                 self.tool_bar_button(ui, "Miner", BtnAction::BuildMiner);
                                 self.tool_bar_button(ui, "Run", BtnAction::Run);
-                                if self.selected_action == BtnAction::BuildBelt || self.selected_action == BtnAction::BuildMiner {
-                                   if ui
-                                    .add_sized([50.0, 50.0], egui::Button::new(direction))
-                                    .clicked()
+                                if self.selected_action == BtnAction::BuildBelt
+                                    || self.selected_action == BtnAction::BuildMiner
+                                {
+                                    if ui
+                                        .add_sized([50.0, 50.0], egui::Button::new(direction))
+                                        .clicked()
                                     {
                                         match self.direction {
                                             Direction::North => self.direction = Direction::East,
@@ -192,24 +195,26 @@ impl BuildphaseScreen {
                                         }
                                     }
                                 }
-
-                            });
-                        });
-                    });
+                            })
+                        })
+                    })
             });
     }
 
     pub fn tool_bar_button(&mut self, ui: &mut egui::Ui, label: &str, act: BtnAction) {
         let selected = self.selected_action == act;
         if ui
-            .add_sized([150.0, 50.0], egui::Button::new(label).selected(selected && self.selected_action != BtnAction::Run))
+            .add_sized(
+                [150.0, 50.0],
+                egui::Button::new(label)
+                    .selected(selected && self.selected_action != BtnAction::Run),
+            )
             .clicked()
         {
             if !selected {
                 self.selected_action = act;
                 self.direction = Direction::South;
-            }
-            else {
+            } else {
                 self.selected_action = BtnAction::NoAct;
             }
         }
@@ -230,12 +235,14 @@ impl Screen for BuildphaseScreen {
         let grid_x = (mouse_pos.x / TILE_SIZE) as u16;
         let grid_y = (mouse_pos.y / TILE_SIZE) as u16;
 
+        let pos = Position {
+            x: grid_x as u16,
+            y: grid_y as u16,
+        };
+
         if ctx.mouse.button_just_pressed(MouseButton::Right) {
-            if let Err(error) = self
-                .mapgrid
-                .remove_machine(grid_x as usize, grid_y as usize)
-            {
-                println!("Couldn't remove machine: {}", error)
+            if let Err(error) = self.blueprint.remove_building(pos) {
+                println!("Couldn't remove building: {}", error)
             }
         }
 
@@ -257,17 +264,11 @@ impl Screen for BuildphaseScreen {
 
             BtnAction::BuildBelt => {
                 if ctx.mouse.button_just_pressed(MouseButton::Left) {
-                    let machine = Machine::new(
-                        Position {
-                            x: grid_x,
-                            y: grid_y,
-                        },
-                        Belt,
-                        Square(1),
-                        self.direction,
-                    );
-
-                    if let Err(error) = self.mapgrid.add_machine(machine) {
+                    let building = Building::Belt(BeltConfig {
+                        position: pos,
+                        direction: self.direction,
+                    });
+                    if let Err(error) = self.blueprint.add_building(building) {
                         println!("Couldn't place belt: {}", error);
                     }
                 }
@@ -275,17 +276,13 @@ impl Screen for BuildphaseScreen {
 
             BtnAction::BuildMiner => {
                 if ctx.mouse.button_just_pressed(MouseButton::Left) {
-                    let machine = Machine::new(
-                        Position {
-                            x: grid_x,
-                            y: grid_y,
-                        },
-                        Miner,
-                        Square(2),
-                        self.direction,
-                    );
-
-                    if let Err(error) = self.mapgrid.add_machine(machine) {
+                    let building = Building::Miner(MinerConfig {
+                        position: pos,
+                        direction: self.direction,
+                        produce: Iron,
+                        production_ticks: 0,
+                    });
+                    if let Err(error) = self.blueprint.add_building(building) {
                         println!("Couldn't place miner: {}", error);
                     }
                 }
@@ -300,15 +297,15 @@ impl Screen for BuildphaseScreen {
 
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
         // Draw the map
-        draw_map(ctx, canvas, 100.0, &self.mapgrid)?;
+        draw_map(ctx, canvas, &self.blueprint.map)?;
 
-        // draws currently in grid placed machines
-        for machine in &self.mapgrid.machine {
-            draw_machine(ctx, canvas, machine)?;
+        // draws currently in grid placed buildings
+        for building in &self.blueprint.buildings {
+            draw_building(ctx, canvas, building)?;
         }
         // Draws grid if toggle = true
         if self.grid_toggle {
-            draw_grid(ctx, canvas, 100.0, self.mapgrid.width, self.mapgrid.height)?;
+            draw_grid(ctx, canvas, &self.blueprint.map)?;
         }
         Ok(())
     }

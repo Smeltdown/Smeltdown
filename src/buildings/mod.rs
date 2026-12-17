@@ -1,6 +1,6 @@
 pub mod belt;
 pub mod miner;
-
+use crate::map::grid::{Direction, Position};
 use belt::BeltConfig;
 use miner::MinerConfig;
 
@@ -9,4 +9,36 @@ pub enum Building {
     Miner(MinerConfig),
     Belt(BeltConfig),
     // später Assembler() ...
+}
+
+impl Building {
+    pub fn position(&self) -> Position {
+        match self {
+            Building::Belt(BeltConfig) => BeltConfig.position,
+            Building::Miner(MinerConfig) => MinerConfig.position,
+        }
+    }
+    pub fn direction(&self) -> Direction {
+        match self {
+            Building::Belt(BeltConfig) => BeltConfig.direction,
+            Building::Miner(MinerConfig) => MinerConfig.direction,
+        }
+    }
+    pub fn has_building(&self) -> Vec<Position> {
+        let (pos, size) = match self {
+            Building::Belt(BeltConfig) => (BeltConfig.position, 1),
+            Building::Miner(MinerConfig) => (MinerConfig.position, 2),
+        };
+        let mut occupied = Vec::new();
+
+        for y in 0..size {
+            for x in 0..size {
+                occupied.push(Position {
+                    x: pos.x + x,
+                    y: pos.y + y,
+                });
+            }
+        }
+        occupied
+    }
 }

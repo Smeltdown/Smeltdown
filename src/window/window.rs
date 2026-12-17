@@ -5,6 +5,7 @@ use ggez::graphics::{
 use ggez::input::keyboard::KeyInput;
 use ggez::{Context, GameResult};
 
+use crate::buildings::Building;
 use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
 use crate::map::grid::Direction;
@@ -12,8 +13,7 @@ use crate::window::stack_commands::StackCommand;
 use ggegui::Gui;
 
 use crate::map::level::Level;
-use crate::map::{Tile, TileKind};
-use crate::window::mapgrid::{Machine, MachineKind, MapGrid, Shape};
+use crate::map::{Map, Tile, TileKind};
 
 pub struct GameState {
     screen_stack: ScreenStack,
@@ -35,7 +35,7 @@ impl GameState {
 
 pub const TILE_SIZE: f32 = 100.0;
 // match color to each tilekind and draw as rectangle
-fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32) -> GameResult {
+fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult {
     let (color, name) = match tile.kind {
         TileKind::Ore(_) => (Color::from_rgb(200, 100, 50), "O"),
         TileKind::Rock => (Color::from_rgb(100, 100, 25), "R"),
@@ -46,10 +46,10 @@ fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32
         ctx,
         DrawMode::fill(),
         Rect::new(
-            tile.pos.x as f32 * tile_size,
-            tile.pos.y as f32 * tile_size,
-            tile_size,
-            tile_size,
+            tile.pos.x as f32 * TILE_SIZE,
+            tile.pos.y as f32 * TILE_SIZE,
+            TILE_SIZE,
+            TILE_SIZE,
         ),
         color,
     )?;
@@ -64,37 +64,33 @@ fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile, tile_size: f32
     canvas.draw(
         &text,
         DrawParam::default().dest([
-            tile.pos.x as f32 * tile_size + tile_size / 4.0 + 15.0,
-            tile.pos.y as f32 * tile_size + tile_size / 4.0 + 10.0,
+            tile.pos.x as f32 * TILE_SIZE + TILE_SIZE / 4.0 + 15.0,
+            tile.pos.y as f32 * TILE_SIZE + TILE_SIZE / 4.0 + 10.0,
         ]),
     );
     Ok(())
 }
 
-pub fn draw_machine(ctx: &mut Context, canvas: &mut Canvas, machine: &Machine) -> GameResult {
-    let color = match machine.kind {
-        MachineKind::Belt => (Color::from_rgb(70, 70, 70)),
-        MachineKind::Miner => (Color::from_rgb(70, 10, 20)),
+pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building) -> GameResult {
+    let (color, size) = match building {
+        Building::Belt(_) => ((Color::from_rgb(70, 70, 70)), 1),
+        Building::Miner(_) => ((Color::from_rgb(70, 10, 20)), 2),
     };
-    let direction = match machine.direction {
+    let direction = match building.direction() {
         Direction::North => "Λ",
         Direction::East => ">",
         Direction::South => "v",
         Direction::West => "<",
-    };
-    let (width, height) = match machine.shape {
-        Shape::Square(size) => (size as f32, size as f32),
-        Shape::Rectangle(width, height) => (width as f32, height as f32),
     };
 
     let rect = Mesh::new_rectangle(
         ctx,
         DrawMode::fill(),
         Rect::new(
-            machine.pos.x as f32 * TILE_SIZE,
-            machine.pos.y as f32 * TILE_SIZE,
-            width as f32 * TILE_SIZE,
-            height as f32 * TILE_SIZE,
+            building.position().x as f32 * TILE_SIZE,
+            building.position().y as f32 * TILE_SIZE,
+            size as f32 * TILE_SIZE,
+            size as f32 * TILE_SIZE,
         ),
         color,
     )?;
@@ -108,8 +104,8 @@ pub fn draw_machine(ctx: &mut Context, canvas: &mut Canvas, machine: &Machine) -
     canvas.draw(
         &direction,
         DrawParam::default().dest([
-            machine.pos.x as f32 * TILE_SIZE + TILE_SIZE / 4.0 + 15.0,
-            machine.pos.y as f32 * TILE_SIZE + TILE_SIZE / 4.0 + 10.0,
+            building.position().x as f32 * TILE_SIZE + TILE_SIZE / 4.0 + 15.0,
+            building.position().y as f32 * TILE_SIZE + TILE_SIZE / 4.0 + 10.0,
         ]),
     );
 
@@ -117,24 +113,18 @@ pub fn draw_machine(ctx: &mut Context, canvas: &mut Canvas, machine: &Machine) -
 }
 
 // draws the grid lines in white
-pub fn draw_grid(
-    ctx: &mut Context,
-    canvas: &mut Canvas,
-    tile_size: f32,
-    width: usize,
-    height: usize,
-) -> GameResult {
+pub fn draw_grid(ctx: &mut Context, canvas: &mut Canvas, map: &Map) -> GameResult {
     let color: Color = Color::WHITE;
 
-    for i in 0..=width {
-        let x = i as f32 * tile_size;
+    for i in 0..=map.width {
+        let x = i as f32 * TILE_SIZE;
         let line = Mesh::new_line(
             ctx,
             &[
                 ggez::mint::Point2 { x, y: 0.0 },
                 ggez::mint::Point2 {
                     x,
-                    y: height as f32 * tile_size,
+                    y: map.height as f32 * TILE_SIZE,
                 },
             ],
             1.0,
@@ -142,14 +132,14 @@ pub fn draw_grid(
         )?;
         canvas.draw(&line, DrawParam::default());
     }
-    for j in 0..=height {
-        let y = j as f32 * tile_size;
+    for j in 0..=map.height {
+        let y = j as f32 * TILE_SIZE;
         let line = Mesh::new_line(
             ctx,
             &[
                 ggez::mint::Point2 { x: 0.0, y },
                 ggez::mint::Point2 {
-                    x: width as f32 * tile_size,
+                    x: map.width as f32 * TILE_SIZE,
                     y,
                 },
             ],
@@ -162,18 +152,9 @@ pub fn draw_grid(
 }
 
 // draw tile rectangles based on map
-pub fn draw_map(
-    ctx: &mut Context,
-    canvas: &mut Canvas,
-    tile_size: f32,
-    mapgrid: &MapGrid,
-) -> GameResult {
-    for row in &mapgrid.cells {
-        for cell in row {
-            if let Some(tile) = &cell.tile {
-                draw_tile(ctx, canvas, tile, tile_size)?;
-            }
-        }
+pub fn draw_map(ctx: &mut Context, canvas: &mut Canvas, map: &Map) -> GameResult {
+    for tile in &map.tiles {
+        draw_tile(ctx, canvas, tile)?;
     }
     Ok(())
 }
