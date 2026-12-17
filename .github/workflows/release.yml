@@ -1,0 +1,121 @@
+name: Create release
+on: workflow_dispatch
+jobs:
+  build-linux-x86_64:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installing dependencies
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev
+
+      - name: Building binary
+        run: cargo build --release --locked
+
+      - name: Packaging release
+        run: tar czf smeltdown-x86_64-linux.tar.gz -C target/release smeltdown
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x86_64
+          path: smeltdown-*.tar.gz
+
+  build-linux-aarch64:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Installing dependencies
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev
+
+      - name: Building binary
+        run: cargo build --release --locked
+
+      - name: Packaging release
+        run: tar czf smeltdown-aarch64-linux.tar.gz -C target/release smeltdown
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-aarch64
+          path: smeltdown-*.tar.gz
+
+  build-windows-x86_64:
+    runs-on: windows-latest
+    env:
+      RUSTFLAGS: "-C target-feature=+crt-static"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Building binary
+        run: cargo build --release --locked
+
+      - name: Packaging release
+        run: Compress-Archive target/release/smeltdown.exe smeltdown-x86_64-windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x86_64
+          path: smeltdown-*.zip
+
+  build-windows-aarch64:
+    runs-on: windows-latest
+    env:
+      RUSTFLAGS: "-C target-feature=+crt-static"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Building binary
+        run: |
+          rustup target add aarch64-pc-windows-msvc
+          cargo build --release --locked --target aarch64-pc-windows-msvc
+
+      - name: Packaging release
+        run: Compress-Archive target/aarch64-pc-windows-msvc/release/smeltdown.exe smeltdown-aarch64-windows.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-aarch64
+          path: smeltdown-*.zip
+
+  build-macos-aarch64:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Building binary
+        run: cargo build --release --locked
+
+      - name: Packaging release
+        run: tar czf smeltdown-aarch64-macos.tar.gz -C target/release smeltdown
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-aarch64
+          path: smeltdown-*.tar.gz
+
+  release:
+    needs: [ build-linux-x86_64, build-linux-aarch64, build-windows-x86_64, build-windows-aarch64, build-macos-aarch64 ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: Preparing release tag
+        id: version
+        run: echo "tag=v$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+
+      # Creates the tag at this commit if it does not exist
+      - name: Creating release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          target_commitish: ${{ github.sha }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: dist/*
