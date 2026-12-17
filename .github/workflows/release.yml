@@ -4,7 +4,7 @@ jobs:
   build-linux-x86_64:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Installing dependencies
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev
@@ -15,7 +15,7 @@ jobs:
       - name: Packaging release
         run: tar czf smeltdown-x86_64-linux.tar.gz -C target/release smeltdown
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-x86_64
           path: smeltdown-*.tar.gz
@@ -23,7 +23,7 @@ jobs:
   build-linux-aarch64:
     runs-on: ubuntu-24.04-arm
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Installing dependencies
         run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev
@@ -34,7 +34,7 @@ jobs:
       - name: Packaging release
         run: tar czf smeltdown-aarch64-linux.tar.gz -C target/release smeltdown
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: linux-aarch64
           path: smeltdown-*.tar.gz
@@ -44,7 +44,7 @@ jobs:
     env:
       RUSTFLAGS: "-C target-feature=+crt-static"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Building binary
         run: cargo build --release --locked
@@ -52,7 +52,7 @@ jobs:
       - name: Packaging release
         run: Compress-Archive target/release/smeltdown.exe smeltdown-x86_64-windows.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows-x86_64
           path: smeltdown-*.zip
@@ -62,7 +62,7 @@ jobs:
     env:
       RUSTFLAGS: "-C target-feature=+crt-static"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Building binary
         run: |
@@ -72,7 +72,7 @@ jobs:
       - name: Packaging release
         run: Compress-Archive target/aarch64-pc-windows-msvc/release/smeltdown.exe smeltdown-aarch64-windows.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: windows-aarch64
           path: smeltdown-*.zip
@@ -80,7 +80,7 @@ jobs:
   build-macos-aarch64:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Building binary
         run: cargo build --release --locked
@@ -88,7 +88,7 @@ jobs:
       - name: Packaging release
         run: tar czf smeltdown-aarch64-macos.tar.gz -C target/release smeltdown
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: macos-aarch64
           path: smeltdown-*.tar.gz
@@ -99,9 +99,9 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           merge-multiple: true
