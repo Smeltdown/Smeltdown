@@ -154,7 +154,7 @@ impl BuildphaseScreen {
 
     pub fn build_tool_bar(&mut self, ctx: &egui::Context, interactive: bool) {
         let direction = match self.direction {
-                    Direction::North => "A",
+                    Direction::North => "^",
                     Direction::East => ">",
                     Direction::South => "v",
                     Direction::West => "<",
