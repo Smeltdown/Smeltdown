@@ -48,8 +48,10 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Lane>, HashMap<Posit
         }
         // Slots assigned so far; every tile adds 4
         let mut slot_count = 0;
+        let mut positions = Vec::new();
         // Walk the chain tile by tile in the lane direction
         loop {
+            positions.push(tile.position);
             lane_slot_by_tile.insert(
                 tile.position,
                 LaneSlot {
@@ -80,7 +82,10 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Lane>, HashMap<Posit
         }
 
         // The chain is done, so slot_count is its total number of slots
-        compiled_lanes.push(Lane { length: slot_count });
+        compiled_lanes.push(Lane {
+            length: slot_count,
+            positions,
+        });
     }
     (compiled_lanes, lane_slot_by_tile)
 }

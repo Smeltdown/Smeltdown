@@ -1,4 +1,5 @@
 use crate::items::Item;
+use crate::map::grid::Position;
 
 pub struct FlowGraph {
     pub(super) machines: Vec<Machine>,
@@ -11,6 +12,8 @@ pub struct FlowGraph {
 /// E.g. a `Miner` has no input source.
 #[readonly::make]
 pub struct Machine {
+    /// Tile of the building this machine was made from. Only read when creating a `FlowView`.
+    pub position: Position,
     /// How long it takes the machine to produce Output
     pub production_ticks: u16,
     /// Pointer to lane slot onto which this machine outputs items
@@ -24,6 +27,7 @@ pub struct Machine {
 /// The fields of a `Machine`. Fields that are left out stay `None`.
 #[derive(Default)]
 pub struct MachineParts {
+    pub position: Position,
     pub production_ticks: u16,
     pub output_target: Option<LaneSlot>,
     pub output_item: Option<OutputItem>,
@@ -33,7 +37,8 @@ pub struct MachineParts {
 
 impl Machine {
     /// Fails unless the input fields (items and source) are both set or both unset, the same
-    /// holds for the output fields (item and target), and at least one side is set.
+    /// holds for the output fields (item and target), at least one side is set, and
+    /// `production_ticks` and every `buffer_size` are not 0.
     pub fn new(parts: MachineParts) -> Result<Self, String> {
         if parts.input_items.is_some() != parts.input_source.is_some() {
             return Err("input items and input source must be set together".to_string());
@@ -45,9 +50,19 @@ impl Machine {
             return Err("machine has neither an input nor an output".to_string());
         }
         if parts.production_ticks == 0 {
-            return Err("production_ticks must be at least 1".to_string());
+            return Err("production_ticks cannot be 0".to_string());
+        }
+        if parts
+            .input_items
+            .iter()
+            .flatten()
+            .any(|i| i.buffer_size == 0)
+            || parts.output_item.iter().any(|o| o.buffer_size == 0)
+        {
+            return Err("buffer_size cannot be 0".to_string());
         }
         Ok(Self {
+            position: parts.position,
             production_ticks: parts.production_ticks,
             output_target: parts.output_target,
             output_item: parts.output_item,
@@ -82,6 +97,9 @@ pub struct LaneId(pub u16);
 
 pub struct Lane {
     pub length: u16,
+    /// Position of each belt tile on this lane in travel order. Slot `s` is on `positions[s / 4]`.
+    /// Only read when creating a `FlowView`.
+    pub positions: Vec<Position>,
 }
 
 // A single lane tile has 4 slots, the items move 1 slot per tick

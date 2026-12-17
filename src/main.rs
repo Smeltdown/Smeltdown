@@ -17,13 +17,6 @@ fn main() {
     blueprint.buildings = level.reference_solution.clone();
     generator::print_blueprint(&blueprint);
 
-    let graph = simulation::synthesize(&blueprint);
-    //simulate needs to own the graph
-    simulation::print_flow_graph(&graph);
-
-    let result = simulation::simulate(level.clone(), graph);
-    println!("reached target: {}", result.result);
-
     let window_setup = conf::WindowSetup::default().title("Smeltdown");
 
     let (mut ctx, event_loop) = ContextBuilder::new("Smeltdown", "Smeltdown")
