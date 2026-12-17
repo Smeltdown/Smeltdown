@@ -71,7 +71,7 @@ impl Blueprint {
                     .any(|tile| tile.pos == *pos && matches!(tile.kind, TileKind::Ore(_)))
             })
         {
-            return Err("Can't place on deliverypoint".to_string());
+            return Err("Need to place on ore".to_string());
         }
 
         self.buildings.push(building);
@@ -83,7 +83,8 @@ impl Blueprint {
         if pos.x >= self.map.width || pos.y >= self.map.height {
             return Err("attempt to remove outside of grid".to_string());
         }
-        //check if position has building to remove
+
+        //checks if position has building to remove
         if let Some(index) = self
             .buildings
             .iter()
