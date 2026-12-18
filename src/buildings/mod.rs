@@ -24,7 +24,7 @@ impl Building {
             Building::Miner(MinerConfig) => MinerConfig.direction,
         }
     }
-    pub fn has_building(&self) -> Vec<Position> {
+    pub fn occupied_positions(&self) -> Vec<Position> {
         let (pos, size) = match self {
             Building::Belt(BeltConfig) => (BeltConfig.position, 1),
             // Miner size will be 2 in future versions

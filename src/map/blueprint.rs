@@ -22,7 +22,7 @@ impl Blueprint {
     }
     pub fn add_building(&mut self, mut building: Building) -> Result<(), String> {
         let pos = building.position();
-        let all_positions = building.has_building();
+        let all_positions = building.occupied_positions();
 
         // checks if building inside grid
         if all_positions
@@ -35,7 +35,7 @@ impl Blueprint {
         let overlaps = self.buildings.iter().any(|existing| {
             all_positions
                 .iter()
-                .any(|pos| existing.has_building().contains(pos))
+                .any(|pos| existing.occupied_positions().contains(pos))
         });
         if overlaps {
             return Err("Building overlaps another building".to_string());
@@ -79,7 +79,7 @@ impl Blueprint {
         if let Some(index) = self
             .buildings
             .iter()
-            .position(|building| building.has_building().contains(&pos))
+            .position(|building| building.occupied_positions().contains(&pos))
         {
             self.buildings.remove(index);
             Ok(())
