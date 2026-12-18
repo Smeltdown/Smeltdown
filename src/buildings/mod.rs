@@ -27,7 +27,8 @@ impl Building {
     pub fn has_building(&self) -> Vec<Position> {
         let (pos, size) = match self {
             Building::Belt(BeltConfig) => (BeltConfig.position, 1),
-            Building::Miner(MinerConfig) => (MinerConfig.position, 2),
+            // Miner size will be 2 in future versions
+            Building::Miner(MinerConfig) => (MinerConfig.position, 1),
         };
         let mut occupied = Vec::new();
 

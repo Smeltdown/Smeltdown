@@ -74,7 +74,8 @@ fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult 
 pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building) -> GameResult {
     let (color, size) = match building {
         Building::Belt(_) => ((Color::from_rgb(70, 70, 70)), 1),
-        Building::Miner(_) => ((Color::from_rgb(70, 10, 20)), 2),
+        // Miner size will be 2 in future versions
+        Building::Miner(_) => ((Color::from_rgb(70, 10, 20)), 1),
     };
     let direction = match building.direction() {
         Direction::North => "Λ",
