@@ -22,8 +22,6 @@ impl Blueprint {
     }
     pub fn add_building(&mut self, mut building: Building) -> Result<(), String> {
         let pos = building.position();
-        let dir = building.direction();
-        let id = self.buildings.len();
         let all_positions = building.has_building();
 
         // checks if building inside grid
@@ -61,8 +59,14 @@ impl Blueprint {
             minerconfig.produce = ore.ok_or("Need to place on ore".to_string())?;
         }
 
+        println!(
+            "id: {}, x: {}, y: {}, dir: {:#?}",
+            self.buildings.len(),
+            pos.x,
+            pos.y,
+            building.direction()
+        );
         self.buildings.push(building);
-        println!("id: {}, x: {}, y: {}, dir: {:#?}", id, pos.x, pos.y, dir);
         Ok(())
     }
 
