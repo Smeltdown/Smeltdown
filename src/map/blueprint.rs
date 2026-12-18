@@ -42,7 +42,7 @@ impl Blueprint {
         if overlaps {
             return Err("Building overlaps another building".to_string());
         }
-        //doesn't allow placing on DeliveryPoint
+        // doesn't allow placing on DeliveryPoint
         if all_positions.iter().any(|pos| {
             self.map
                 .tiles
