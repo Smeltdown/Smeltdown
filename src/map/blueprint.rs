@@ -33,9 +33,8 @@ impl Blueprint {
         }
         // checks if overlap with positions occupied by existing building
         let overlaps = self.buildings.iter().any(|existing| {
-            all_positions
-                .iter()
-                .any(|pos| existing.occupied_positions().contains(pos))
+            let tiles = existing.occupied_positions();
+            all_positions.iter().any(|pos| tiles.contains(pos))
         });
         if overlaps {
             return Err("Building overlaps another building".to_string());
