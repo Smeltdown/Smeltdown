@@ -139,7 +139,7 @@ pub struct BuildphaseScreen {
     over_toolbar: bool,
     blueprint: Blueprint,
     direction: Direction,
-    show_grid: bool,
+    grid_toggle: bool,
 }
 
 impl BuildphaseScreen {
@@ -154,7 +154,7 @@ impl BuildphaseScreen {
             over_toolbar: false,
             blueprint,
             direction: Direction::South,
-            show_grid: true,
+            grid_toggle: true,
         }
     }
 
@@ -193,7 +193,12 @@ impl BuildphaseScreen {
                                         .add_sized([50.0, 50.0], egui::Button::new(direction))
                                         .clicked()
                                     {
-                                        self.direction = Direction::rotate_cw(self.direction);
+                                        match self.direction {
+                                            Direction::North => self.direction = Direction::East,
+                                            Direction::East => self.direction = Direction::South,
+                                            Direction::South => self.direction = Direction::West,
+                                            Direction::West => self.direction = Direction::North,
+                                        }
                                     }
                                 }
                             })
@@ -207,7 +212,12 @@ impl BuildphaseScreen {
             .pointer_latest_pos()
             .map_or(false, |pos| toolbar_rect.contains(pos));
 
-        self.over_toolbar = pointer_over_toolbar;
+        if pointer_over_toolbar && !self.over_toolbar {
+            self.over_toolbar = true;
+        }
+        if !pointer_over_toolbar && self.over_toolbar {
+            self.over_toolbar = false;
+        }
     }
 
     pub fn tool_bar_button(&mut self, ui: &mut egui::Ui, label: &str, act: BtnAction) {
@@ -257,11 +267,16 @@ impl Screen for BuildphaseScreen {
         }
 
         if ctx.keyboard.is_key_just_pressed(KeyCode::T) {
-            self.show_grid = !self.show_grid;
+            self.grid_toggle = !self.grid_toggle;
         }
 
         if ctx.keyboard.is_key_just_pressed(KeyCode::R) {
-            self.direction = Direction::rotate_cw(self.direction);
+            match self.direction {
+                Direction::North => self.direction = Direction::East,
+                Direction::East => self.direction = Direction::South,
+                Direction::South => self.direction = Direction::West,
+                Direction::West => self.direction = Direction::North,
+            }
         }
 
         match self.selected_action {
@@ -317,8 +332,8 @@ impl Screen for BuildphaseScreen {
         for building in &self.blueprint.buildings {
             draw_building(ctx, canvas, building)?;
         }
-        // Draws grid
-        if self.show_grid {
+        // Draws grid if toggle = true
+        if self.grid_toggle {
             draw_grid(ctx, canvas, &self.blueprint.map)?;
         }
         Ok(())
