@@ -240,14 +240,9 @@ impl Screen for BuildphaseScreen {
         if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
             return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));
         }
-        let mouse_pos = ctx.mouse.position();
-
-        let grid_x = (mouse_pos.x / TILE_SIZE) as u16;
-        let grid_y = (mouse_pos.y / TILE_SIZE) as u16;
-
         let pos = Position {
-            x: grid_x as u16,
-            y: grid_y as u16,
+            x: (ctx.mouse.position().x / TILE_SIZE) as u16,
+            y: (ctx.mouse.position().y / TILE_SIZE) as u16,
         };
 
         if ctx.mouse.button_just_pressed(MouseButton::Right) && !self.over_toolbar {
