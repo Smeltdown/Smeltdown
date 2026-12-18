@@ -157,6 +157,7 @@ impl BuildphaseScreen {
     }
 
     pub fn build_tool_bar(&mut self, ctx: &egui::Context, interactive: bool) {
+        // the direction button is just a temporary solution for the v0.0.1 release
         let direction = match self.direction {
             Direction::North => "^",
             Direction::East => ">",
