@@ -136,6 +136,7 @@ impl Screen for MainMenuScreen {
 pub struct BuildphaseScreen {
     level: Level,
     selected_action: BtnAction,
+    over_toolbar: bool,
     blueprint: Blueprint,
     direction: Direction,
     grid_toggle: bool,
@@ -150,6 +151,7 @@ impl BuildphaseScreen {
         Self {
             level: generator::generate_level("test", Difficulty::Easy),
             selected_action: BtnAction::NoAct,
+            over_toolbar: false,
             blueprint,
             direction: Direction::South,
             grid_toggle: true,
@@ -165,7 +167,7 @@ impl BuildphaseScreen {
             Direction::West => "<",
         };
 
-        egui::Area::new(egui::Id::new("build_toolbar"))
+        let frame_response = egui::Area::new(egui::Id::new("build_toolbar"))
             .order(egui::Order::Background)
             .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, 0.0))
             .show(ctx, |ui| {
@@ -203,6 +205,19 @@ impl BuildphaseScreen {
                         })
                     })
             });
+        // to disable the err msg when pressing a button on the toolbar
+        let toolbar_rect = frame_response.inner.response.rect;
+
+        let pointer_over_toolbar = ctx
+            .pointer_latest_pos()
+            .map_or(false, |pos| toolbar_rect.contains(pos));
+
+        if pointer_over_toolbar && !self.over_toolbar {
+            self.over_toolbar = true;
+        }
+        if !pointer_over_toolbar && self.over_toolbar {
+            self.over_toolbar = false;
+        }
     }
 
     pub fn tool_bar_button(&mut self, ui: &mut egui::Ui, label: &str, act: BtnAction) {
@@ -215,6 +230,7 @@ impl BuildphaseScreen {
             )
             .clicked()
         {
+            self.over_toolbar = true;
             if !selected {
                 self.selected_action = act;
                 self.direction = Direction::South;
@@ -244,7 +260,7 @@ impl Screen for BuildphaseScreen {
             y: grid_y as u16,
         };
 
-        if ctx.mouse.button_just_pressed(MouseButton::Right) {
+        if ctx.mouse.button_just_pressed(MouseButton::Right) && !self.over_toolbar {
             if let Err(error) = self.blueprint.remove_building(pos) {
                 println!("Couldn't remove building: {}", error)
             }
@@ -267,7 +283,7 @@ impl Screen for BuildphaseScreen {
             BtnAction::OpenRecipeMenu => return Ok(None),
 
             BtnAction::BuildBelt => {
-                if ctx.mouse.button_just_pressed(MouseButton::Left) {
+                if ctx.mouse.button_just_pressed(MouseButton::Left) && !self.over_toolbar {
                     let building = Building::Belt(BeltConfig {
                         position: pos,
                         direction: self.direction,
@@ -279,7 +295,7 @@ impl Screen for BuildphaseScreen {
             }
 
             BtnAction::BuildMiner => {
-                if ctx.mouse.button_just_pressed(MouseButton::Left) {
+                if ctx.mouse.button_just_pressed(MouseButton::Left) && !self.over_toolbar {
                     let building = Building::Miner(MinerConfig {
                         position: pos,
                         direction: self.direction,
