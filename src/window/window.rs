@@ -32,7 +32,7 @@ impl GameState {
         })
     }
 }
-
+// tile size used for map
 pub const TILE_SIZE: f32 = 100.0;
 // match color to each tilekind and draw as rectangle
 fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult {
@@ -73,6 +73,7 @@ fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult 
 
 pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building) -> GameResult {
     let (color, size) = match building {
+        // FIXME: move assigning size value to building
         Building::Belt(_) => ((Color::from_rgb(70, 70, 70)), 1),
         // Miner size will be 2 in future versions
         Building::Miner(_) => ((Color::from_rgb(70, 10, 20)), 1),
@@ -87,6 +88,7 @@ pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building
     let rect = Mesh::new_rectangle(
         ctx,
         DrawMode::fill(),
+        // TODO: add spacing around building
         Rect::new(
             building.position().x as f32 * TILE_SIZE,
             building.position().y as f32 * TILE_SIZE,

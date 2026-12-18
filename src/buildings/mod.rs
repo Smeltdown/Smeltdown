@@ -24,6 +24,7 @@ impl Building {
             Building::Miner(MinerConfig) => MinerConfig.direction,
         }
     }
+    // saves positions that have been occupied by a building in a vector
     pub fn occupied_positions(&self) -> Vec<Position> {
         let (pos, size) = match self {
             Building::Belt(BeltConfig) => (BeltConfig.position, 1),
