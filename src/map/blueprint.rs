@@ -21,7 +21,6 @@ impl Blueprint {
         }
     }
     pub fn add_building(&mut self, mut building: Building) -> Result<(), String> {
-        let pos = building.position();
         let all_positions = building.occupied_positions();
 
         // checks if building inside grid
@@ -61,8 +60,8 @@ impl Blueprint {
         println!(
             "id: {}, x: {}, y: {}, dir: {:#?}",
             self.buildings.len(),
-            pos.x,
-            pos.y,
+            building.position().x,
+            building.position().y,
             building.direction()
         );
         self.buildings.push(building);
