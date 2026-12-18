@@ -75,15 +75,14 @@ impl Blueprint {
         }
 
         // checks if position has building to remove
-        if let Some(index) = self
+        let index = self
             .buildings
             .iter()
             .position(|building| building.occupied_positions().contains(&pos))
+            .ok_or("No building at position")?;
         {
             self.buildings.remove(index);
             Ok(())
-        } else {
-            return Err("No building at position".to_string());
         }
     }
 }
