@@ -26,14 +26,14 @@ impl Blueprint {
         let id = self.buildings.len();
         let all_positions = building.has_building();
 
-        //checks if building inside grid
+        // checks if building inside grid
         if all_positions
             .iter()
             .any(|pos| pos.x >= self.map.width || pos.y >= self.map.height)
         {
             return Err("Can't place out of bounds".to_string());
         }
-        //checks if overlap with positions occupied by existing building
+        // checks if overlap with positions occupied by existing building
         let overlaps = self.buildings.iter().any(|existing| {
             all_positions
                 .iter()
@@ -52,7 +52,7 @@ impl Blueprint {
             return Err("Can't place on deliverypoint".to_string());
         }
 
-        //doesn't allow placing on rock
+        // doesn't allow placing on rock
         if all_positions.iter().any(|pos| {
             self.map
                 .tiles
@@ -62,7 +62,7 @@ impl Blueprint {
             return Err("Can't place on rock".to_string());
         }
 
-        //Placement of Miner has to have ore tile
+        // Placement of Miner has to have ore tile
         if let Building::Miner(_) = &building
             && !all_positions.iter().any(|pos| {
                 self.map
@@ -84,7 +84,7 @@ impl Blueprint {
             return Err("attempt to remove outside of grid".to_string());
         }
 
-        //checks if position has building to remove
+        // checks if position has building to remove
         if let Some(index) = self
             .buildings
             .iter()
