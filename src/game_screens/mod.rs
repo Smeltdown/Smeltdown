@@ -285,7 +285,7 @@ impl Screen for BuildphaseScreen {
                         position: pos,
                         direction: self.direction,
                         produce: Iron,
-                        production_ticks: 0,
+                        production_ticks: 60,
                     });
                     if let Err(error) = self.blueprint.add_building(building) {
                         println!("Couldn't place miner: {}", error);
@@ -300,7 +300,7 @@ impl Screen for BuildphaseScreen {
 
                 return Ok(Some(StackCommand::Push(Box::new(RunScreen::new(
                     self.level.clone(),
-                    blueprint,
+                    self.blueprint.clone(),
                 )))));
             }
 
