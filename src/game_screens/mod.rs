@@ -13,6 +13,9 @@ use crate::map::blueprint::Blueprint;
 use crate::map::difficulty::Difficulty;
 use crate::map::grid::{Direction, Position};
 use crate::map::level::Level;
+use crate::simulation::{
+    FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
+};
 use crate::window::stack_commands::StackCommand;
 use crate::window::window::{TILE_SIZE, draw_building, draw_grid, draw_map};
 
@@ -288,7 +291,16 @@ impl Screen for BuildphaseScreen {
                 }
             }
 
-            BtnAction::Run => return Ok(Some(StackCommand::Push(Box::new(RunScreen::new())))),
+            BtnAction::Run => {
+                // FIXME: use the actual blueprint built by the player
+                let mut blueprint = Blueprint::new(self.level.map.clone());
+                blueprint.buildings = self.level.reference_solution.clone();
+
+                return Ok(Some(StackCommand::Push(Box::new(RunScreen::new(
+                    self.level.clone(),
+                    blueprint,
+                )))));
+            }
 
             BtnAction::NoAct => {}
         }
@@ -317,25 +329,92 @@ impl Screen for BuildphaseScreen {
     }
 }
 
-pub struct RunScreen;
+pub struct RunScreen {
+    /// Runs the simulation. Popping the screen (e.g. via Stop) ends the simulation.
+    simulation: SimulationHandle,
+    /// Current simulation speed set by player
+    speed: Speed,
+    /// What is built on the map, needed to actually draw a FlowView
+    blueprint: Blueprint,
+    /// Newest state of the simulation, to be drawn together with a blueprint
+    /// Only `None` inside `new`, until the starting state of the simulation arrives
+    flow_view: Option<FlowView>,
+    /// Number of ticks simulated up to the newest `flow_view`
+    tick_counter: u32,
+    /// Items that have to be delivered to win
+    target_amount: u16,
+    /// Items delivered up to newest `flow_view`
+    delivered_amount: u32,
+    /// Set as soon as the run is over
+    result: Option<SimulationResult>,
+}
 
 impl RunScreen {
-    pub fn new() -> Self {
-        Self
+    pub fn new(level: Level, blueprint: Blueprint) -> Self {
+        let mut screen = Self {
+            target_amount: level.target_per_minute,
+            simulation: simulate(level, &blueprint),
+            speed: Speed::default(),
+            blueprint,
+            flow_view: None,
+            tick_counter: 0,
+            delivered_amount: 0,
+            result: None,
+        };
+        // Simulation sends the initial pre-simulation state immediately
+        screen.handle_events();
+        screen
+    }
+
+    fn handle_events(&mut self) {
+        for event in self.simulation.new_events() {
+            match event {
+                SimulationEvent::FlowView {
+                    tick_counter,
+                    delivered_amount,
+                    flow_view,
+                } => {
+                    self.tick_counter = tick_counter;
+                    self.delivered_amount = delivered_amount;
+                    self.flow_view = Some(flow_view);
+                }
+                SimulationEvent::SimulationResult(result) => {
+                    // TODO: Show result screen to player
+                    println!("reached target: {}", result.success);
+                    self.result = Some(result);
+                }
+            }
+        }
     }
 }
 
 impl Screen for RunScreen {
+    fn on_pause(&mut self) {
+        self.simulation.set_speed(Speed::Paused);
+    }
+
+    fn on_resume(&mut self) {
+        self.simulation.set_speed(self.speed);
+    }
+
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
         if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
             return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));
         }
 
+        self.handle_events();
+
         Ok(None)
     }
 
     fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
-        // TODO: Add proper implementation
+        // TODO: Draw `flow_view` onto the map using `blueprint` to find the building at each position
+
+        // TODO: Implement interpolation (e.g. bridge the 4 lane positions into a smooth animation) e.g. using previous FlowViews
+
+        if let Some(flow_view) = &self.flow_view {
+            // print_flow_view(flow_view, self.tick_counter);
+        }
 
         Ok(())
     }
@@ -359,9 +438,34 @@ impl Screen for RunScreen {
                         ui.set_max_size(egui::vec2(ctx.screen_rect().width(), 150.0));
 
                         ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                            ui.add_space(560.0);
+                            // Seven equally wide buttons with the same gap between them and at both
+                            // edges
+                            let button_width = 100.0;
+                            let gap = ((ui.available_width() - 7.0 * button_width) / 8.0).max(0.0);
+                            ui.spacing_mut().item_spacing.x = gap;
+                            ui.add_space(0.0);
+
+                            // TODO: Fast-forward shouldn't be able to be undone, so disable other speed buttons if pressed
+                            ui.add_enabled_ui(interactive, |ui| {
+                                for (label, speed) in [
+                                    ("Pause", Speed::Paused),
+                                    ("0.5x", Speed::Half),
+                                    ("1x", Speed::Realtime),
+                                    ("2x", Speed::Double),
+                                    ("4x", Speed::Quadruple),
+                                    ("Fast-forward", Speed::Unlimited),
+                                ] {
+                                    let button =
+                                        egui::Button::new(label).selected(self.speed == speed);
+                                    if ui.add_sized([button_width, 50.0], button).clicked() {
+                                        self.speed = speed;
+                                        self.simulation.set_speed(speed);
+                                    }
+                                }
+                            });
+
                             if ui
-                                .add_sized([150.0, 50.0], egui::Button::new("Stop"))
+                                .add_sized([button_width, 50.0], egui::Button::new("Stop"))
                                 .clicked()
                             {
                                 command = Some(StackCommand::Pop);

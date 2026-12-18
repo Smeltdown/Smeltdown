@@ -41,6 +41,42 @@ impl FlowState {
     }
 }
 
+/// Prints a FlowState into cli
+pub fn print_flow_state(state: &FlowState, tick: u32) {
+    // Width of the longest lane line (14 prefix chars + 3 per slot - 1), at least a machine line (81)
+    let width = state
+        .lanes
+        .iter()
+        .map(|lane| lane.lane_slots.len() * 3 + 13)
+        .max()
+        .unwrap_or(0)
+        .max(81);
+    println!("{:─^width$}", format!(" FlowState: Tick {tick:>5} "));
+    for (id, lane) in state.lanes.iter().enumerate() {
+        // Every slot is 2 characters wide, "--" is an empty slot
+        let slots = lane
+            .lane_slots
+            .iter()
+            .map(|slot| slot.map_or("--", |item| item.short_name()))
+            .collect::<Vec<_>>()
+            .join(" ");
+        println!("lane    {id:>3} | {slots}");
+    }
+    for (id, machine) in state.machines.iter().enumerate() {
+        let inputs = machine
+            .input_buffer
+            .iter()
+            .map(|buffer| format!("{:>3}", buffer.stored_amount))
+            .collect::<Vec<_>>()
+            .join(" ");
+        println!(
+            "machine {id:>3} | ticks_left: {:>5} | input_buffers: {inputs:<11} | output_buffer: {:>3}",
+            machine.remaining_production_ticks, machine.output_buffer.stored_amount
+        );
+    }
+    println!("{:─^width$}", "");
+}
+
 #[derive(Clone, PartialEq, Eq, Hash)]
 // DeliveryPoint counts as a machine
 pub struct MachineState {

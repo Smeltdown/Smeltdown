@@ -32,7 +32,7 @@ fn pick_from_lane(
         return;
     };
 
-    // simplification for v0.0.1 The machine only reads one lane slot
+    // TODO: the machine only reads one lane slot, support more
     let slot = &mut lane_state[source.lane.0 as usize].lane_slots[source.slot_on_lane as usize];
 
     let Some(item) = *slot else {

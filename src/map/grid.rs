@@ -4,6 +4,16 @@ pub struct Position {
     pub y: u16,
 }
 
+/// Placeholder far outside any map, not a usable tile.
+impl Default for Position {
+    fn default() -> Self {
+        Self {
+            x: u16::MAX,
+            y: u16::MAX,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Direction {
     North,
