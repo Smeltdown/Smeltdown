@@ -17,7 +17,7 @@ use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };
 use crate::window::stack_commands::StackCommand;
-use crate::window::window::{TILE_SIZE, draw_building, draw_grid, draw_map};
+use crate::window::{TILE_SIZE, draw_building, draw_grid, draw_map};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum BtnAction {
