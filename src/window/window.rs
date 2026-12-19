@@ -79,7 +79,7 @@ pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building
         Building::Miner(_) => ((Color::CYAN), 1),
     };
     let direction = match building.direction() {
-        Direction::North => "Λ",
+        Direction::North => "^",
         Direction::East => ">",
         Direction::South => "v",
         Direction::West => "<",
