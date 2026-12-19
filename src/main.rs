@@ -6,7 +6,7 @@ mod generator;
 mod items;
 mod map;
 mod window;
-use crate::window::window::GameState;
+use crate::window::GameState;
 use ggez::{ContextBuilder, conf, event};
 
 fn main() {

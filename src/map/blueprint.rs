@@ -1,5 +1,4 @@
-use crate::buildings::{self, Building};
-use crate::map::blueprint::Building::Miner;
+use crate::buildings::Building;
 use crate::map::grid::Position;
 use crate::map::{Map, TileKind};
 

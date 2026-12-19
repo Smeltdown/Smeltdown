@@ -14,7 +14,7 @@ pub fn generate_level(seed: &str, difficulty: Difficulty) -> Level {
     hardcoded_level(seed, difficulty)
 }
 
-/// Prints the tiles of a map into cli
+/// Prints the tiles of a map to cli
 pub fn print_map(map: &Map) {
     println!("{:─^40}", " Map ");
     print_grid(map.width, map.height, 2, |position| {
@@ -39,7 +39,7 @@ pub fn print_map(map: &Map) {
     println!("{:─^40}", "");
 }
 
-/// Prints only the buildings of a blueprint into cli
+/// Prints only the buildings of a blueprint to cli
 pub fn print_blueprint(blueprint: &Blueprint) {
     let arrow = |direction: Direction| match direction {
         Direction::North => "^",

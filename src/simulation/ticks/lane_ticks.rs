@@ -7,7 +7,7 @@ pub(super) fn tick_lane(lane: &mut LaneState) {
 
     let slots_length = slots.len();
 
-    // when slots_length == 0 then slots_length - 1 would usize underflow saturating_sub(1) returns 0 instead of panicking
+    // saturating_sub avoids a usize underflow for an empty lane
     for i in (0..slots_length.saturating_sub(1)).rev() {
         if slots[i].is_some() && slots[i + 1].is_none() {
             slots.swap(i, i + 1);

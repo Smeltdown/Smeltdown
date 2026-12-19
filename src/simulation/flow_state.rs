@@ -9,7 +9,7 @@ pub struct FlowState {
 }
 
 impl FlowState {
-    /// takes the machines and lanes and initializes their States
+    /// takes the machines and lanes and initializes their states
     pub fn new(graph: &FlowGraph) -> Self {
         // Takes machines from Graph and creates a State for each one, in the same order
         let machines = graph
@@ -41,9 +41,8 @@ impl FlowState {
     }
 }
 
-/// Prints a FlowState into cli
+/// Prints a FlowState to cli
 pub fn print_flow_state(state: &FlowState, tick: u32) {
-    // Width of the longest lane line (14 prefix chars + 3 per slot - 1), at least a machine line (81)
     let width = state
         .lanes
         .iter()
@@ -80,7 +79,8 @@ pub fn print_flow_state(state: &FlowState, tick: u32) {
 #[derive(Clone, PartialEq, Eq, Hash)]
 // DeliveryPoint counts as a machine
 pub struct MachineState {
-    /// remaining ticks until the production of the item is finished at 0 the machine is idle
+    /// remaining ticks until the production of the item is finished;
+    /// machine is idle at 0
     pub remaining_production_ticks: u16,
     pub output_buffer: OutputBuffer,
     pub input_buffer: Vec<InputBuffer>,

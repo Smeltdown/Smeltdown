@@ -17,7 +17,7 @@ use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };
 use crate::window::stack_commands::StackCommand;
-use crate::window::window::{TILE_SIZE, draw_building, draw_grid, draw_map};
+use crate::window::{TILE_SIZE, draw_building, draw_grid, draw_map};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum BtnAction {
@@ -30,6 +30,7 @@ pub enum BtnAction {
 
 pub trait Screen {
     /// Executes when the screen is active and has the update permission
+    #[allow(unused_variables)]
     fn on_active(&mut self, ctx: &mut Context) -> GameResult {
         Ok(())
     }
@@ -56,7 +57,7 @@ pub trait Screen {
     /// Handles rendering of the current screen state
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult;
 
-    // Handles the permissions of the screens below the current one on the stack
+    /// Whether the screen below this one on the stack is also updated
     fn update_below(&self) -> bool {
         false
     }
@@ -66,6 +67,7 @@ pub trait Screen {
     }
 
     /// Handles rendering of the (egui) UI-elements
+    #[allow(unused_variables)]
     fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
         None
     }
@@ -91,12 +93,14 @@ impl Screen for MainMenuScreen {
         Ok(None)
     }
 
+    #[allow(unused_variables)]
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
         // TODO: Add proper implementation
 
         Ok(())
     }
 
+    #[allow(unused_variables)]
     fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
         let mut command = None;
 
@@ -186,15 +190,13 @@ impl BuildphaseScreen {
                                 self.tool_bar_button(ui, "Belt", BtnAction::BuildBelt);
                                 self.tool_bar_button(ui, "Miner", BtnAction::BuildMiner);
                                 self.tool_bar_button(ui, "Run", BtnAction::Run);
-                                if self.selected_action == BtnAction::BuildBelt
-                                    || self.selected_action == BtnAction::BuildMiner
-                                {
-                                    if ui
+                                if (self.selected_action == BtnAction::BuildBelt
+                                    || self.selected_action == BtnAction::BuildMiner)
+                                    && ui
                                         .add_sized([50.0, 50.0], egui::Button::new(direction))
                                         .clicked()
-                                    {
-                                        self.direction = Direction::rotate_cw(self.direction);
-                                    }
+                                {
+                                    self.direction = Direction::rotate_cw(self.direction);
                                 }
                             })
                         })
@@ -205,7 +207,7 @@ impl BuildphaseScreen {
 
         let pointer_over_toolbar = ctx
             .pointer_latest_pos()
-            .map_or(false, |pos| toolbar_rect.contains(pos));
+            .is_some_and(|pos| toolbar_rect.contains(pos));
 
         self.over_toolbar = pointer_over_toolbar;
     }
@@ -245,10 +247,11 @@ impl Screen for BuildphaseScreen {
             y: (ctx.mouse.position().y / TILE_SIZE) as u16,
         };
 
-        if ctx.mouse.button_just_pressed(MouseButton::Right) && !self.over_toolbar {
-            if let Err(error) = self.blueprint.remove_building(pos) {
-                println!("Couldn't remove building: {}", error)
-            }
+        if ctx.mouse.button_just_pressed(MouseButton::Right)
+            && !self.over_toolbar
+            && let Err(error) = self.blueprint.remove_building(pos)
+        {
+            println!("Couldn't remove building: {}", error)
         }
 
         if ctx.keyboard.is_key_just_pressed(KeyCode::T) {
@@ -301,7 +304,6 @@ impl Screen for BuildphaseScreen {
     }
 
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
-        // Draw the map
         draw_map(ctx, canvas, &self.blueprint.map)?;
 
         // draws currently in grid placed buildings
@@ -316,16 +318,15 @@ impl Screen for BuildphaseScreen {
     }
 
     fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
-        let mut command = None;
         self.build_tool_bar(ctx, interactive);
-        command
+        None
     }
 }
 
 pub struct RunScreen {
     /// Runs the simulation. Popping the screen (e.g. via Stop) ends the simulation.
     simulation: SimulationHandle,
-    /// Current simulation speed set by player
+    /// Current simulation speed set by the player
     speed: Speed,
     /// What is built on the map, needed to actually draw a FlowView
     blueprint: Blueprint,
@@ -336,7 +337,7 @@ pub struct RunScreen {
     tick_counter: u32,
     /// Items that have to be delivered to win
     target_amount: u16,
-    /// Items delivered up to newest `flow_view`
+    /// Items delivered up to the newest `flow_view`
     delivered_amount: u32,
     /// Set as soon as the run is over
     result: Option<SimulationResult>,
@@ -400,6 +401,7 @@ impl Screen for RunScreen {
         Ok(None)
     }
 
+    #[allow(unused_variables)]
     fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
         // TODO: Draw `flow_view` onto the map using `blueprint` to find the building at each position
 
@@ -498,6 +500,7 @@ impl Screen for PauseScreen {
         true
     }
 
+    #[allow(unused_variables)]
     fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
         let mut command = None;
 
@@ -518,7 +521,10 @@ impl Screen for PauseScreen {
                 ui.centered_and_justified(|ui| {
                     egui::Frame::none()
                         .fill(egui::Color32::from_rgba_unmultiplied(25, 30, 40, 245))
-                        .stroke(egui::Stroke::new(1.5, egui::Color32::from_rgb(75, 85, 105)))
+                        .stroke(egui::Stroke::new(
+                            1.5_f32,
+                            egui::Color32::from_rgb(75, 85, 105),
+                        ))
                         .inner_margin(egui::Margin::same(30.0))
                         .show(ui, |ui| {
                             ui.set_width(350.0);
