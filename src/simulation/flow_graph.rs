@@ -6,7 +6,6 @@ pub struct FlowGraph {
     pub(super) lanes: Vec<Lane>,
 }
 
-// DeliveryPoint counts as a machine
 /// Every machine has an input and an output side.
 /// A side the machine doesn't use or that isn't connected to a lane is `None`.
 /// E.g. a `Miner` has no input source.
@@ -102,7 +101,6 @@ pub struct Lane {
     pub positions: Vec<Position>,
 }
 
-// A single lane tile has 4 slots, the items move 1 slot per tick
 #[derive(Clone, Copy)]
 pub struct LaneSlot {
     /// LaneId is assigned by the synthesize function so LaneState knows which lane to use.
