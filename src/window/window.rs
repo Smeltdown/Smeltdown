@@ -32,7 +32,7 @@ impl GameState {
         })
     }
 }
-// tile size used for map
+/// 100 physical pixels as size per map tile
 pub const TILE_SIZE: f32 = 100.0;
 // match color to each tilekind and draw as rectangle
 fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult {
@@ -117,8 +117,6 @@ pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building
 
 // draws the grid lines in white
 pub fn draw_grid(ctx: &mut Context, canvas: &mut Canvas, map: &Map) -> GameResult {
-    let color: Color = Color::WHITE;
-
     let width = map.width as f32 * TILE_SIZE;
     let height = map.height as f32 * TILE_SIZE;
 
