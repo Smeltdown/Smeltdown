@@ -10,18 +10,6 @@ jobs:
       - name: Checking formatting
         run: cargo fmt --check
 
-  build:
-    name: Compiles without errors
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-
-      - name: Installing dependencies
-        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev
-
-      - name: Building
-        run: cargo build --locked
-
   clippy:
     name: Passes clippy without warnings
     runs-on: ubuntu-latest
@@ -36,3 +24,15 @@ jobs:
 
       - name: Listing dead code warnings
         run: cargo clippy --locked --all-targets --all-features -- -W dead_code
+
+  build:
+    name: Compiles without errors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Installing dependencies
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev
+
+      - name: Building
+        run: cargo build --locked
