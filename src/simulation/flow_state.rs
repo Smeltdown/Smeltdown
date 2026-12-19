@@ -43,7 +43,6 @@ impl FlowState {
 
 /// Prints a FlowState to cli
 pub fn print_flow_state(state: &FlowState, tick: u32) {
-    // Width of the longest lane line (14 prefix chars + 3 per slot - 1), at least a machine line (81)
     let width = state
         .lanes
         .iter()
