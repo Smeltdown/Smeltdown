@@ -30,6 +30,7 @@ pub enum BtnAction {
 
 pub trait Screen {
     /// Executes when the screen is active and has the update permission
+    #[allow(unused_variables)]
     fn on_active(&mut self, ctx: &mut Context) -> GameResult {
         Ok(())
     }
@@ -66,6 +67,7 @@ pub trait Screen {
     }
 
     /// Handles rendering of the (egui) UI-elements
+    #[allow(unused_variables)]
     fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
         None
     }
@@ -91,12 +93,14 @@ impl Screen for MainMenuScreen {
         Ok(None)
     }
 
+    #[allow(unused_variables)]
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
         // TODO: Add proper implementation
 
         Ok(())
     }
 
+    #[allow(unused_variables)]
     fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
         let mut command = None;
 
@@ -398,6 +402,7 @@ impl Screen for RunScreen {
         Ok(None)
     }
 
+    #[allow(unused_variables)]
     fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
         // TODO: Draw `flow_view` onto the map using `blueprint` to find the building at each position
 
@@ -496,6 +501,7 @@ impl Screen for PauseScreen {
         true
     }
 
+    #[allow(unused_variables)]
     fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
         let mut command = None;
 

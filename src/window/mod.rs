@@ -165,6 +165,7 @@ impl EventHandler for GameState {
     }
 
     /// Must be implemented, because the default requests close when the Escape key gets pressed
+    #[allow(unused_variables)]
     fn key_down_event(
         &mut self,
         ctx: &mut Context,
