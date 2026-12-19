@@ -10,6 +10,21 @@ jobs:
       - name: Checking formatting
         run: cargo fmt --check
 
+  clippy:
+    name: Passes clippy without warnings
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Installing dependencies
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev
+
+      - name: Running clippy
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings -A dead_code
+
+      - name: Listing dead code warnings
+        run: cargo clippy --locked --all-targets --all-features -- -W dead_code
+
   build:
     name: Compiles without errors
     runs-on: ubuntu-latest

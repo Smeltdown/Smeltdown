@@ -6,7 +6,6 @@ pub struct FlowGraph {
     pub(super) lanes: Vec<Lane>,
 }
 
-// DeliveryPoint counts as a machine
 /// Every machine has an input and an output side.
 /// A side the machine doesn't use or that isn't connected to a lane is `None`.
 /// E.g. a `Miner` has no input source.
@@ -14,7 +13,7 @@ pub struct FlowGraph {
 pub struct Machine {
     /// Tile of the building this machine was made from. Only read when creating a `FlowView`.
     pub position: Position,
-    /// How long it takes the machine to produce Output
+    /// How long it takes the machine to produce output
     pub production_ticks: u16,
     /// Pointer to lane slot onto which this machine outputs items
     pub output_target: Option<LaneSlot>,
@@ -102,7 +101,6 @@ pub struct Lane {
     pub positions: Vec<Position>,
 }
 
-// A single lane tile has 4 slots, the items move 1 slot per tick
 #[derive(Clone, Copy)]
 pub struct LaneSlot {
     /// LaneId is assigned by the synthesize function so LaneState knows which lane to use.
@@ -110,7 +108,7 @@ pub struct LaneSlot {
     pub slot_on_lane: u16,
 }
 
-/// Prints a FlowGraph into cli
+/// Prints a FlowGraph to cli
 pub fn print_flow_graph(flow_graph: &FlowGraph) {
     // "lane 0 slot 4", or "-" if the machine isn't connected to a lane
     let slot_text = |slot: &Option<LaneSlot>| match slot {
