@@ -48,7 +48,9 @@ pub(super) fn delivery_point_to_machine(
     let belt_tile = belt_tile_at.get(&neighbour_position)?;
 
     // Make sure it points to the delivery tile position
-    let belt_target = belt_tile.position.step(belt_tile.direction, 1)?;
+    if belt_tile.position.step(belt_tile.direction, 1) != Some(delivery_position) {
+        return None;
+    }
 
     let end_tile_slot = lane_slot_by_tile[&belt_tile.position];
     let machine = Machine::new(MachineParts {
