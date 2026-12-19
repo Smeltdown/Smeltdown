@@ -288,11 +288,7 @@ impl Screen for BuildphaseScreen {
                 }
             }
 
-            BtnAction::Run => {
-                // FIXME: use the actual blueprint built by the player
-                let mut blueprint = Blueprint::new(self.level.map.clone());
-                blueprint.buildings = self.level.reference_solution.clone();
-
+            BtnAction::Run => {                
                 return Ok(Some(StackCommand::Push(Box::new(RunScreen::new(
                     self.level.clone(),
                     self.blueprint.clone(),
