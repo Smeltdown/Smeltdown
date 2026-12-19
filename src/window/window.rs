@@ -178,7 +178,6 @@ pub struct ScreenStack {
 }
 
 impl ScreenStack {
-    /// Creates a new stack
     pub fn new(mut initial_screen: Box<dyn Screen>, ctx: &mut Context) -> GameResult<Self> {
         initial_screen.on_enter(ctx)?;
 

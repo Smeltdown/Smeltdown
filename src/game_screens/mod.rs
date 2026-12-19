@@ -301,7 +301,6 @@ impl Screen for BuildphaseScreen {
     }
 
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
-        // Draw the map
         draw_map(ctx, canvas, &self.blueprint.map)?;
 
         // draws currently in grid placed buildings

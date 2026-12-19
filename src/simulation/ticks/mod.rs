@@ -45,7 +45,6 @@ pub(super) fn simulate_tick_batch(
             &mut delivered_items,
         );
         sim_vars.tick_counter += 1;
-        // Update total delivered counter
         sim_vars.total_delivered += delivered_items.len() as u32;
         // print_flow_state(&sim_vars.state, sim_vars.tick_counter);
 
@@ -61,7 +60,6 @@ pub(super) fn simulate_tick_batch(
         }
 
         // TODO: after v0.0.1: make this win on the rate instead of the total of delivered items
-        // Return true if target_amount is reached
         if sim_vars.total_delivered >= target_amount as u32 {
             return Some(SimulationResult { success: true });
         }
