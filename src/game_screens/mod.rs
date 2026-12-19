@@ -288,7 +288,7 @@ impl Screen for BuildphaseScreen {
                 }
             }
 
-            BtnAction::Run => {                
+            BtnAction::Run => {
                 return Ok(Some(StackCommand::Push(Box::new(RunScreen::new(
                     self.level.clone(),
                     self.blueprint.clone(),
