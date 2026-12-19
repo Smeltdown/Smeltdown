@@ -155,7 +155,7 @@ pub fn draw_item(
     center: [f32; 2],
 ) -> GameResult {
     let color = match item {
-        Item::Ore(Ore::Iron) => Color::from_rgb(200, 100, 50),
+        Item::Ore(Ore::Iron) => ORE_COLOR,
         _ => Color::RED,
     };
 
