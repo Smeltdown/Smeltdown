@@ -17,7 +17,7 @@ use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };
 use crate::window::stack_commands::StackCommand;
-use crate::window::window::{TILE_SIZE, draw_item, draw_building, draw_grid, draw_map};
+use crate::window::window::{TILE_SIZE, draw_progress_bar, draw_item, draw_building, draw_grid, draw_map};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum BtnAction {
@@ -447,6 +447,15 @@ impl Screen for RunScreen {
                     let center = RunScreen::slot_center(position, direction, slot);
                     draw_item(ctx, canvas, item, center)?;
                 }
+            }
+        }
+
+        for machine in &flow_view.machines {
+            let is_miner = self.blueprint.buildings.iter().any(|building| {
+                matches!(building, Building::Miner(_)) && building.position() == machine.position
+            });
+            if is_miner && machine.progress > 0 {
+                draw_progress_bar(ctx, canvas, machine.progress, machine.position)?;
             }
         }
 

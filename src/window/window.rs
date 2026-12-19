@@ -8,7 +8,7 @@ use ggez::{Context, GameResult};
 use crate::buildings::Building;
 use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
-use crate::map::grid::Direction;
+use crate::map::grid::{Position, Direction};
 use crate::window::stack_commands::StackCommand;
 use ggegui::Gui;
 
@@ -183,6 +183,24 @@ pub fn draw_item(ctx: &mut Context, canvas: &mut Canvas, item: Item, center: [f3
             ITEM_SIZE,
         ),
         color,
+    )?;
+    canvas.draw(&rect, DrawParam::default());
+
+    Ok(())
+}
+
+pub fn draw_progress_bar(ctx: &mut Context, canvas: &mut Canvas, progress: u8, position: Position) -> GameResult {
+    let bar_height = 16.0;
+    let rect = Mesh::new_rectangle(
+        ctx,
+        DrawMode::fill(),
+        Rect::new(
+            position.x as f32 * TILE_SIZE,
+            position.y as f32 * TILE_SIZE + TILE_SIZE - bar_height,
+            (TILE_SIZE / 100.0) * progress as f32,
+            bar_height,
+        ),
+        Color::GREEN,
     )?;
     canvas.draw(&rect, DrawParam::default());
 
