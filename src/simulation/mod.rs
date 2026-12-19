@@ -19,7 +19,7 @@ pub use simulation_api::{SimulationEvent, SimulationHandle, Speed};
 use synthesize::synthesize;
 use ticks::simulate_tick_batch;
 
-/// MAX_TICKS is 10 min * TPS constant
+/// 10 minutes of simulated time
 pub const MAX_TICKS: u32 = 600 * (TICKS_PER_SECOND as u32);
 const TICKS_PER_SECOND: u16 = 10;
 /// After a freeze, the simulation makes up at most this many seconds of lost time
