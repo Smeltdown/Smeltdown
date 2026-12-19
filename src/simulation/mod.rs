@@ -14,7 +14,7 @@ mod synthesize;
 mod ticks;
 
 use flow_graph::{FlowGraph, print_flow_graph};
-pub use flow_view::{FlowView, print_flow_view};
+pub use flow_view::FlowView;
 pub use simulation_api::{SimulationEvent, SimulationHandle, Speed};
 use synthesize::synthesize;
 use ticks::simulate_tick_batch;
