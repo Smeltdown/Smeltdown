@@ -119,38 +119,20 @@ pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building
 pub fn draw_grid(ctx: &mut Context, canvas: &mut Canvas, map: &Map) -> GameResult {
     let color: Color = Color::WHITE;
 
+    let width = map.width as f32 * TILE_SIZE;
+    let height = map.height as f32 * TILE_SIZE;
+
+    let mut grid = ggez::graphics::MeshBuilder::new();
     for i in 0..=map.width {
         let x = i as f32 * TILE_SIZE;
-        let line = Mesh::new_line(
-            ctx,
-            &[
-                ggez::mint::Point2 { x, y: 0.0 },
-                ggez::mint::Point2 {
-                    x,
-                    y: map.height as f32 * TILE_SIZE,
-                },
-            ],
-            1.0,
-            color,
-        )?;
-        canvas.draw(&line, DrawParam::default());
+        grid.line(&[[x, 0.0], [x, height]], 1.0, Color::WHITE)?;
     }
     for j in 0..=map.height {
         let y = j as f32 * TILE_SIZE;
-        let line = Mesh::new_line(
-            ctx,
-            &[
-                ggez::mint::Point2 { x: 0.0, y },
-                ggez::mint::Point2 {
-                    x: map.width as f32 * TILE_SIZE,
-                    y,
-                },
-            ],
-            2.0,
-            color,
-        )?;
-        canvas.draw(&line, DrawParam::default());
+        grid.line(&[[0.0, y], [width, y]], 1.0, Color::WHITE)?;
     }
+    canvas.draw(&Mesh::from_data(ctx, grid.build()), DrawParam::default());
+
     Ok(())
 }
 
