@@ -17,7 +17,7 @@ use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };
 use crate::window::stack_commands::StackCommand;
-use crate::window::window::{TILE_SIZE, draw_building, draw_grid, draw_map};
+use crate::window::window::{TILE_SIZE, draw_item, draw_building, draw_grid, draw_map};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum BtnAction {
@@ -383,6 +383,20 @@ impl RunScreen {
             }
         }
     }
+
+    fn slot_center(position: Position, direction: Direction, slot_in_belt: usize) -> [f32; 2] {
+        let t = (slot_in_belt as f32 + 0.5) / 4.0;
+        let (dx, dy) = match direction {
+            Direction::North => (0.5, 1.0 - t),
+            Direction::South => (0.5, t),
+            Direction::East => (t, 0.5),
+            Direction::West => (1.0 - t, 0.5),
+        };
+        [
+            (position.x as f32 + dx) * TILE_SIZE,
+            (position.y as f32 + dy) * TILE_SIZE,
+        ]
+    }
 }
 
 impl Screen for RunScreen {
@@ -404,13 +418,36 @@ impl Screen for RunScreen {
         Ok(None)
     }
 
-    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
-        // TODO: Draw `flow_view` onto the map using `blueprint` to find the building at each position
-
+    fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
         // TODO: Implement interpolation (e.g. bridge the 4 lane positions into a smooth animation) e.g. using previous FlowViews
 
-        if let Some(flow_view) = &self.flow_view {
-            // print_flow_view(flow_view, self.tick_counter);
+        let Some(flow_view) = &self.flow_view else {
+            return Ok(());
+        };
+        
+        let belt_direction = |position: Position| {
+            self.blueprint
+                .buildings
+                .iter()
+                .find_map(|building| match building {
+                    Building::Belt(belt) if belt.position == position => Some(belt.direction),
+                    _ => None,
+                })
+        };
+
+        for lane in &flow_view.lanes {
+            for (belt, &position) in lane.positions.iter().enumerate() {
+                let Some(direction) = belt_direction(position) else {
+                    continue;
+                };
+                for slot in 0..4 {
+                    let Some(item) = lane.slots[belt * 4 + slot] else {
+                        continue;
+                    };
+                    let center = RunScreen::slot_center(position, direction, slot);
+                    draw_item(ctx, canvas, item, center)?;
+                }
+            }
         }
 
         Ok(())

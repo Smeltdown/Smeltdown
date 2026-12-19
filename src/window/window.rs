@@ -14,6 +14,8 @@ use ggegui::Gui;
 
 use crate::map::level::Level;
 use crate::map::{Map, Tile, TileKind};
+use crate::items::Item;
+use crate::items::ore::Ore;
 
 pub struct GameState {
     screen_stack: ScreenStack,
@@ -34,6 +36,7 @@ impl GameState {
 }
 // tile size used for map
 pub const TILE_SIZE: f32 = 100.0;
+pub const ITEM_SIZE: f32 = TILE_SIZE / 6.0;
 // match color to each tilekind and draw as rectangle
 fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult {
     let (color, name) = match tile.kind {
@@ -159,6 +162,30 @@ pub fn draw_map(ctx: &mut Context, canvas: &mut Canvas, map: &Map) -> GameResult
     for tile in &map.tiles {
         draw_tile(ctx, canvas, tile)?;
     }
+    Ok(())
+}
+
+/// Draws an item as a small colored square centered on `center` (in pixels).
+/// The color depends on the item type, unknown items fall back to red.
+pub fn draw_item(ctx: &mut Context, canvas: &mut Canvas, item: Item, center: [f32; 2]) -> GameResult {
+    let color = match item {
+        Item::Ore(Ore::Iron) => Color::from_rgb(200, 100, 50),
+        _ => Color::RED,
+    };
+
+    let rect = Mesh::new_rectangle(
+        ctx,
+        DrawMode::fill(),
+        Rect::new(
+            center[0] - ITEM_SIZE / 2.0,
+            center[1] - ITEM_SIZE / 2.0,
+            ITEM_SIZE,
+            ITEM_SIZE,
+        ),
+        color,
+    )?;
+    canvas.draw(&rect, DrawParam::default());
+
     Ok(())
 }
 
