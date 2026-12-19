@@ -149,7 +149,7 @@ impl BuildphaseScreen {
         let blueprint = Blueprint::new(level.map.clone());
 
         Self {
-            level: generator::generate_level("test", Difficulty::Easy),
+            level,
             selected_action: BtnAction::NoAct,
             over_toolbar: false,
             blueprint,
