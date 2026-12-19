@@ -105,11 +105,11 @@ fn produce(machine: &Machine, state: &mut MachineState) {
     // Cant underflow because of the early return it makes sure that the counter is at least 1
     state.remaining_production_ticks -= 1;
 
-    if state.remaining_production_ticks == 0 {
-        if let Some(output) = &machine.output_item {
-            // Cant overflow because production only started because there was enough room in the buffer
-            state.output_buffer.stored_amount += output.produced_amount;
-        }
+    if state.remaining_production_ticks == 0
+        && let Some(output) = &machine.output_item
+    {
+        // Cant overflow because production only started because there was enough room in the buffer
+        state.output_buffer.stored_amount += output.produced_amount;
     }
 }
 
