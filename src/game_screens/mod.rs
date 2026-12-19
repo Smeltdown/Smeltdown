@@ -190,15 +190,13 @@ impl BuildphaseScreen {
                                 self.tool_bar_button(ui, "Belt", BtnAction::BuildBelt);
                                 self.tool_bar_button(ui, "Miner", BtnAction::BuildMiner);
                                 self.tool_bar_button(ui, "Run", BtnAction::Run);
-                                if self.selected_action == BtnAction::BuildBelt
-                                    || self.selected_action == BtnAction::BuildMiner
-                                {
-                                    if ui
+                                if (self.selected_action == BtnAction::BuildBelt
+                                    || self.selected_action == BtnAction::BuildMiner)
+                                    && ui
                                         .add_sized([50.0, 50.0], egui::Button::new(direction))
                                         .clicked()
-                                    {
-                                        self.direction = Direction::rotate_cw(self.direction);
-                                    }
+                                {
+                                    self.direction = Direction::rotate_cw(self.direction);
                                 }
                             })
                         })
@@ -249,10 +247,11 @@ impl Screen for BuildphaseScreen {
             y: (ctx.mouse.position().y / TILE_SIZE) as u16,
         };
 
-        if ctx.mouse.button_just_pressed(MouseButton::Right) && !self.over_toolbar {
-            if let Err(error) = self.blueprint.remove_building(pos) {
-                println!("Couldn't remove building: {}", error)
-            }
+        if ctx.mouse.button_just_pressed(MouseButton::Right)
+            && !self.over_toolbar
+            && let Err(error) = self.blueprint.remove_building(pos)
+        {
+            println!("Couldn't remove building: {}", error)
         }
 
         if ctx.keyboard.is_key_just_pressed(KeyCode::T) {
