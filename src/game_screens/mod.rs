@@ -1,17 +1,23 @@
 use ggez::graphics::{self};
-use ggez::{Context, GameResult};
 
 use ggez::input::keyboard::KeyCode;
+use ggez::input::mouse::MouseButton;
+use ggez::{Context, GameResult};
 
+use crate::buildings::Building;
+use crate::buildings::belt::BeltConfig;
+use crate::buildings::miner::MinerConfig;
 use crate::generator;
+use crate::items::ore::Ore::Iron;
 use crate::map::blueprint::Blueprint;
 use crate::map::difficulty::Difficulty;
+use crate::map::grid::{Direction, Position};
 use crate::map::level::Level;
 use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };
 use crate::window::stack_commands::StackCommand;
-use crate::window::window::draw_map;
+use crate::window::window::{TILE_SIZE, draw_building, draw_grid, draw_map};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum BtnAction {
@@ -130,18 +136,38 @@ impl Screen for MainMenuScreen {
 pub struct BuildphaseScreen {
     level: Level,
     selected_action: BtnAction,
+    over_toolbar: bool,
+    blueprint: Blueprint,
+    direction: Direction,
+    show_grid: bool,
 }
 
 impl BuildphaseScreen {
     pub fn new() -> Self {
+        let level = generator::generate_level("test", Difficulty::Easy);
+
+        let blueprint = Blueprint::new(level.map.clone());
+
         Self {
-            level: generator::generate_level("test", Difficulty::Easy),
+            level,
             selected_action: BtnAction::NoAct,
+            over_toolbar: false,
+            blueprint,
+            direction: Direction::South,
+            show_grid: true,
         }
     }
 
     pub fn build_tool_bar(&mut self, ctx: &egui::Context, interactive: bool) {
-        egui::Area::new(egui::Id::new("build_toolbar"))
+        // the direction button is just a temporary solution for the v0.0.1 release
+        let direction = match self.direction {
+            Direction::North => "^",
+            Direction::East => ">",
+            Direction::South => "v",
+            Direction::West => "<",
+        };
+
+        let frame_response = egui::Area::new(egui::Id::new("build_toolbar"))
             .order(egui::Order::Background)
             .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, 0.0))
             .show(ctx, |ui| {
@@ -160,20 +186,47 @@ impl BuildphaseScreen {
                                 self.tool_bar_button(ui, "Belt", BtnAction::BuildBelt);
                                 self.tool_bar_button(ui, "Miner", BtnAction::BuildMiner);
                                 self.tool_bar_button(ui, "Run", BtnAction::Run);
-                            });
-                        });
-                    });
+                                if self.selected_action == BtnAction::BuildBelt
+                                    || self.selected_action == BtnAction::BuildMiner
+                                {
+                                    if ui
+                                        .add_sized([50.0, 50.0], egui::Button::new(direction))
+                                        .clicked()
+                                    {
+                                        self.direction = Direction::rotate_cw(self.direction);
+                                    }
+                                }
+                            })
+                        })
+                    })
             });
+        // to disable the err msg when pressing a button on the toolbar
+        let toolbar_rect = frame_response.inner.response.rect;
+
+        let pointer_over_toolbar = ctx
+            .pointer_latest_pos()
+            .map_or(false, |pos| toolbar_rect.contains(pos));
+
+        self.over_toolbar = pointer_over_toolbar;
     }
 
     pub fn tool_bar_button(&mut self, ui: &mut egui::Ui, label: &str, act: BtnAction) {
         let selected = self.selected_action == act;
-
         if ui
-            .add_sized([150.0, 50.0], egui::Button::new(label))
+            .add_sized(
+                [150.0, 50.0],
+                egui::Button::new(label)
+                    .selected(selected && self.selected_action != BtnAction::Run),
+            )
             .clicked()
         {
-            self.selected_action = act;
+            self.over_toolbar = true;
+            if !selected {
+                self.selected_action = act;
+                self.direction = Direction::South;
+            } else {
+                self.selected_action = BtnAction::NoAct;
+            }
         }
     }
 }
@@ -187,35 +240,78 @@ impl Screen for BuildphaseScreen {
         if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
             return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));
         }
+        let pos = Position {
+            x: (ctx.mouse.position().x / TILE_SIZE) as u16,
+            y: (ctx.mouse.position().y / TILE_SIZE) as u16,
+        };
+
+        if ctx.mouse.button_just_pressed(MouseButton::Right) && !self.over_toolbar {
+            if let Err(error) = self.blueprint.remove_building(pos) {
+                println!("Couldn't remove building: {}", error)
+            }
+        }
+
+        if ctx.keyboard.is_key_just_pressed(KeyCode::T) {
+            self.show_grid = !self.show_grid;
+        }
+
+        if ctx.keyboard.is_key_just_pressed(KeyCode::R) {
+            self.direction = Direction::rotate_cw(self.direction);
+        }
 
         match self.selected_action {
             BtnAction::OpenRecipeMenu => return Ok(None),
 
-            BtnAction::BuildBelt => return Ok(None),
+            BtnAction::BuildBelt => {
+                if ctx.mouse.button_just_pressed(MouseButton::Left) && !self.over_toolbar {
+                    let building = Building::Belt(BeltConfig {
+                        position: pos,
+                        direction: self.direction,
+                    });
+                    if let Err(error) = self.blueprint.add_building(building) {
+                        println!("Couldn't place belt: {}", error);
+                    }
+                }
+            }
 
-            BtnAction::BuildMiner => return Ok(None),
+            BtnAction::BuildMiner => {
+                if ctx.mouse.button_just_pressed(MouseButton::Left) && !self.over_toolbar {
+                    let building = Building::Miner(MinerConfig {
+                        position: pos,
+                        direction: self.direction,
+                        produce: Iron,
+                        production_ticks: 60,
+                    });
+                    if let Err(error) = self.blueprint.add_building(building) {
+                        println!("Couldn't place miner: {}", error);
+                    }
+                }
+            }
 
             BtnAction::Run => {
-                // FIXME: use the actual blueprint built by the player
-                let mut blueprint = Blueprint::new(self.level.map.clone());
-                blueprint.buildings = self.level.reference_solution.clone();
-
                 return Ok(Some(StackCommand::Push(Box::new(RunScreen::new(
                     self.level.clone(),
-                    blueprint,
+                    self.blueprint.clone(),
                 )))));
             }
 
-            BtnAction::NoAct => return Ok(None),
+            BtnAction::NoAct => {}
         }
-
         Ok(None)
     }
 
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
         // Draw the map
-        draw_map(ctx, canvas, 100.0, &self.level.map)?;
+        draw_map(ctx, canvas, &self.blueprint.map)?;
 
+        // draws currently in grid placed buildings
+        for building in &self.blueprint.buildings {
+            draw_building(ctx, canvas, building)?;
+        }
+        // Draws grid
+        if self.show_grid {
+            draw_grid(ctx, canvas, &self.blueprint.map)?;
+        }
         Ok(())
     }
 

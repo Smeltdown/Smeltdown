@@ -29,6 +29,16 @@ impl Direction {
         Direction::South,
         Direction::West,
     ];
+
+    /// Next direction clockwise.
+    pub fn rotate_cw(self) -> Direction {
+        match self {
+            Direction::North => Direction::East,
+            Direction::East => Direction::South,
+            Direction::South => Direction::West,
+            Direction::West => Direction::North,
+        }
+    }
 }
 
 impl Position {
