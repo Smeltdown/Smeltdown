@@ -101,7 +101,7 @@ pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building
 
     let direction = Text::new(
         TextFragment::new(direction)
-            .color(Color::WHITE)
+            .color(Color::BLACK)
             .scale(PxScale::from(32.0)),
     );
     canvas.draw(
