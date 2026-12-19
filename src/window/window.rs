@@ -8,14 +8,15 @@ use ggez::{Context, GameResult};
 use crate::buildings::Building;
 use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
-use crate::map::grid::{Position, Direction};
+use crate::map::grid::{Direction, Position};
+use crate::window::colors::{BELT_COLOR, DELIVERY_POINT_COLOR, MINER_COLOR, ORE_COLOR, ROCK_COLOR};
 use crate::window::stack_commands::StackCommand;
 use ggegui::Gui;
 
-use crate::map::level::Level;
-use crate::map::{Map, Tile, TileKind};
 use crate::items::Item;
 use crate::items::ore::Ore;
+use crate::map::level::Level;
+use crate::map::{Map, Tile, TileKind};
 
 pub struct GameState {
     screen_stack: ScreenStack,
@@ -34,15 +35,15 @@ impl GameState {
         })
     }
 }
-// tile size used for map
+/// 100 physical pixels as size per map tile
 pub const TILE_SIZE: f32 = 100.0;
 pub const ITEM_SIZE: f32 = TILE_SIZE / 6.0;
 // match color to each tilekind and draw as rectangle
 fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult {
     let (color, name) = match tile.kind {
-        TileKind::Ore(_) => (Color::from_rgb(200, 100, 50), "O"),
-        TileKind::Rock => (Color::from_rgb(100, 100, 25), "R"),
-        TileKind::DeliveryPoint => (Color::from_rgb(20, 10, 160), "D"),
+        TileKind::Ore(_) => (ORE_COLOR, "O"),
+        TileKind::Rock => (ROCK_COLOR, "R"),
+        TileKind::DeliveryPoint => (DELIVERY_POINT_COLOR, "D"),
     };
 
     let rect = Mesh::new_rectangle(
@@ -77,12 +78,12 @@ fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult 
 pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building) -> GameResult {
     let (color, size) = match building {
         // FIXME: move assigning size value to building
-        Building::Belt(_) => ((Color::from_rgb(70, 70, 70)), 1),
+        Building::Belt(_) => ((BELT_COLOR), 1),
         // Miner size will be 2 in future versions
-        Building::Miner(_) => ((Color::from_rgb(70, 10, 20)), 1),
+        Building::Miner(_) => ((MINER_COLOR), 1),
     };
     let direction = match building.direction() {
-        Direction::North => "Λ",
+        Direction::North => "^",
         Direction::East => ">",
         Direction::South => "v",
         Direction::West => "<",
@@ -120,40 +121,20 @@ pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building
 
 // draws the grid lines in white
 pub fn draw_grid(ctx: &mut Context, canvas: &mut Canvas, map: &Map) -> GameResult {
-    let color: Color = Color::WHITE;
+    let width = map.width as f32 * TILE_SIZE;
+    let height = map.height as f32 * TILE_SIZE;
 
+    let mut grid = ggez::graphics::MeshBuilder::new();
     for i in 0..=map.width {
         let x = i as f32 * TILE_SIZE;
-        let line = Mesh::new_line(
-            ctx,
-            &[
-                ggez::mint::Point2 { x, y: 0.0 },
-                ggez::mint::Point2 {
-                    x,
-                    y: map.height as f32 * TILE_SIZE,
-                },
-            ],
-            1.0,
-            color,
-        )?;
-        canvas.draw(&line, DrawParam::default());
+        grid.line(&[[x, 0.0], [x, height]], 1.0, Color::WHITE)?;
     }
     for j in 0..=map.height {
         let y = j as f32 * TILE_SIZE;
-        let line = Mesh::new_line(
-            ctx,
-            &[
-                ggez::mint::Point2 { x: 0.0, y },
-                ggez::mint::Point2 {
-                    x: map.width as f32 * TILE_SIZE,
-                    y,
-                },
-            ],
-            2.0,
-            color,
-        )?;
-        canvas.draw(&line, DrawParam::default());
+        grid.line(&[[0.0, y], [width, y]], 1.0, Color::WHITE)?;
     }
+    canvas.draw(&Mesh::from_data(ctx, grid.build()), DrawParam::default());
+
     Ok(())
 }
 
@@ -167,7 +148,12 @@ pub fn draw_map(ctx: &mut Context, canvas: &mut Canvas, map: &Map) -> GameResult
 
 /// Draws an item as a small colored square centered on `center` (in pixels).
 /// The color depends on the item type, unknown items fall back to red.
-pub fn draw_item(ctx: &mut Context, canvas: &mut Canvas, item: Item, center: [f32; 2]) -> GameResult {
+pub fn draw_item(
+    ctx: &mut Context,
+    canvas: &mut Canvas,
+    item: Item,
+    center: [f32; 2],
+) -> GameResult {
     let color = match item {
         Item::Ore(Ore::Iron) => Color::from_rgb(200, 100, 50),
         _ => Color::RED,
@@ -189,7 +175,12 @@ pub fn draw_item(ctx: &mut Context, canvas: &mut Canvas, item: Item, center: [f3
     Ok(())
 }
 
-pub fn draw_progress_bar(ctx: &mut Context, canvas: &mut Canvas, progress: u8, position: Position) -> GameResult {
+pub fn draw_progress_bar(
+    ctx: &mut Context,
+    canvas: &mut Canvas,
+    progress: u8,
+    position: Position,
+) -> GameResult {
     let bar_height = 16.0;
     let rect = Mesh::new_rectangle(
         ctx,

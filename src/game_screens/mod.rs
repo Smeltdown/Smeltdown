@@ -17,7 +17,9 @@ use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };
 use crate::window::stack_commands::StackCommand;
-use crate::window::window::{TILE_SIZE, draw_progress_bar, draw_item, draw_building, draw_grid, draw_map};
+use crate::window::window::{
+    TILE_SIZE, draw_building, draw_grid, draw_item, draw_map, draw_progress_bar,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum BtnAction {
@@ -149,7 +151,7 @@ impl BuildphaseScreen {
         let blueprint = Blueprint::new(level.map.clone());
 
         Self {
-            level: generator::generate_level("test", Difficulty::Easy),
+            level,
             selected_action: BtnAction::NoAct,
             over_toolbar: false,
             blueprint,
@@ -289,10 +291,6 @@ impl Screen for BuildphaseScreen {
             }
 
             BtnAction::Run => {
-                // FIXME: use the actual blueprint built by the player
-                let mut blueprint = Blueprint::new(self.level.map.clone());
-                blueprint.buildings = self.level.reference_solution.clone();
-
                 return Ok(Some(StackCommand::Push(Box::new(RunScreen::new(
                     self.level.clone(),
                     self.blueprint.clone(),
@@ -424,7 +422,7 @@ impl Screen for RunScreen {
         let Some(flow_view) = &self.flow_view else {
             return Ok(());
         };
-        
+
         let belt_direction = |position: Position| {
             self.blueprint
                 .buildings
