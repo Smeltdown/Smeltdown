@@ -47,11 +47,11 @@ pub(super) fn simulate_tick_batch(
         sim_vars.tick_counter += 1;
         // Update total delivered counter
         sim_vars.total_delivered += delivered_items.len() as u32;
-        //print_flow_state(&sim_vars.state, sim_vars.tick_counter);
+        // print_flow_state(&sim_vars.state, sim_vars.tick_counter);
 
         if send_views {
             let flow_view = FlowView::new(&sim_vars.flow_graph, &sim_vars.state);
-            //print_flow_view(&flow_view, sim_vars.tick_counter);
+            // print_flow_view(&flow_view, sim_vars.tick_counter);
 
             let _ = event_sender.send(SimulationEvent::FlowView {
                 tick_counter: sim_vars.tick_counter,

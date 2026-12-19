@@ -60,7 +60,7 @@ impl FlowView {
     }
 }
 
-/// Prints a FlowView into cli
+/// Prints a FlowView to cli
 pub fn print_flow_view(view: &FlowView, tick: u32) {
     println!("{:─^81}", format!(" FlowView: Tick {tick:>5} "));
     for (id, lane) in view.lanes.iter().enumerate() {

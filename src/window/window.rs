@@ -35,7 +35,7 @@ impl GameState {
 }
 /// 100 physical pixels as size per map tile
 pub const TILE_SIZE: f32 = 100.0;
-// match color to each tilekind and draw as rectangle
+/// Match color to each tile kind and draw it as a rectangle
 fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult {
     let (color, name) = match tile.kind {
         TileKind::Ore(_) => (ORE_COLOR, "O"),
@@ -116,7 +116,7 @@ pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building
     Ok(())
 }
 
-// draws the grid lines in white
+/// Draws the grid lines in white
 pub fn draw_grid(ctx: &mut Context, canvas: &mut Canvas, map: &Map) -> GameResult {
     let width = map.width as f32 * TILE_SIZE;
     let height = map.height as f32 * TILE_SIZE;
@@ -135,7 +135,7 @@ pub fn draw_grid(ctx: &mut Context, canvas: &mut Canvas, map: &Map) -> GameResul
     Ok(())
 }
 
-// draw tile rectangles based on map
+/// Draw tile rectangles based on the map
 pub fn draw_map(ctx: &mut Context, canvas: &mut Canvas, map: &Map) -> GameResult {
     for tile in &map.tiles {
         draw_tile(ctx, canvas, tile)?;
@@ -161,7 +161,7 @@ impl EventHandler for GameState {
         canvas.finish(ctx)
     }
 
-    // Musst be implemented, because the default requests close when the Escape key gets pressed
+    /// Must be implemented, because the default requests close when the Escape key gets pressed
     fn key_down_event(
         &mut self,
         ctx: &mut Context,
@@ -243,14 +243,14 @@ impl ScreenStack {
             return Ok(());
         }
 
-        // looks for lowest screen that has the draw permission
+        // Looks for the lowest screen that has the draw permission
         let mut first = self.stack.len() - 1;
 
         while first > 0 && self.stack[first].draw_below() {
             first -= 1;
         }
 
-        // Draws from bottom to top (order important!)
+        // Draws from bottom to top (order is important!)
         for screen in self.stack[first..].iter_mut() {
             screen.draw(canvas, ctx)?;
         }
@@ -263,7 +263,7 @@ impl ScreenStack {
             return Ok(());
         }
 
-        // Find lowest screen that allows drawing below
+        // Find the lowest screen that allows drawing below
         let mut first = self.stack.len() - 1;
 
         while first > 0 && self.stack[first].draw_below() {

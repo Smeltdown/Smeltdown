@@ -8,7 +8,7 @@ use miner::MinerConfig;
 pub enum Building {
     Miner(MinerConfig),
     Belt(BeltConfig),
-    // später Assembler() ...
+    // TODO: Assemblers
 }
 
 impl Building {

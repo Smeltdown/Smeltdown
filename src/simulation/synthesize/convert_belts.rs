@@ -34,8 +34,8 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Lane>, HashMap<Posit
     let mut compiled_lanes = Vec::new();
     let mut lane_slot_by_tile = HashMap::new();
     // Real chain starts first; the second pass picks up loops and head-on pairs, which have
-    // no start. A tile with exactly one feeder usually continues that feeder's chain, so it is
-    // no start.
+    // no start. A tile with exactly one feeder usually continues that feeder's chain, so it isn't
+    // a start.
     let starts = belt_tiles
         .iter()
         .filter(|belt_tile| feeder_count.get(&belt_tile.position) != Some(&1))

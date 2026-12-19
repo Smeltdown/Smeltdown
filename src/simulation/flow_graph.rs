@@ -14,7 +14,7 @@ pub struct FlowGraph {
 pub struct Machine {
     /// Tile of the building this machine was made from. Only read when creating a `FlowView`.
     pub position: Position,
-    /// How long it takes the machine to produce Output
+    /// How long it takes the machine to produce output
     pub production_ticks: u16,
     /// Pointer to lane slot onto which this machine outputs items
     pub output_target: Option<LaneSlot>,
@@ -110,7 +110,7 @@ pub struct LaneSlot {
     pub slot_on_lane: u16,
 }
 
-/// Prints a FlowGraph into cli
+/// Prints a FlowGraph to cli
 pub fn print_flow_graph(flow_graph: &FlowGraph) {
     // "lane 0 slot 4", or "-" if the machine isn't connected to a lane
     let slot_text = |slot: &Option<LaneSlot>| match slot {

@@ -56,7 +56,7 @@ pub trait Screen {
     /// Handles rendering of the current screen state
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult;
 
-    // Handles the permissions of the screens below the current one on the stack
+    /// Whether the screen below this one on the stack is also updated
     fn update_below(&self) -> bool {
         false
     }
@@ -325,7 +325,7 @@ impl Screen for BuildphaseScreen {
 pub struct RunScreen {
     /// Runs the simulation. Popping the screen (e.g. via Stop) ends the simulation.
     simulation: SimulationHandle,
-    /// Current simulation speed set by player
+    /// Current simulation speed set by the player
     speed: Speed,
     /// What is built on the map, needed to actually draw a FlowView
     blueprint: Blueprint,
@@ -336,7 +336,7 @@ pub struct RunScreen {
     tick_counter: u32,
     /// Items that have to be delivered to win
     target_amount: u16,
-    /// Items delivered up to newest `flow_view`
+    /// Items delivered up to the newest `flow_view`
     delivered_amount: u32,
     /// Set as soon as the run is over
     result: Option<SimulationResult>,
