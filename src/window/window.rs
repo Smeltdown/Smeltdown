@@ -9,6 +9,7 @@ use crate::buildings::Building;
 use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
 use crate::map::grid::Direction;
+use crate::window::colors::{BELT_COLOR, DELIVERY_POINT_COLOR, MINER_COLOR, ORE_COLOR, ROCK_COLOR};
 use crate::window::stack_commands::StackCommand;
 use ggegui::Gui;
 
@@ -37,9 +38,9 @@ pub const TILE_SIZE: f32 = 100.0;
 // match color to each tilekind and draw as rectangle
 fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult {
     let (color, name) = match tile.kind {
-        TileKind::Ore(_) => (Color::MAGENTA, "O"),
-        TileKind::Rock => (Color::RED, "R"),
-        TileKind::DeliveryPoint => (Color::BLUE, "D"),
+        TileKind::Ore(_) => (ORE_COLOR, "O"),
+        TileKind::Rock => (ROCK_COLOR, "R"),
+        TileKind::DeliveryPoint => (DELIVERY_POINT_COLOR, "D"),
     };
 
     let rect = Mesh::new_rectangle(
@@ -74,9 +75,9 @@ fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult 
 pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building) -> GameResult {
     let (color, size) = match building {
         // FIXME: move assigning size value to building
-        Building::Belt(_) => ((Color::GREEN), 1),
+        Building::Belt(_) => ((BELT_COLOR), 1),
         // Miner size will be 2 in future versions
-        Building::Miner(_) => ((Color::CYAN), 1),
+        Building::Miner(_) => ((MINER_COLOR), 1),
     };
     let direction = match building.direction() {
         Direction::North => "^",
@@ -101,7 +102,7 @@ pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building
 
     let direction = Text::new(
         TextFragment::new(direction)
-            .color(Color::BLACK)
+            .color(Color::WHITE)
             .scale(PxScale::from(32.0)),
     );
     canvas.draw(
