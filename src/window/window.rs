@@ -37,9 +37,9 @@ pub const TILE_SIZE: f32 = 100.0;
 // match color to each tilekind and draw as rectangle
 fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult {
     let (color, name) = match tile.kind {
-        TileKind::Ore(_) => (Color::from_rgb(200, 100, 50), "O"),
-        TileKind::Rock => (Color::from_rgb(100, 100, 25), "R"),
-        TileKind::DeliveryPoint => (Color::from_rgb(20, 10, 160), "D"),
+        TileKind::Ore(_) => (Color::MAGENTA, "O"),
+        TileKind::Rock => (Color::RED, "R"),
+        TileKind::DeliveryPoint => (Color::BLUE, "D"),
     };
 
     let rect = Mesh::new_rectangle(
@@ -74,9 +74,9 @@ fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult 
 pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building) -> GameResult {
     let (color, size) = match building {
         // FIXME: move assigning size value to building
-        Building::Belt(_) => ((Color::from_rgb(70, 70, 70)), 1),
+        Building::Belt(_) => ((Color::GREEN), 1),
         // Miner size will be 2 in future versions
-        Building::Miner(_) => ((Color::from_rgb(70, 10, 20)), 1),
+        Building::Miner(_) => ((Color::CYAN), 1),
     };
     let direction = match building.direction() {
         Direction::North => "Λ",
