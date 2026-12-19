@@ -517,7 +517,7 @@ impl Screen for PauseScreen {
                 ui.centered_and_justified(|ui| {
                     egui::Frame::none()
                         .fill(egui::Color32::from_rgba_unmultiplied(25, 30, 40, 245))
-                        .stroke(egui::Stroke::new(1.5, egui::Color32::from_rgb(75, 85, 105)))
+                        .stroke(egui::Stroke::new(1.5_f32,egui::Color32::from_rgb(75, 85, 105)))
                         .inner_margin(egui::Margin::same(30.0))
                         .show(ui, |ui| {
                             ui.set_width(350.0);
