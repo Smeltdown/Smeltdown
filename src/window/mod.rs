@@ -192,7 +192,7 @@ pub fn draw_progress_bar(
         Rect::new(
             position.x as f32 * TILE_SIZE,
             position.y as f32 * TILE_SIZE + TILE_SIZE - bar_height,
-            1.0 * progress as f32,
+            progress as f32,
             bar_height,
         ),
         Color::GREEN,
