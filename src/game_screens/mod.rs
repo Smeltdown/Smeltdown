@@ -209,7 +209,7 @@ impl BuildphaseScreen {
 
         let pointer_over_toolbar = ctx
             .pointer_latest_pos()
-            .map_or(false, |pos| toolbar_rect.contains(pos));
+            .is_some_and(|pos| toolbar_rect.contains(pos));
 
         self.over_toolbar = pointer_over_toolbar;
     }
