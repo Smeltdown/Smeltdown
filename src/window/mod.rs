@@ -202,6 +202,21 @@ pub fn draw_progress_bar(
     Ok(())
 }
 
+/// Helps determine an item's path and position along a belt.
+pub fn slot_center(position: Position, direction: Direction, slot_in_belt: usize) -> [f32; 2] {
+    let t = (slot_in_belt as f32 + 0.5) / 4.0;
+    let (dx, dy) = match direction {
+        Direction::North => (0.5, 1.0 - t),
+        Direction::South => (0.5, t),
+        Direction::East => (t, 0.5),
+        Direction::West => (1.0 - t, 0.5),
+    };
+    [
+        (position.x as f32 + dx) * TILE_SIZE,
+        (position.y as f32 + dy) * TILE_SIZE,
+    ]
+}
+
 impl EventHandler for GameState {
     fn update(&mut self, ctx: &mut Context) -> GameResult {
         self.screen_stack.update(ctx)

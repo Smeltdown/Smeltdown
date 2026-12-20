@@ -4,6 +4,8 @@ use ggez::input::keyboard::KeyCode;
 use ggez::input::mouse::MouseButton;
 use ggez::{Context, GameResult};
 
+use std::collections::HashMap;
+
 use crate::buildings::Building;
 use crate::buildings::belt::BeltConfig;
 use crate::buildings::miner::MinerConfig;
@@ -17,7 +19,9 @@ use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };
 use crate::window::stack_commands::StackCommand;
-use crate::window::{TILE_SIZE, draw_building, draw_grid, draw_item, draw_map, draw_progress_bar};
+use crate::window::{
+    TILE_SIZE, draw_building, draw_grid, draw_item, draw_map, draw_progress_bar, slot_center,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum BtnAction {
@@ -341,10 +345,21 @@ pub struct RunScreen {
     delivered_amount: u32,
     /// Set as soon as the run is over
     result: Option<SimulationResult>,
+    /// Safes the directions once per RunScreen, since Blueprint doesn't change
+    belt_directions: HashMap<Position, Direction>,
 }
 
 impl RunScreen {
     pub fn new(level: Level, blueprint: Blueprint) -> Self {
+        let belt_directions: HashMap<Position, Direction> = blueprint
+            .buildings
+            .iter()
+            .filter_map(|building| match building {
+                Building::Belt(belt) => Some((belt.position, belt.direction)),
+                _ => None,
+            })
+            .collect();
+
         let mut screen = Self {
             target_amount: level.target_per_minute,
             simulation: simulate(level, &blueprint),
@@ -354,6 +369,7 @@ impl RunScreen {
             tick_counter: 0,
             delivered_amount: 0,
             result: None,
+            belt_directions,
         };
         // Simulation sends the initial pre-simulation state immediately
         screen.handle_events();
@@ -379,20 +395,6 @@ impl RunScreen {
                 }
             }
         }
-    }
-
-    fn slot_center(position: Position, direction: Direction, slot_in_belt: usize) -> [f32; 2] {
-        let t = (slot_in_belt as f32 + 0.5) / 4.0;
-        let (dx, dy) = match direction {
-            Direction::North => (0.5, 1.0 - t),
-            Direction::South => (0.5, t),
-            Direction::East => (t, 0.5),
-            Direction::West => (1.0 - t, 0.5),
-        };
-        [
-            (position.x as f32 + dx) * TILE_SIZE,
-            (position.y as f32 + dy) * TILE_SIZE,
-        ]
     }
 }
 
@@ -423,28 +425,19 @@ impl Screen for RunScreen {
             return Ok(());
         };
 
-        let belt_direction = |position: Position| {
-            self.blueprint
-                .buildings
-                .iter()
-                .find_map(|building| match building {
-                    Building::Belt(belt) if belt.position == position => Some(belt.direction),
-                    _ => None,
-                })
-        };
-
         for lane in &flow_view.lanes {
-            for (belt, &position) in lane.positions.iter().enumerate() {
-                let Some(direction) = belt_direction(position) else {
+            for (slot, item) in lane.slots.iter().enumerate() {
+                let Some(item) = *item else {
                     continue;
                 };
-                for slot in 0..4 {
-                    let Some(item) = lane.slots[belt * 4 + slot] else {
-                        continue;
-                    };
-                    let center = RunScreen::slot_center(position, direction, slot);
-                    draw_item(ctx, canvas, item, center)?;
-                }
+
+                let position = lane.positions[slot / 4];
+                let Some(&direction) = self.belt_directions.get(&position) else {
+                    continue;
+                };
+
+                let center = slot_center(position, direction, slot % 4);
+                draw_item(ctx, canvas, item, center)?;
             }
         }
 
