@@ -671,8 +671,9 @@ impl ResultScreen {
     }
 }
 
+#[allow(unused_variables)]
 impl Screen for ResultScreen {
-    fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+    fn update(&mut self, _ctx: &mut Context) -> GameResult<Option<StackCommand>> {
         Ok(None)
     }
 
