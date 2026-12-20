@@ -466,7 +466,7 @@ impl Screen for RunScreen {
         }
 
         for machine in &flow_view.machines {
-            if self.machine_positions.contains(&machine.position) {
+            if self.machine_positions.contains(&machine.position) && machine.progress > 0 {
                 draw_progress_bar(ctx, canvas, machine.progress, machine.position)?;
             }
         }
