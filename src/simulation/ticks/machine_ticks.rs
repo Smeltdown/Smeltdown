@@ -6,7 +6,7 @@ use crate::simulation::flow_state::{LaneState, MachineState};
 ///
 /// For more details on the steps see the helper functions below
 ///
-/// Order (pick up Items -> start production -> produce -> output items onto lane)
+/// Order (pick up items -> start production -> produce -> output items onto lane)
 pub(super) fn tick_machine(
     machine: &Machine,
     state: &mut MachineState,
@@ -19,7 +19,8 @@ pub(super) fn tick_machine(
     output_to_lane(machine, state, lanes);
 }
 
-/// Picks one item from the lane and puts it into input_buffer if its a delivery point it also adds it to delivered
+/// Picks up one item from the lane and puts it into input_buffer
+/// if the machine is a delivery point -> adds the item to delivered items
 fn pick_from_lane(
     machine: &Machine,
     state: &mut MachineState,
@@ -77,7 +78,7 @@ fn pick_from_lane(
     }
 }
 
-/// Start new Production if all ingredients are present and there is still room in the output_buffer.
+/// Start a new production if all ingredients are present and there is still room in the output_buffer.
 fn start_production(machine: &Machine, state: &mut MachineState) {
     if state.remaining_production_ticks != 0 {
         return;
@@ -117,14 +118,14 @@ fn produce(machine: &Machine, state: &mut MachineState) {
         return;
     }
 
-    // Cant underflow because of the early return it makes sure that the counter is at least 1
+    // Can't underflow because the early return makes sure the counter is at least 1
     state.remaining_production_ticks -= 1;
 
-    if state.remaining_production_ticks == 0 {
-        if let Some(output) = &machine.output_item {
-            // Cant overflow because production only started because there was enough room in the buffer
-            state.output_buffer.stored_amount += output.produced_amount;
-        }
+    if state.remaining_production_ticks == 0
+        && let Some(output) = &machine.output_item
+    {
+        // Can't overflow because production can only start when there is enough room in the buffer
+        state.output_buffer.stored_amount += output.produced_amount;
     }
 }
 
@@ -134,7 +135,7 @@ fn output_to_lane(machine: &Machine, state: &mut MachineState, lane_state: &mut 
         return;
     }
 
-    // If machine has no output side skip this function
+    // If the machine has no output side, skip this function
     let (Some(target), Some(output)) = (machine.output_target, &machine.output_item) else {
         return;
     };

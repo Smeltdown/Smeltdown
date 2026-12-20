@@ -1,5 +1,6 @@
 use crate::buildings::Building;
-use crate::map::Map;
+use crate::map::grid::Position;
+use crate::map::{Map, TileKind};
 
 /// A map plus what the player built on it.
 #[readonly::make]
@@ -16,6 +17,70 @@ impl Blueprint {
         Self {
             map,
             buildings: Vec::new(),
+        }
+    }
+    pub fn add_building(&mut self, mut building: Building) -> Result<(), String> {
+        let all_positions = building.occupied_positions();
+
+        // checks if building inside grid
+        if all_positions
+            .iter()
+            .any(|pos| pos.x >= self.map.width || pos.y >= self.map.height)
+        {
+            return Err("Can't place out of bounds".to_string());
+        }
+        // checks if overlap with positions occupied by existing building
+        let overlaps = self.buildings.iter().any(|existing| {
+            let tiles = existing.occupied_positions();
+            all_positions.iter().any(|pos| tiles.contains(pos))
+        });
+        if overlaps {
+            return Err("Building overlaps another building".to_string());
+        }
+        let mut ore = None;
+        for pos in &all_positions {
+            let tile = self.map.tiles.iter().find(|tile| tile.pos == *pos);
+
+            match tile.map(|tile| &tile.kind) {
+                Some(TileKind::DeliveryPoint) => {
+                    return Err("Can't place on deliverypoint".to_string());
+                }
+                Some(TileKind::Rock) => return Err("Can't place on rock".to_string()),
+                Some(TileKind::Ore(oretype)) => ore = Some(*oretype),
+                None => {}
+            }
+        }
+
+        // Placement of Miner has to have ore tile
+        if let Building::Miner(minerconfig) = &mut building {
+            minerconfig.produce = ore.ok_or("Need to place on ore".to_string())?;
+        }
+
+        println!(
+            "id: {}, x: {}, y: {}, dir: {:#?}",
+            self.buildings.len(),
+            building.position().x,
+            building.position().y,
+            building.direction()
+        );
+        self.buildings.push(building);
+        Ok(())
+    }
+
+    pub fn remove_building(&mut self, pos: Position) -> Result<(), String> {
+        if pos.x >= self.map.width || pos.y >= self.map.height {
+            return Err("attempt to remove outside of grid".to_string());
+        }
+
+        // checks if position has building to remove
+        let index = self
+            .buildings
+            .iter()
+            .position(|building| building.occupied_positions().contains(&pos))
+            .ok_or("No building at position")?;
+        {
+            self.buildings.remove(index);
+            Ok(())
         }
     }
 }

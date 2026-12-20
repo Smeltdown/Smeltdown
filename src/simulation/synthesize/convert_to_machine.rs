@@ -94,9 +94,7 @@ pub(super) fn delivery_point_to_machine(
     let belt_tile = belt_tile_at.get(&neighbour_position)?;
 
     // Make sure it points to the delivery tile position
-    let belt_target = belt_tile.position.step(belt_tile.direction, 1)?;
-    // needed the ? only makes sure the step stays within u16
-    if belt_target != delivery_position {
+    if belt_tile.position.step(belt_tile.direction, 1) != Some(delivery_position) {
         return None;
     }
 

@@ -14,18 +14,18 @@ mod synthesize;
 mod ticks;
 
 use flow_graph::{FlowGraph, print_flow_graph};
-pub use flow_view::{FlowView, print_flow_view};
+pub use flow_view::FlowView;
 pub use simulation_api::{SimulationEvent, SimulationHandle, Speed};
 use synthesize::synthesize;
 use ticks::simulate_tick_batch;
 
-// MAX_TICKS is 10 min * TPS constant
+/// 10 minutes of simulated time
 pub const MAX_TICKS: u32 = 600 * (TICKS_PER_SECOND as u32);
 const TICKS_PER_SECOND: u16 = 10;
-// After a freeze, the simulation makes up at most this many seconds of lost time
-// Without it, a 10-minute freeze (e.g. the OS waking up from sleep) would try to run 6000 ticks in one go
+/// After a freeze, the simulation makes up at most this many seconds of lost time
+/// Without it, a 10-minute freeze (e.g. the OS waking up from sleep) would try to run 6000 ticks in one go
 const MAX_CATCH_UP_SECONDS: f32 = 0.25;
-// Ticks per loop in Unlimited (aka fast-forward) mode
+/// Ticks per loop in Unlimited (aka fast-forward) mode
 const UNLIMITED_BATCH_TICKS: u32 = 1000;
 
 /// Starts the tick simulation in a separate thread at `Speed::Realtime`. Dropping the handle
@@ -91,7 +91,7 @@ fn simulation_thread(
     speed: Arc<Mutex<Speed>>,
     stop_requested: Arc<AtomicBool>,
 ) {
-    // Used to track real time that passed since last loop iteration
+    // Used to track real time that passed since the last loop iteration
     let mut last_iteration_start = Instant::now();
     let mut owed_ticks: f32 = 0.0;
 
