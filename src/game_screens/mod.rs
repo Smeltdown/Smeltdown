@@ -347,6 +347,8 @@ pub struct RunScreen {
     result: Option<SimulationResult>,
     /// Safes the directions once per RunScreen, since Blueprint doesn't change
     belt_directions: HashMap<Position, Direction>,
+    /// To see if we have been in ResultScreen
+    seen_result: bool,
 }
 
 impl RunScreen {
@@ -371,6 +373,7 @@ impl RunScreen {
             delivered_amount: 0,
             result: None,
             belt_directions,
+            seen_result: false,
         };
         // Simulation sends the initial pre-simulation state immediately
         screen.handle_events();
@@ -414,8 +417,8 @@ impl Screen for RunScreen {
         }
 
         self.handle_events();
-
         if let Some(result) = self.result.take() {
+            self.seen_result = true;
             return Ok(Some(StackCommand::Push(Box::new(ResultScreen::new(
                 result,
                 self.delivered_amount,
@@ -423,6 +426,9 @@ impl Screen for RunScreen {
             )))));
         }
 
+        if self.seen_result {
+            return Ok(Some(StackCommand::Pop));
+        }
         Ok(None)
     }
 
@@ -740,9 +746,7 @@ impl Screen for ResultScreen {
                                     .add_sized([200.0, 50.0], egui::Button::new("Retry"))
                                     .clicked()
                                 {
-                                    command = Some(StackCommand::ClearAndPush(Box::new(
-                                        BuildphaseScreen::new(),
-                                    )));
+                                    command = Some(StackCommand::Pop);
                                 }
 
                                 ui.add_space(20.0);
