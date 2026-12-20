@@ -16,11 +16,11 @@ pub struct Machine {
     pub position: Position,
     /// How long it takes the machine to produce Output
     pub production_ticks: u16,
-    /// Pointer to lane slot onto which this machine outputs items
+    /// Pointer to the one lane slot this machine outputs onto (farside, no fallback onto the other lane)
     pub output_target: Option<LaneSlot>,
     pub output_item: Option<OutputItem>,
     pub input_items: Option<Vec<InputItem>>,
-    /// Pointer to lane slot from which this machine picks up items
+    /// Pointer to lane slots from which this machine may pick up items
     pub input_sources: Option<Vec<LaneSlot>>,
 }
 
@@ -41,7 +41,7 @@ impl Machine {
     /// `production_ticks` and every `buffer_size` are not 0.
     pub fn new(parts: MachineParts) -> Result<Self, String> {
         if parts.input_items.is_some() != parts.input_sources.is_some() {
-            return Err("input items and input source must be set together".to_string());
+            return Err("input items and input sources must be set together".to_string());
         }
         if parts.output_item.is_some() != parts.output_target.is_some() {
             return Err("output item and output target must be set together".to_string());

@@ -23,6 +23,8 @@ fn far_side(belt: Direction, facing: Direction) -> Option<Side> {
     }
 }
 
+/// How many lanes are accessible to the input capped by MAX_INPUT_REACH
+/// slot_offset picks a slot within each belt tile
 fn input_sources(
     position: Position,
     direction: Direction,
@@ -50,7 +52,7 @@ fn input_sources(
 }
 
 /// Processes a miner into a machine. A miner without a belt in front of it can't deliver
-/// anything, so it gets no machine.
+/// anything, so it gets no machine. Always outputs onto the far lane.
 pub(super) fn miner_to_machine(
     miner: &MinerConfig,
     belt_tile_at: &HashMap<Position, &BeltConfig>,
@@ -76,8 +78,8 @@ pub(super) fn miner_to_machine(
     Some(machine.unwrap())
 }
 
-/// Processes the belt on one side of a delivery point into a machine that takes any item from
-/// the end of that belt and outputs nothing. Without a belt pointing at the delivery point from
+/// Processes the belt on one direction of a delivery point into a machine that takes any item from
+/// the end of that belt (either side/ lane) and outputs nothing. Without a belt pointing at the delivery point from
 /// that side, it gets no machine.
 pub(super) fn delivery_point_to_machine(
     delivery_position: Position,

@@ -39,8 +39,14 @@ collected and passed to other functions by the rest of the app.
 - `Machine`: Something that produces or consumes items. Every machine has an input and an output side. A side it
   doesn't use (e.g. the input of a `Miner`) or that isn't connected to a lane is `None`. Also has buffers: the input
   buffer of each ingredient holds up to 2× its recipe amount.
+    - Output: one fixed `output_target`, the far lane of the belt in front of it. If that slot is blocked, the item
+      waits in the output buffer.
+    - Input: an ordered list of `input_sources`, up to `MAX_INPUT_REACH` (2) belts with 2 lanes each. A delivery point
+      reads both lanes of its one belt. Each tick it takes one item from the first source that holds a usable item.
     - `Miner`, `Assembler` and `DeliveryPoint` are all simplified to this type.
-- `Lane`: Compiled representation of `Belt` Buildings that are connected to each other.
+- `Lane`: One side of a belt chain. Every chain of connected `Belt` buildings compiles to two lanes, `Left` then
+  `Right`, with consecutive ids and identical `positions`. `Left` is the left-hand side looking along the belt's
+  direction.
 
 ## FlowState (`flow_state.rs`)
 
@@ -61,3 +67,4 @@ knows `Position`s; what is built there (e.g. the direction of a belt) is in the 
 - `MachineView`: the `position`, the `progress` of the current production in percent (`0` while idle) and how full each
   input and the output buffer are, in percent.
 - `LaneView`: the `positions` of the lane's tiles and the item in each slot. Slot `s` is on tile `positions[s / 4]`.
+  Lanes of the same chain are consecutive entries with identical positions, Left first.
