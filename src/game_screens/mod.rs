@@ -5,6 +5,7 @@ use ggez::input::mouse::MouseButton;
 use ggez::{Context, GameResult};
 
 use std::collections::HashMap;
+use std::collections::HashSet;
 
 use crate::buildings::Building;
 use crate::buildings::belt::BeltConfig;
@@ -347,6 +348,8 @@ pub struct RunScreen {
     result: Option<SimulationResult>,
     /// Safes the directions once per RunScreen, since Blueprint doesn't change
     belt_directions: HashMap<Position, Direction>,
+    /// Safes all machines that aren't belts, once per run
+    machine_positions: HashSet<Position>,
     /// To see if we have been in ResultScreen
     seen_result: bool,
 }
@@ -363,6 +366,13 @@ impl RunScreen {
             })
             .collect();
 
+        let machine_positions: HashSet<Position> = blueprint
+            .buildings
+            .iter()
+            .filter(|building| !matches!(building, Building::Belt(_)))
+            .map(|building| building.position())
+            .collect();
+
         let mut screen = Self {
             target_amount: level.target_per_minute,
             simulation: simulate(level, &blueprint),
@@ -373,6 +383,7 @@ impl RunScreen {
             delivered_amount: 0,
             result: None,
             belt_directions,
+            machine_positions,
             seen_result: false,
         };
         // Simulation sends the initial pre-simulation state immediately
@@ -458,10 +469,7 @@ impl Screen for RunScreen {
         }
 
         for machine in &flow_view.machines {
-            let not_delivery_point = self.blueprint.buildings.iter().any(|building| {
-                matches!(building, Building::Miner(_)) && building.position() == machine.position
-            });
-            if not_delivery_point && machine.progress > 0 {
+            if self.machine_positions.contains(&machine.position) {
                 draw_progress_bar(ctx, canvas, machine.progress, machine.position)?;
             }
         }
