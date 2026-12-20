@@ -737,6 +737,17 @@ impl Screen for ResultScreen {
                                 ui.add_space(40.0);
 
                                 if ui
+                                    .add_sized([200.0, 50.0], egui::Button::new("Retry"))
+                                    .clicked()
+                                {
+                                    command = Some(StackCommand::ClearAndPush(Box::new(
+                                        BuildphaseScreen::new(),
+                                    )));
+                                }
+
+                                ui.add_space(20.0);
+
+                                if ui
                                     .add_sized(
                                         [200.0, 50.0],
                                         egui::Button::new("Return to Main Menu"),
@@ -746,15 +757,6 @@ impl Screen for ResultScreen {
                                     command = Some(StackCommand::ClearAndPush(Box::new(
                                         MainMenuScreen::new(),
                                     )));
-                                }
-
-                                ui.add_space(20.0);
-
-                                if ui
-                                    .add_sized([200.0, 50.0], egui::Button::new("Quit"))
-                                    .clicked()
-                                {
-                                    command = Some(StackCommand::Quit);
                                 }
                             });
                         });
