@@ -333,8 +333,6 @@ pub struct RunScreen {
     simulation: SimulationHandle,
     /// Current simulation speed set by the player
     speed: Speed,
-    /// What is built on the map, needed to actually draw a FlowView
-    blueprint: Blueprint,
     /// Newest state of the simulation, to be drawn together with a blueprint
     /// Only `None` inside `new`, until the starting state of the simulation arrives
     flow_view: Option<FlowView>,
@@ -376,7 +374,6 @@ impl RunScreen {
             target_amount: level.target_per_minute,
             simulation: simulate(level, &blueprint),
             speed: Speed::default(),
-            blueprint,
             flow_view: None,
             tick_counter: 0,
             delivered_amount: 0,
