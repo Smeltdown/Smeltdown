@@ -138,6 +138,16 @@ impl Screen for MainMenuScreen {
                 });
             });
 
+        // Show game version, read directly from Cargo.toml
+        egui::Area::new(egui::Id::new("version_label"))
+            .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-10.0, -10.0))
+            .show(ctx, |ui| {
+                ui.label(
+                    egui::RichText::new(concat!("v", env!("CARGO_PKG_VERSION")))
+                        .color(egui::Color32::GRAY),
+                );
+            });
+
         command
     }
 }
