@@ -361,7 +361,6 @@ impl RunScreen {
             .iter()
             .filter_map(|building| match building {
                 Building::Belt(belt) => Some((belt.position, belt.direction)),
-                // this should not be possible, since every lane from the flowview must correspond to a lane in the blueprint
                 _ => None,
             })
             .collect();
