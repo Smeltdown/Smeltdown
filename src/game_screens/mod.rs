@@ -346,9 +346,9 @@ pub struct RunScreen {
     delivered_amount: u32,
     /// Set as soon as the run is over
     result: Option<SimulationResult>,
-    /// Safes the directions once per RunScreen, since Blueprint doesn't change
+    /// Saves the directions once per RunScreen, since Blueprint doesn't change
     belt_directions: HashMap<Position, Direction>,
-    /// Safes all machines that aren't belts, once per run
+    /// Saves all machines that aren't belts, once per run
     machine_positions: HashSet<Position>,
     /// To see if we have been in ResultScreen
     seen_result: bool,
@@ -404,8 +404,6 @@ impl RunScreen {
                     self.flow_view = Some(flow_view);
                 }
                 SimulationEvent::SimulationResult(result) => {
-                    // TODO: Show result screen to player
-                    println!("reached target: {}", result.success);
                     self.result = Some(result);
                 }
             }
