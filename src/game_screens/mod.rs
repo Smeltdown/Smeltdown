@@ -442,10 +442,10 @@ impl Screen for RunScreen {
         }
 
         for machine in &flow_view.machines {
-            let is_miner = self.blueprint.buildings.iter().any(|building| {
+            let not_delivery_point = self.blueprint.buildings.iter().any(|building| {
                 matches!(building, Building::Miner(_)) && building.position() == machine.position
             });
-            if is_miner && machine.progress > 0 {
+            if not_delivery_point && machine.progress > 0 {
                 draw_progress_bar(ctx, canvas, machine.progress, machine.position)?;
             }
         }
