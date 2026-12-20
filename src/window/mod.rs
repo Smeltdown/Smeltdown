@@ -348,6 +348,11 @@ impl ScreenStack {
 
         let mut ui_command = None;
 
+        // Keeps egui's screen rect in sync with the canvas (outer window size differs under Wayland)
+        // Fixes app crash if window is resized to be smaller
+        let (width, height) = ctx.gfx.drawable_size();
+        self.gui.input.resize_event(width, height);
+
         {
             let gui_ctx = self.gui.ctx();
 
