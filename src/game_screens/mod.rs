@@ -356,6 +356,7 @@ impl RunScreen {
             .iter()
             .filter_map(|building| match building {
                 Building::Belt(belt) => Some((belt.position, belt.direction)),
+                // this should not be possible, since every lane from the flowview must correspond to a lane in the blueprint
                 _ => None,
             })
             .collect();
@@ -422,6 +423,7 @@ impl Screen for RunScreen {
         // TODO: Implement interpolation (e.g. bridge the 4 lane positions into a smooth animation) e.g. using previous FlowViews
 
         let Some(flow_view) = &self.flow_view else {
+            // in theory cannot trigger since simulation sends the initial state right away
             return Ok(());
         };
 
@@ -433,6 +435,7 @@ impl Screen for RunScreen {
 
                 let position = lane.positions[slot / 4];
                 let Some(&direction) = self.belt_directions.get(&position) else {
+                    // this should not be possible, since every lane from the flowview must correspond to a lane in the blueprint
                     continue;
                 };
 

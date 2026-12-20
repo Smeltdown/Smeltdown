@@ -158,6 +158,7 @@ pub fn draw_item(
     center: [f32; 2],
 ) -> GameResult {
     let color = match item {
+        // TODO: Implement proper item-to-color mappings, either in a separate file or directly in src/items.
         Item::Ore(Ore::Iron) => ORE_COLOR,
         _ => Color::RED,
     };
@@ -178,7 +179,7 @@ pub fn draw_item(
     Ok(())
 }
 
-/// Draws the progress bars of miners as rectangles
+/// Draws the progress bars of buildings as rectangles
 pub fn draw_progress_bar(
     ctx: &mut Context,
     canvas: &mut Canvas,
