@@ -1,5 +1,5 @@
 use crate::items::Item;
-use crate::map::grid::Position;
+use crate::map::grid::{Position, Side};
 
 pub struct FlowGraph {
     pub(super) machines: Vec<Machine>,
@@ -21,7 +21,7 @@ pub struct Machine {
     pub output_item: Option<OutputItem>,
     pub input_items: Option<Vec<InputItem>>,
     /// Pointer to lane slot from which this machine picks up items
-    pub input_source: Option<LaneSlot>,
+    pub input_sources: Option<Vec<LaneSlot>>,
 }
 
 /// The fields of a `Machine`. Fields that are left out stay `None`.
@@ -32,7 +32,7 @@ pub struct MachineParts {
     pub output_target: Option<LaneSlot>,
     pub output_item: Option<OutputItem>,
     pub input_items: Option<Vec<InputItem>>,
-    pub input_source: Option<LaneSlot>,
+    pub input_sources: Option<Vec<LaneSlot>>,
 }
 
 impl Machine {
@@ -40,7 +40,7 @@ impl Machine {
     /// holds for the output fields (item and target), at least one side is set, and
     /// `production_ticks` and every `buffer_size` are not 0.
     pub fn new(parts: MachineParts) -> Result<Self, String> {
-        if parts.input_items.is_some() != parts.input_source.is_some() {
+        if parts.input_items.is_some() != parts.input_sources.is_some() {
             return Err("input items and input source must be set together".to_string());
         }
         if parts.output_item.is_some() != parts.output_target.is_some() {
@@ -48,6 +48,13 @@ impl Machine {
         }
         if parts.input_items.is_none() && parts.output_item.is_none() {
             return Err("machine has neither an input nor an output".to_string());
+        }
+        if parts
+            .input_sources
+            .as_ref()
+            .is_some_and(|slots| slots.is_empty())
+        {
+            return Err("input sources cannot be empty".to_string());
         }
         if parts.production_ticks == 0 {
             return Err("production_ticks cannot be 0".to_string());
@@ -67,7 +74,7 @@ impl Machine {
             output_target: parts.output_target,
             output_item: parts.output_item,
             input_items: parts.input_items,
-            input_source: parts.input_source,
+            input_sources: parts.input_sources,
         })
     }
 }
@@ -95,11 +102,13 @@ pub struct OutputItem {
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub struct LaneId(pub u16);
 
+/// One side of a belt chain, both sides share the same position
 pub struct Lane {
     pub length: u16,
     /// Position of each belt tile on this lane in travel order. Slot `s` is on `positions[s / 4]`.
     /// Only read when creating a `FlowView`.
     pub positions: Vec<Position>,
+    pub side: Side,
 }
 
 // A single lane tile has 4 slots, the items move 1 slot per tick
@@ -117,11 +126,19 @@ pub fn print_flow_graph(flow_graph: &FlowGraph) {
         Some(slot) => format!("lane {} slot {}", slot.lane.0, slot.slot_on_lane),
         None => "-".to_string(),
     };
+    let sources_text = |slots: &Option<Vec<LaneSlot>>| match slots {
+        Some(slots) => slots
+            .iter()
+            .map(|slot| format!("lane {} slot {}", slot.lane.0, slot.slot_on_lane))
+            .collect::<Vec<_>>()
+            .join(", "),
+        None => "-".to_string(),
+    };
 
     println!("{:─^40}", " Flow graph ");
     println!("lanes: {}", flow_graph.lanes.len());
     for (id, lane) in flow_graph.lanes.iter().enumerate() {
-        println!("  lane {id}: {} slots", lane.length);
+        println!("  lane {id}({:?}): {} slots", lane.side, lane.length);
     }
 
     println!("machines: {}", flow_graph.machines.len());
@@ -163,7 +180,7 @@ pub fn print_flow_graph(flow_graph: &FlowGraph) {
         println!("  machine {id}: {} ticks", machine.production_ticks);
         println!(
             "    inputs{input_buffer}: {input_items} <- {}",
-            slot_text(&machine.input_source)
+            sources_text(&machine.input_sources)
         );
         println!(
             "    output{output_buffer}: {output_item} -> {}",

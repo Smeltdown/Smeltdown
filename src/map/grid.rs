@@ -4,6 +4,29 @@ pub struct Position {
     pub y: u16,
 }
 
+impl Position {
+    pub fn step(self, dir: Direction, n: u16) -> Option<Position> {
+        match dir {
+            Direction::North => Some(Position {
+                x: self.x,
+                y: self.y.checked_sub(n)?,
+            }),
+            Direction::East => Some(Position {
+                x: self.x.checked_add(n)?,
+                y: self.y,
+            }),
+            Direction::South => Some(Position {
+                x: self.x,
+                y: self.y.checked_add(n)?,
+            }),
+            Direction::West => Some(Position {
+                x: self.x.checked_sub(n)?,
+                y: self.y,
+            }),
+        }
+    }
+}
+
 /// Placeholder far outside any map, not a usable tile.
 impl Default for Position {
     fn default() -> Self {
@@ -31,25 +54,14 @@ impl Direction {
     ];
 }
 
-impl Position {
-    pub fn step(self, dir: Direction, n: u16) -> Option<Position> {
-        match dir {
-            Direction::North => Some(Position {
-                x: self.x,
-                y: self.y.checked_sub(n)?,
-            }),
-            Direction::East => Some(Position {
-                x: self.x.checked_add(n)?,
-                y: self.y,
-            }),
-            Direction::South => Some(Position {
-                x: self.x,
-                y: self.y.checked_add(n)?,
-            }),
-            Direction::West => Some(Position {
-                x: self.x.checked_sub(n)?,
-                y: self.y,
-            }),
-        }
-    }
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+/// Side of the lane on each belt.
+pub enum Side {
+    Left,
+    Right,
+}
+
+impl Side {
+    /// fixed order first Left then Right. Left is 0 as u16 and Right is 1 as u16
+    pub const ALL: [Side; 2] = [Side::Left, Side::Right];
 }
