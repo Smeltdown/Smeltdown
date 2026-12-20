@@ -187,7 +187,7 @@ pub fn draw_progress_bar(
     position: Position,
 ) -> GameResult {
     let bar_height = 8.0;
-    let bar_length = 80.0;
+    let bar_length = TILE_SIZE - 20.0;
     let rect = Mesh::new_rectangle(
         ctx,
         DrawMode::fill(),
