@@ -185,14 +185,15 @@ pub fn draw_progress_bar(
     progress: u8,
     position: Position,
 ) -> GameResult {
-    let bar_height = 16.0;
+    let bar_height = 8.0;
+    let bar_length = 80.0;
     let rect = Mesh::new_rectangle(
         ctx,
         DrawMode::fill(),
         Rect::new(
-            position.x as f32 * TILE_SIZE,
-            position.y as f32 * TILE_SIZE + TILE_SIZE - bar_height,
-            progress as f32,
+            position.x as f32 * TILE_SIZE + 10.0,
+            position.y as f32 * TILE_SIZE + TILE_SIZE - (bar_height + 10.0),
+            (bar_length / 100.0) * progress as f32,
             bar_height,
         ),
         Color::GREEN,
