@@ -426,7 +426,6 @@ impl Screen for RunScreen {
         Ok(None)
     }
 
-    #[allow(unused_variables)]
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
         // TODO: Implement interpolation (e.g. bridge the 4 lane positions into a smooth animation) e.g. using previous FlowViews
 
