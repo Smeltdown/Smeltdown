@@ -61,7 +61,16 @@ pub(super) fn miner_to_machine(
     let front = miner.position.step(miner.direction, 1)?;
     let belt = belt_tile_at.get(&front)?;
 
-    let side = far_side(belt.direction, miner.direction).unwrap_or(Side::Right);
+    let side = if belt.direction == miner.direction {
+        // Right Side for same direction output
+        Side::Right
+    } else if belt.direction == miner.direction.opposite() {
+        // No output for opposite directions
+        return None;
+    } else {
+        // For parallel belts use far_side
+        far_side(belt.direction, miner.direction)?
+    };
     let output_target = lane_slot_by_tile[&(front, side)];
 
     let machine = Machine::new(MachineParts {
