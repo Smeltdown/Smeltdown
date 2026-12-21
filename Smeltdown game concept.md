@@ -27,14 +27,17 @@
   recipes with more intermediate items.
 - Levels contain only the ores their target needs.
 - **Patch count** is up to the generator.
-- Fixed delivery point on the map, placed by the generator, fed directly by belts.
+- **Terrain only:** the map holds just rock, ore and delivery point tiles and never changes during play. Buildings are
+  not part of it.
+- **Delivery point:** placed by the generator, made of one or more tiles that act as one point. A belt pointing at any
+  of its tiles feeds it; nothing can be built on it.
 - **Wrong items:** the delivery point accepts any item; only target items count towards the rate. Wrong items carry no
   penalty for now (see "Scope increasers").
 
 ## Buildings
 
-- **Two core machine types: miners and assemblers.**
-- **Miners:** placed on resource patches; output rate depends on how many ore tiles the miner covers.
+- **Rotation:** every building has a direction, which the player sets by rotating it before placing.
+- **Miners:** 2×2, placed on resource patches; output rate depends on how many ore tiles the miner covers.
 - **Assemblers:**
     - Non-square shapes (L, T, S/Z and similar, like Tetris pieces), rotatable. No mirroring.
     - The player gets shapes from one fixed sequence of 20, the same in every level. Each next assembler placed is the
@@ -43,6 +46,7 @@
     - **Buffers:** one input buffer per ingredient and one output buffer, as in Factorio. Each input buffer holds up to
       2× that ingredient's recipe amount, the output buffer up to 2× the recipe's output amount (both enough for two
       crafts). A machine stops crafting while its output buffer is full.
+- **Belts:** buildings too, but not machines. They count towards the belt score, not the machine score (see "Scoring").
 - **Recipe visuals:** purely visual. An assembler can have a different representation depending on its recipe, e.g. a
   smelter for ore → plate recipes. No extra toolbar entry.
 - **Everything goes over belts**; no direct machine-to-machine transfer.
@@ -69,6 +73,8 @@
 - **Two-lane belts**, single belt type.
 - **Belt overpasses:** a crossing tile; both lanes pass through unchanged.
 - **No underground belts**
+- **Belt merging via side-loading**, as in Factorio: a belt that ends at the side of another belt feeds that belt's
+  nearer lane.
 - Items back up when a belt is blocked or ends.
 - Sushi belts are allowed to deadlock. That's the player's design error, not flagged by the game; the generator always
   assigns one item type per lane.
@@ -88,7 +94,8 @@
   types.
 - **Difficulty levels:** exactly three fixed levels: easy, medium, hard.
 - **Deterministic:** identical inputs always produce an identical level.
-- Also produces a reference solution together with the level, so every level is solvable.
+- **Output:** a level: the map, the win condition (target item and rate) and a reference solution, so every level is
+  solvable.
 - The reference solution should be challenging but fair: good, but deliberately not optimal, so a skilled player can
   match or beat its time and machine targets.
 - The reference solution uses the same parts the player has: the fixed shape sequence, built-in inserters, belts,
@@ -104,10 +111,10 @@
 - The player can't edit the map during a run.
 - Stopping a run clears all items, buffers and progress, so every new run starts clean.
 - The simulation runs in ticks: discrete steps in which every belt, inserter and machine updates once.
-- **Fixed simulation step, variable playback speed:** fast-forward runs more ticks per second, not bigger ones.
-- **Playback:** by default the run plays in real time, with buttons to speed it up, plus a "solve now" button that runs
-  it headless straight to the result. Run evaluation works the same in all three modes; while watching, the result
-  appears as soon as the factory loop is found.
+- **Fixed simulation step, variable playback speed:** speeding up runs more ticks per second, not bigger ones.
+- **Playback:** by default the run plays in real time, with buttons to pause or speed it up, plus a "fast-forward"
+  button that runs it headless straight to the result. Run evaluation works the same in all modes; while watching, the
+  result appears as soon as the factory loop is found.
 
 ## Run evaluation
 
@@ -127,7 +134,7 @@
 - **Cutoff:** if no factory loop is found in time, the run fails (a factory that takes too long to settle isn't
   efficient). The limit is 10 × (the reference solution's loop start + loop length), at least 10 minutes. E.g. a
   reference that settles after 90 s and repeats every 30 s gives a 20-minute cutoff. This is simulated time, not real
-  time: with "solve now" it's reached in seconds.
+  time: with "fast-forward" it's reached in seconds.
 - **Timing design rule:** crafting times, miner rates, inserter speeds and belt speed can be any values, as long as
   their least common multiple stays well under the cutoff, so factories loop early. E.g. 2.4, 3.6 and 4.8 s repeat every
   14.4 s; 2.3, 3.7 and 4.9 s only after about 7 minutes. A unit test should catch timings that don't line up.
@@ -170,6 +177,8 @@
 - **Undo and redo function** in build mode.
 - **Build toolbar:** access to everything the player can place (miners, the next assembler shape, belts, splitters,
   overpasses).
+- **Pause menu:** opened any time with `Esc`, in build mode and during a run (which pauses while it is open). Offers
+  resume, return to main menu and quit.
 - **Rendering is decoupled from ticks:** the frame rate is independent of the simulation's tick rate. Everything on
   screen (moving items, inserters, the player's own actions) must be drawn smoothly between ticks.
 
@@ -177,29 +186,34 @@
 
 - **Modules:**
     - Level generator (from seed and difficulty)
-    - **Building:** placement rules, undo/redo, layout compilation
+    - **Building:** placement rules, undo/redo, synthesis
     - Tick simulation and scoring
     - Saving
     - Rendering, UI and game flow
 - **Data flow:**
-    - Generator → layout
-    - Building → edits layout
-    - Layout → network (compiled)
-    - Network → simulation → scoring
-    - Rendering ← reads layout and run state
-    - Saving ↔ layout and progress
-- **Build phase:** the player edits the generator-provided layout.
-- **Layout compilation:** when Run is pressed, the layout is compiled into a network: a list of belt lanes, what each
+    - Generator → `Level` (map, win condition, reference solution)
+    - Building → edits the `Blueprint` (the player's buildings on the level's map)
+    - `Blueprint` → `FlowGraph` (synthesized)
+    - `FlowGraph` → simulation → scoring
+    - Simulation → `FlowView` → rendering
+    - Rendering ← reads blueprint and `FlowView`
+    - Saving ↔ blueprint and progress
+- **Build phase:** the player places buildings on the level's map, building up a `Blueprint`.
+- **Synthesis:** when Run is pressed, the `Blueprint` is synthesized into a `FlowGraph`: a list of belt lanes, what each
   lane feeds into, and which lanes each machine's inserters read and write. The simulation never looks at the grid; it
-  only steps the compiled network.
-- **Two kinds of state:**
-    - **Layout** (the grid the player edits: tiles, buildings, rotations, belts): written by the generator, build mode
-      and loading a save.
-    - **Run state** (items, buffers, timers): written only by the simulation. Each run creates a fresh one; stopping
-      discards it.
+  only steps the `FlowGraph`.
+- **Simulation thread:** the simulation runs in its own thread, paced to real time. The UI only receives views and the
+  result, and can only change the speed or stop the run.
+- **Three kinds of state:**
+    - **Blueprint** (the buildings the player edits on the level's map: positions, rotations, belts): written by build
+      mode and loading a save. The map itself is written only by the generator.
+    - **Run state** (`FlowState`: items, buffers, timers): written only by the simulation. Each run creates a fresh
+      one; stopping discards it.
+    - **View** (`FlowView`): read-only copy of the run state with precomputed values, sent to the UI after every tick.
+      The UI never sees simulation internals.
 - **Determinism rules:** all randomness comes from the initial RNG seed, and the simulation only uses integers, not
   floats, for positions and timers.
-- **Tech:** UI framework still to be chosen.
+- **Tech:** Rust, ggez for window, rendering and input, egui for UI elements.
 
 ## Team
 
@@ -217,8 +231,6 @@
     - Generated or per-level assembler shape sequences, with generated input and output points
     - Sliding difficulty that rises from level to level, up to infinite levels
     - Underground belts
-    - Belt merging via Factorio-style side-loading (belt topology, lane assignment, priority between straight and side
-      input)
     - Splitter filtering
     - Point deduction for wrong items at the delivery point
 - **Separate game modes:**
