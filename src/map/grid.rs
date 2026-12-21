@@ -53,6 +53,16 @@ impl Direction {
         Direction::West,
     ];
 
+    /// Opposite direction
+    pub fn opposite(self) -> Self {
+        match self {
+            Direction::North => Direction::South,
+            Direction::South => Direction::North,
+            Direction::East => Direction::West,
+            Direction::West => Direction::East,
+        }
+    }
+
     /// Next direction clockwise.
     pub fn rotate_cw(self) -> Direction {
         match self {
