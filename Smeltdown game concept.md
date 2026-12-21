@@ -217,12 +217,12 @@
 
 ## Team
 
-| Member    | Owns                                                                                                                                                                                               |
-|-----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Aegeontis | Level generator, reference solution, tutorial seed                                                                                                                                                 |
-| Zuebot    | Tick simulation on the compiled network, loop detection and cutoff, rate measurement, scoring                                                                                                      |
-| Cudoras   | Building rules (placement, collision, rotation, inserter points), layout → network compilation, undo/redo, saving                                                                                  |
-| Drill8888 | Framework choice, rendering incl. interpolation, input handling, camera, placement preview, recipe menu, tooltips, game flow (menus, level progression, build/run/result states), end-to-end tests |
+| Member    | Owns                                                                                                    |
+|-----------|---------------------------------------------------------------------------------------------------------|
+| Aegeontis | Level generator, `Blueprint` → `FlowGraph` synthesis, `FlowView`, simulation thread and API, CI/CD      |
+| Zuebot    | Tick simulation on the `FlowGraph`, loop detection and cutoff, rate measurement, scoring                |
+| Cudoras   | Input handling, game flow (menus, level progression, build/run/result states), undo/redo                |
+| Drill8888 | Rendering incl. interpolation, camera, building rules (placement, collision, rotation, inserter points) |
 
 ## Scope increasers (if time allows)
 
