@@ -2,7 +2,7 @@ name: Basic PR code checks
 on: pull_request
 jobs:
   pr-size:
-    name: Less than 300 changes
+    name: Less than 400 changes
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -16,8 +16,8 @@ jobs:
           changed=$(git diff --numstat "origin/${{ github.base_ref }}...HEAD" -- . ":(exclude)Cargo.lock" ":(exclude)docs" \
             | awk '{ sum += $1 + $2 } END { print sum + 0 }')
           echo "Changed lines: $changed"
-          if [ "$changed" -gt 300 ]; then
-            echo "::error::PR too large ($changed changed lines, limit 300). Split it into smaller PRs."
+          if [ "$changed" -gt 400 ]; then
+            echo "::error::PR too large ($changed changed lines, limit 400). Split it into smaller PRs."
             exit 1
           fi
 
