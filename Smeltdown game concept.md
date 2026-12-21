@@ -16,8 +16,8 @@
 - Nine levels over three fixed difficulties, three levels each.
 - **Structure:** one tutorial level, generated from a fixed seed, before the nine levels.
 - **Level progression:** a level must be won before the next one unlocks; no skipping ahead.
-- Only one playthrough exists at a time. Its progress is saved, so the player can close the game and resume later.
-  Starting a new playthrough replaces the current one.
+- Only one playthrough exists at a time, and only while the game runs: nothing is saved, so closing the game ends
+  it. Starting a new playthrough replaces the current one.
 
 ## Map
 
@@ -39,9 +39,7 @@
 - **Rotation:** every building has a direction, which the player sets by rotating it before placing.
 - **Miners:** 2×2, placed on resource patches; output rate depends on how many ore tiles the miner covers.
 - **Assemblers:**
-    - Non-square shapes (L, T, S/Z and similar, like Tetris pieces), rotatable. No mirroring.
-    - The player gets shapes from one fixed sequence of 20, the same in every level. Each next assembler placed is the
-      next shape in the sequence.
+    - Plain rectangular footprint, rotatable. Non-square shapes are cut (see "Cut from concept").
     - One recipe per assembler, chosen by the player.
     - **Buffers:** one input buffer per ingredient and one output buffer, as in Factorio. Each input buffer holds up to
       2× that ingredient's recipe amount, the output buffer up to 2× the recipe's output amount (both enough for two
@@ -51,22 +49,13 @@
   smelter for ore → plate recipes. No extra toolbar entry.
 - **Everything goes over belts**; no direct machine-to-machine transfer.
 
-## Inserters
+## Inputs and outputs
 
-- Inserters are part of the machine, both in code and visually, at fixed points per shape; the player doesn't place
-  them.
-- **Short and long inserters:** each inserter point is marked short or long.
-    - **Short:** takes from the belt right next to the machine.
-    - **Long:** reaches over that belt to the second belt beyond it.
-    - One tile can hold both; the marking is shown on the machine.
-    - Together they reach two belts, so up to four lanes and four ingredients per machine.
-- **Rotation matters:** inserter points have to face the belts.
-- Inserters handle input and output. Output goes through one short inserter at a fixed point per shape and lands on the
-  far lane of the adjacent belt, as in Factorio; there are no long outputs.
-- Inserters take only what the recipe needs, until that ingredient's input buffer (2× its recipe amount) is full.
-  Inserter speed is a fixed rate and limits throughput.
+- Machines take items from belts and put items onto belts directly, at fixed input and output points per machine
+  type; the player doesn't place them. There are no inserters.
+- **Rotation matters:** input and output points have to face the belts.
+- Machines take only what the recipe needs, until that ingredient's input buffer (2× its recipe amount) is full.
 - Belts passing several machines feed all of them, Factorio main-bus style.
-- Inserters are not separate machines → don't count toward the machine score.
 
 ## Transport
 
@@ -98,8 +87,7 @@
   solvable.
 - The reference solution should be challenging but fair: good, but deliberately not optimal, so a skilled player can
   match or beat its time and machine targets.
-- The reference solution uses the same parts the player has: the fixed shape sequence, built-in inserters, belts,
-  splitters, overpasses.
+- The reference solution uses the same parts the player has: miners, assemblers, belts, overpasses.
 - The reference solution always uses one item type per belt lane.
 - The reference solution's target values (time, machine count, belt tile count) are measured by running it once through
   the game's simulation and counting its layout.
@@ -110,7 +98,7 @@
 - **Run button:** always usable, even with an unfinished layout.
 - The player can't edit the map during a run.
 - Stopping a run clears all items, buffers and progress, so every new run starts clean.
-- The simulation runs in ticks: discrete steps in which every belt, inserter and machine updates once.
+- The simulation runs in ticks: discrete steps in which every belt and machine updates once.
 - **Fixed simulation step, variable playback speed:** speeding up runs more ticks per second, not bigger ones.
 - **Playback:** by default the run plays in real time, with buttons to pause or speed it up, plus a "fast-forward"
   button that runs it headless straight to the result. Run evaluation works the same in all modes; while watching, the
@@ -135,15 +123,13 @@
   efficient). The limit is 10 × (the reference solution's loop start + loop length), at least 10 minutes. E.g. a
   reference that settles after 90 s and repeats every 30 s gives a 20-minute cutoff. This is simulated time, not real
   time: with "fast-forward" it's reached in seconds.
-- **Timing design rule:** crafting times, miner rates, inserter speeds and belt speed can be any values, as long as
+- **Timing design rule:** crafting times, miner rates and belt speed can be any values, as long as
   their least common multiple stays well under the cutoff, so factories loop early. E.g. 2.4, 3.6 and 4.8 s repeat every
   14.4 s; 2.3, 3.7 and 4.9 s only after about 7 minutes. A unit test should catch timings that don't line up.
 - **How the loop is detected:** after every tick, the simulation saves a fast 128-bit hash of the whole factory state.
     - **Warning:** nothing is allowed to use the global tick counter. Every entity must keep its own timers and update
       every tick. Otherwise loop detection will break.
     - The state includes hidden values that affect the future:
-        - **Splitters:** which output they use next.
-        - **Inserters:** swing progress, and whether and which item they're holding.
         - **Machines:** crafting progress, input and output buffers.
         - **Miners:** progress on the current ore.
         - **Belts:** each item's exact position within a tile.
@@ -175,12 +161,12 @@
   puzzle.
 - **Hover tooltips** on the map show the recipe of the hovered machine.
 - **Undo and redo function** in build mode.
-- **Build toolbar:** access to everything the player can place (miners, the next assembler shape, belts, splitters,
-  overpasses).
+- **Build toolbar:** access to everything the player can place (miners, assemblers, belts, overpasses).
 - **Pause menu:** opened any time with `Esc`, in build mode and during a run (which pauses while it is open). Offers
   resume, return to main menu and quit.
 - **Rendering is decoupled from ticks:** the frame rate is independent of the simulation's tick rate. Everything on
-  screen (moving items, inserters, the player's own actions) must be drawn smoothly between ticks.
+  screen (moving items, the player's own actions) must be drawn smoothly between ticks, by interpolating between the
+  `FlowView`s the UI receives.
 
 ## Software architecture
 
@@ -188,7 +174,6 @@
     - Level generator (from seed and difficulty)
     - **Building:** placement rules, undo/redo, synthesis
     - Tick simulation and scoring
-    - Saving
     - Rendering, UI and game flow
 - **Data flow:**
     - Generator → `Level` (map, win condition, reference solution)
@@ -197,16 +182,15 @@
     - `FlowGraph` → simulation → scoring
     - Simulation → `FlowView` → rendering
     - Rendering ← reads blueprint and `FlowView`
-    - Saving ↔ blueprint and progress
 - **Build phase:** the player places buildings on the level's map, building up a `Blueprint`.
 - **Synthesis:** when Run is pressed, the `Blueprint` is synthesized into a `FlowGraph`: a list of belt lanes, what each
-  lane feeds into, and which lanes each machine's inserters read and write. The simulation never looks at the grid; it
+  lane feeds into, and which lanes each machine reads from and writes to. The simulation never looks at the grid; it
   only steps the `FlowGraph`.
 - **Simulation thread:** the simulation runs in its own thread, paced to real time. The UI only receives views and the
   result, and can only change the speed or stop the run.
 - **Three kinds of state:**
     - **Blueprint** (the buildings the player edits on the level's map: positions, rotations, belts): written by build
-      mode and loading a save. The map itself is written only by the generator.
+      mode. The map itself is written only by the generator.
     - **Run state** (`FlowState`: items, buffers, timers): written only by the simulation. Each run creates a fresh
       one; stopping discards it.
     - **View** (`FlowView`): read-only copy of the run state with precomputed values, sent to the UI after every tick.
@@ -217,12 +201,21 @@
 
 ## Team
 
-| Member    | Owns                                                                                                    |
-|-----------|---------------------------------------------------------------------------------------------------------|
-| Aegeontis | Level generator, `Blueprint` → `FlowGraph` synthesis, `FlowView`, simulation thread and API, CI/CD      |
-| Zuebot    | Tick simulation on the `FlowGraph`, loop detection and cutoff, rate measurement, scoring                |
-| Cudoras   | Input handling, game flow (menus, level progression, build/run/result states), undo/redo                |
-| Drill8888 | Rendering incl. interpolation, camera, building rules (placement, collision, rotation, inserter points) |
+| Member    | Owns                                                                                               |
+|-----------|----------------------------------------------------------------------------------------------------|
+| Aegeontis | Level generator, `Blueprint` → `FlowGraph` synthesis, `FlowView`, simulation thread and API, CI/CD |
+| Zuebot    | Tick simulation on the `FlowGraph`, loop detection and cutoff, rate measurement, scoring           |
+| Cudoras   | Input handling, game flow (menus, level progression, build/run/result states), undo/redo           |
+| Drill8888 | Rendering incl. interpolation, camera, building rules (placement, collision, rotation)             |
+
+## Cut from concept (2026-12-21)
+
+- **Tetris-shaped assemblers:** non-square shapes and the fixed shape sequence are cut. The code stays ready for them.
+- **Saving:** nothing is saved permanently, everything lives at runtime. This also cuts save slots and resuming a
+  playthrough.
+- **Splitters:** cut for now. Side-loading is the way to merge belts. This also cuts splitter filtering.
+- **Inserters:** machines take from and put onto belts directly. There are no inserters, so no inserter arm state and
+  no short or long inserters.
 
 ## Scope increasers (if time allows)
 
@@ -239,7 +232,7 @@
       spoilage, which must be removed
     - **Hidden recipes:** recipes aren't shown, so players work them out by experimenting with machine inputs
 - **Polish:**
-    - Multiple save slots
+    - On-disk saving
     - Fancy names for menus and buildings (e.g. "Smeltbook" instead of "recipe menu")
     - Final art replacing the placeholder assets
 - **Platforms:**
