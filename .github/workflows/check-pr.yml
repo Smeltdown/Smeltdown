@@ -12,8 +12,8 @@ jobs:
 
       - name: Counting changed lines
         run: |
-          # Added + removed lines compared to the base branch, without Cargo.lock
-          changed=$(git diff --numstat "origin/${{ github.base_ref }}...HEAD" -- . ":(exclude)Cargo.lock" \
+          # Added + removed lines compared to the base branch, without Cargo.lock and docs
+          changed=$(git diff --numstat "origin/${{ github.base_ref }}...HEAD" -- . ":(exclude)Cargo.lock" ":(exclude)docs" \
             | awk '{ sum += $1 + $2 } END { print sum + 0 }')
           echo "Changed lines: $changed"
           if [ "$changed" -gt 300 ]; then
