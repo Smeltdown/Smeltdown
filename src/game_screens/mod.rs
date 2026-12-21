@@ -4,6 +4,9 @@ use ggez::input::keyboard::KeyCode;
 use ggez::input::mouse::MouseButton;
 use ggez::{Context, GameResult};
 
+use std::collections::HashMap;
+use std::collections::HashSet;
+
 use crate::buildings::Building;
 use crate::buildings::belt::BeltConfig;
 use crate::buildings::miner::MinerConfig;
@@ -17,7 +20,9 @@ use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };
 use crate::window::stack_commands::StackCommand;
-use crate::window::{TILE_SIZE, draw_building, draw_grid, draw_map};
+use crate::window::{
+    TILE_SIZE, draw_building, draw_grid, draw_item, draw_map, draw_progress_bar, slot_center,
+};
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum BtnAction {
@@ -131,6 +136,16 @@ impl Screen for MainMenuScreen {
                         command = Some(StackCommand::Quit);
                     }
                 });
+            });
+
+        // Show game version, read directly from Cargo.toml
+        egui::Area::new(egui::Id::new("version_label"))
+            .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-10.0, -10.0))
+            .show(ctx, |ui| {
+                ui.label(
+                    egui::RichText::new(concat!("v", env!("CARGO_PKG_VERSION")))
+                        .color(egui::Color32::GRAY),
+                );
             });
 
         command
@@ -328,8 +343,6 @@ pub struct RunScreen {
     simulation: SimulationHandle,
     /// Current simulation speed set by the player
     speed: Speed,
-    /// What is built on the map, needed to actually draw a FlowView
-    blueprint: Blueprint,
     /// Newest state of the simulation, to be drawn together with a blueprint
     /// Only `None` inside `new`, until the starting state of the simulation arrives
     flow_view: Option<FlowView>,
@@ -341,19 +354,43 @@ pub struct RunScreen {
     delivered_amount: u32,
     /// Set as soon as the run is over
     result: Option<SimulationResult>,
+    /// Saves the directions once per RunScreen, since Blueprint doesn't change
+    belt_directions: HashMap<Position, Direction>,
+    /// Saves all machines that aren't belts, once per run
+    machine_positions: HashSet<Position>,
+    /// To see if we have been in ResultScreen
+    seen_result: bool,
 }
 
 impl RunScreen {
     pub fn new(level: Level, blueprint: Blueprint) -> Self {
+        let belt_directions: HashMap<Position, Direction> = blueprint
+            .buildings
+            .iter()
+            .filter_map(|building| match building {
+                Building::Belt(belt) => Some((belt.position, belt.direction)),
+                _ => None,
+            })
+            .collect();
+
+        let machine_positions: HashSet<Position> = blueprint
+            .buildings
+            .iter()
+            .filter(|building| !matches!(building, Building::Belt(_)))
+            .map(|building| building.position())
+            .collect();
+
         let mut screen = Self {
             target_amount: level.target_per_minute,
             simulation: simulate(level, &blueprint),
             speed: Speed::default(),
-            blueprint,
             flow_view: None,
             tick_counter: 0,
             delivered_amount: 0,
             result: None,
+            belt_directions,
+            machine_positions,
+            seen_result: false,
         };
         // Simulation sends the initial pre-simulation state immediately
         screen.handle_events();
@@ -373,8 +410,6 @@ impl RunScreen {
                     self.flow_view = Some(flow_view);
                 }
                 SimulationEvent::SimulationResult(result) => {
-                    // TODO: Show result screen to player
-                    println!("reached target: {}", result.success);
                     self.result = Some(result);
                 }
             }
@@ -397,18 +432,50 @@ impl Screen for RunScreen {
         }
 
         self.handle_events();
+        if let Some(result) = self.result.take() {
+            self.seen_result = true;
+            return Ok(Some(StackCommand::Push(Box::new(ResultScreen::new(
+                result,
+                self.delivered_amount,
+                self.target_amount,
+            )))));
+        }
 
+        if self.seen_result {
+            return Ok(Some(StackCommand::Pop));
+        }
         Ok(None)
     }
 
-    #[allow(unused_variables)]
-    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
-        // TODO: Draw `flow_view` onto the map using `blueprint` to find the building at each position
-
+    fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
         // TODO: Implement interpolation (e.g. bridge the 4 lane positions into a smooth animation) e.g. using previous FlowViews
 
-        if let Some(flow_view) = &self.flow_view {
-            // print_flow_view(flow_view, self.tick_counter);
+        let Some(flow_view) = &self.flow_view else {
+            // in theory cannot trigger since simulation sends the initial state right away
+            return Ok(());
+        };
+
+        for lane in &flow_view.lanes {
+            for (slot, item) in lane.slots.iter().enumerate() {
+                let Some(item) = *item else {
+                    continue;
+                };
+
+                let position = lane.positions[slot / 4];
+                let Some(&direction) = self.belt_directions.get(&position) else {
+                    // this should not be possible, since every lane from the flowview must correspond to a lane in the blueprint
+                    continue;
+                };
+
+                let center = slot_center(position, direction, slot % 4);
+                draw_item(ctx, canvas, item, center)?;
+            }
+        }
+
+        for machine in &flow_view.machines {
+            if self.machine_positions.contains(&machine.position) && machine.progress > 0 {
+                draw_progress_bar(ctx, canvas, machine.progress, machine.position)?;
+            }
         }
 
         Ok(())
@@ -606,34 +673,112 @@ impl Screen for RecipeMenuScreen {
     }
 }
 
-pub struct ResultScreen;
+pub struct ResultScreen {
+    result: SimulationResult,
+    delivered_amount: u32,
+    target_amount: u16,
+}
 
 impl ResultScreen {
-    pub fn new() -> Self {
-        Self
+    pub fn new(result: SimulationResult, delivered_amount: u32, target_amount: u16) -> Self {
+        Self {
+            result,
+            delivered_amount,
+            target_amount,
+        }
     }
 }
 
+#[allow(unused_variables)]
 impl Screen for ResultScreen {
-    fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
-            return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));
-        }
-
+    fn update(&mut self, _ctx: &mut Context) -> GameResult<Option<StackCommand>> {
         Ok(None)
     }
 
     fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
-        // TODO: Add proper implementation
-
         Ok(())
-    }
-
-    fn update_below(&self) -> bool {
-        true
     }
 
     fn draw_below(&self) -> bool {
         true
+    }
+
+    fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
+        let mut command = None;
+
+        egui::Area::new(egui::Id::new("result_overlay"))
+            .order(egui::Order::Foreground)
+            .fixed_pos(egui::Pos2::ZERO)
+            .show(ctx, |ui| {
+                let screen_size = ctx.screen_rect().size();
+
+                ui.set_min_size(screen_size);
+
+                ui.painter().rect_filled(
+                    egui::Rect::from_min_size(egui::Pos2::ZERO, screen_size),
+                    0.0,
+                    egui::Color32::from_black_alpha(150),
+                );
+
+                ui.centered_and_justified(|ui| {
+                    egui::Frame::none()
+                        .fill(egui::Color32::from_rgba_unmultiplied(25, 30, 40, 245))
+                        .stroke(egui::Stroke::new(
+                            1.5_f32,
+                            egui::Color32::from_rgb(75, 85, 105),
+                        ))
+                        .inner_margin(egui::Margin::same(30.0))
+                        .show(ui, |ui| {
+                            ui.set_width(350.0);
+
+                            ui.vertical_centered(|ui| {
+                                ui.add_space(40.0);
+
+                                let (title, color) = if self.result.success {
+                                    ("Level Won", egui::Color32::WHITE)
+                                } else {
+                                    ("Level Lost", egui::Color32::RED)
+                                };
+
+                                ui.heading(egui::RichText::new(title).size(40.0).color(color));
+
+                                ui.add_space(15.0);
+
+                                ui.label(
+                                    egui::RichText::new(format!(
+                                        "Delivered Amount: {} / {}",
+                                        self.delivered_amount, self.target_amount
+                                    ))
+                                    .color(egui::Color32::WHITE),
+                                );
+
+                                ui.add_space(40.0);
+
+                                if ui
+                                    .add_sized([200.0, 50.0], egui::Button::new("Retry"))
+                                    .clicked()
+                                {
+                                    command = Some(StackCommand::Pop);
+                                }
+
+                                ui.add_space(20.0);
+
+                                if ui
+                                    .add_sized(
+                                        [200.0, 50.0],
+                                        egui::Button::new("Return to Main Menu"),
+                                    )
+                                    .clicked()
+                                {
+                                    command = Some(StackCommand::ClearAndPush(Box::new(
+                                        MainMenuScreen::new(),
+                                    )));
+                                }
+                            });
+                        });
+                });
+            });
+
+        command
     }
 }
