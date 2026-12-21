@@ -1,25 +1,23 @@
+pub mod buildings;
 pub mod colors;
+pub mod map;
 pub mod stack_commands;
 
 use ggez::event::EventHandler;
-use ggez::graphics::{
-    self, Canvas, Color, DrawMode, DrawParam, Mesh, PxScale, Rect, Text, TextFragment,
-};
+use ggez::graphics::{self, Canvas, Color, DrawMode, DrawParam, Mesh, Rect};
 use ggez::input::keyboard::KeyInput;
 use ggez::{Context, GameResult};
 
-use crate::buildings::Building;
 use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
 use crate::items::Item;
 use crate::items::ore::Ore;
 use crate::map::grid::{Direction, Position};
-use crate::render::colors::{BELT_COLOR, DELIVERY_POINT_COLOR, MINER_COLOR, ORE_COLOR, ROCK_COLOR};
+use crate::render::colors::ORE_COLOR;
 use crate::render::stack_commands::StackCommand;
 use ggegui::Gui;
 
 use crate::map::level::Level;
-use crate::map::{Map, Tile, TileKind};
 
 pub struct GameState {
     screen_stack: ScreenStack,
@@ -41,113 +39,6 @@ impl GameState {
 /// 100 physical pixels as size per map tile
 pub const TILE_SIZE: f32 = 100.0;
 pub const ITEM_SIZE: f32 = TILE_SIZE / 6.0;
-/// Match color to each tile kind and draw it as a rectangle
-fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult {
-    let (color, name) = match tile.kind {
-        TileKind::Ore(_) => (ORE_COLOR, "O"),
-        TileKind::Rock => (ROCK_COLOR, "R"),
-        TileKind::DeliveryPoint => (DELIVERY_POINT_COLOR, "D"),
-    };
-
-    let rect = Mesh::new_rectangle(
-        ctx,
-        DrawMode::fill(),
-        Rect::new(
-            tile.pos.x as f32 * TILE_SIZE,
-            tile.pos.y as f32 * TILE_SIZE,
-            TILE_SIZE,
-            TILE_SIZE,
-        ),
-        color,
-    )?;
-
-    canvas.draw(&rect, DrawParam::default());
-
-    let text = Text::new(
-        TextFragment::new(name)
-            .color(Color::WHITE)
-            .scale(PxScale::from(32.0)),
-    );
-    canvas.draw(
-        &text,
-        DrawParam::default().dest([
-            tile.pos.x as f32 * TILE_SIZE + TILE_SIZE / 4.0 + 15.0,
-            tile.pos.y as f32 * TILE_SIZE + TILE_SIZE / 4.0 + 10.0,
-        ]),
-    );
-    Ok(())
-}
-
-pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building) -> GameResult {
-    let (color, size) = match building {
-        // FIXME: move assigning size value to building
-        Building::Belt(_) => ((BELT_COLOR), 1),
-        // Miner size will be 2 in future versions
-        Building::Miner(_) => ((MINER_COLOR), 1),
-    };
-    let direction = match building.direction() {
-        Direction::North => "^",
-        Direction::East => ">",
-        Direction::South => "v",
-        Direction::West => "<",
-    };
-
-    let rect = Mesh::new_rectangle(
-        ctx,
-        DrawMode::fill(),
-        // TODO: add spacing around building
-        Rect::new(
-            building.position().x as f32 * TILE_SIZE,
-            building.position().y as f32 * TILE_SIZE,
-            size as f32 * TILE_SIZE,
-            size as f32 * TILE_SIZE,
-        ),
-        color,
-    )?;
-    canvas.draw(&rect, DrawParam::default());
-
-    let direction = Text::new(
-        TextFragment::new(direction)
-            .color(Color::WHITE)
-            .scale(PxScale::from(32.0)),
-    );
-    canvas.draw(
-        &direction,
-        DrawParam::default().dest([
-            building.position().x as f32 * TILE_SIZE + TILE_SIZE / 4.0 + 15.0,
-            building.position().y as f32 * TILE_SIZE + TILE_SIZE / 4.0 + 10.0,
-        ]),
-    );
-
-    Ok(())
-}
-
-/// Draws the grid lines in white
-pub fn draw_grid(ctx: &mut Context, canvas: &mut Canvas, map: &Map) -> GameResult {
-    let width = map.width as f32 * TILE_SIZE;
-    let height = map.height as f32 * TILE_SIZE;
-
-    let mut grid = ggez::graphics::MeshBuilder::new();
-    for i in 0..=map.width {
-        let x = i as f32 * TILE_SIZE;
-        grid.line(&[[x, 0.0], [x, height]], 1.0, Color::WHITE)?;
-    }
-    for j in 0..=map.height {
-        let y = j as f32 * TILE_SIZE;
-        grid.line(&[[0.0, y], [width, y]], 1.0, Color::WHITE)?;
-    }
-    canvas.draw(&Mesh::from_data(ctx, grid.build()), DrawParam::default());
-
-    Ok(())
-}
-
-/// Draw tile rectangles based on the map
-pub fn draw_map(ctx: &mut Context, canvas: &mut Canvas, map: &Map) -> GameResult {
-    for tile in &map.tiles {
-        draw_tile(ctx, canvas, tile)?;
-    }
-    Ok(())
-}
 
 /// Draws an item as a small colored square centered on `center` (in pixels).
 /// The color depends on the item type, unknown items fall back to red.
