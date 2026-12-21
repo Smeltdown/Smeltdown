@@ -51,7 +51,7 @@ Moves all `items` in a `lane` forward by one `slot` if the `slot` ahead is free.
 
 Executes 4 steps for each machine, in this order:
 
-1. `pick_from_lane`: tires each input source in order and takes one `item` from the `lane` slot the machine reads from 
+1. `pick_from_lane`: tries each input source in order and takes one `item` from the `lane` slot the machine reads from 
   into a fitting input buffer. Does nothing if the machine has no input, the `slot` is empty, no input accepts the `item`, 
   or the buffer is full. A delivery point also pushes the `item` to `delivered`.
 2. `start_production`: starts a new production cycle if the machine is idle (`remaining_production_ticks == 0`), all ingredients are in

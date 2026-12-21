@@ -34,7 +34,7 @@ fn pick_from_lane(
     ) else {
         return;
     };
-    // if every Input buffer is full we dont need to pick up any items
+    // if every Input buffer is full we don't need to pick up any items
     if inputs
         .iter()
         .zip(state.input_buffer.iter())
@@ -51,7 +51,7 @@ fn pick_from_lane(
             continue;
         };
 
-        // if its a wrong item try next lane and if the the buffer is full try next input else it picks up the item
+        // if it's a wrong item try next lane and if the buffer is full try next input else it picks up the item
         let Some(index) =
             inputs
                 .iter()

@@ -60,7 +60,7 @@ The state of the simulation at the end of each tick. Internal simulation datatyp
 
 ## FlowView (`flow_view.rs`)
 
-The UI-facing, read-only version of a `FlowState`, built after every tick and sent to the app (see`simulation_api.md`).
+The UI-facing, read-only version of a `FlowState`, built after every tick and sent to the app (see `simulation_api.md`).
 Everything is precomputed (percentages are integers), so the UI does not have to interpret simulation internals. It only
 knows `Position`s; what is built there (e.g. the direction of a belt) is in the `Blueprint`.
 

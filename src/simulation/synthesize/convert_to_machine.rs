@@ -10,7 +10,7 @@ use std::collections::HashMap;
 /// How many belts out an input can reach
 const MAX_INPUT_REACH: u16 = 2;
 
-/// Defines which side of the belt is farther for from the machine
+/// Defines which side of the belt is farther from the machine
 /// None if the belt chain is not next to the machine or faces against the item flow or along item flow
 fn far_side(belt: Direction, facing: Direction) -> Option<Side> {
     use Direction::*;
@@ -115,7 +115,7 @@ pub(super) fn delivery_point_to_machine(
             required_amount: 1,
             buffer_size: 2,
         }]),
-        // reach is 1 because we only want the belt right in front it and Slot 3 bacause its the last one
+        // reach is 1 because we only want the belt right in front of it and Slot 3 because its the last one
         input_sources: Some(input_sources(
             delivery_position,
             direction,
