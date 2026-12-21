@@ -5,8 +5,8 @@ mod game_screens;
 mod generator;
 mod items;
 mod map;
-mod window;
-use crate::window::GameState;
+mod render;
+use crate::render::GameState;
 use ggez::{ContextBuilder, conf, event};
 
 fn main() {

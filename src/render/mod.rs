@@ -14,8 +14,8 @@ use crate::game_screens::Screen;
 use crate::items::Item;
 use crate::items::ore::Ore;
 use crate::map::grid::{Direction, Position};
-use crate::window::colors::{BELT_COLOR, DELIVERY_POINT_COLOR, MINER_COLOR, ORE_COLOR, ROCK_COLOR};
-use crate::window::stack_commands::StackCommand;
+use crate::render::colors::{BELT_COLOR, DELIVERY_POINT_COLOR, MINER_COLOR, ORE_COLOR, ROCK_COLOR};
+use crate::render::stack_commands::StackCommand;
 use ggegui::Gui;
 
 use crate::map::level::Level;
