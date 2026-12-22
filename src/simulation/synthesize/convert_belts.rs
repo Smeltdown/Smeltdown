@@ -25,6 +25,11 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Lane>, HashMap<Posit
     for belt_tile in &belt_tiles {
         // The tile in front of this belt tile (None if it would leave the u16 range)
         if let Some(target) = belt_tile.position.step(belt_tile.direction, 1) {
+            if let Some(front) = belt_tile_at.get(&target)
+                && front.direction == belt_tile.direction.opposite()
+            {
+                continue;
+            }
             // Counts start at 0 for positions seen for the first time
             let count = feeder_count.entry(target).or_insert(0);
             *count += 1;
@@ -67,7 +72,7 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Lane>, HashMap<Posit
                 .and_then(|position| belt_tile_at.get(&position).copied())
                 .filter(|next_tile| {
                     // Nothing else feeds it (no merging)
-                    feeder_count[&next_tile.position] == 1
+                    feeder_count.get(&next_tile.position) == Some(&1)
                         // Not visited yet (closes loops)
                         && !lane_slot_by_tile.contains_key(&next_tile.position)
                         // Doesn't face back at this tile (no head-on belts)
