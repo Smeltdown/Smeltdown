@@ -25,6 +25,7 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Lane>, HashMap<Posit
     for belt_tile in &belt_tiles {
         // The tile in front of this belt tile (None if it would leave the u16 range)
         if let Some(target) = belt_tile.position.step(belt_tile.direction, 1) {
+            // head-on belt is not a feeder
             if let Some(front) = belt_tile_at.get(&target)
                 && front.direction == belt_tile.direction.opposite()
             {
@@ -38,8 +39,8 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Lane>, HashMap<Posit
 
     let mut compiled_lanes = Vec::new();
     let mut lane_slot_by_tile = HashMap::new();
-    // First pass: tiles that don't continue a chain (0 or 2+ feeders). Second pass: loops and
-    // head-on pairs, where every tile has exactly one feeder.
+    // First pass: tiles that don't continue a chain (0 or 2+ feeders). Second pass: loops,
+    // where every tile has exactly one feeder.
     let starts = belt_tiles
         .iter()
         .filter(|belt_tile| feeder_count.get(&belt_tile.position) != Some(&1))
@@ -71,7 +72,7 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> (Vec<Lane>, HashMap<Posit
                 .step(tile.direction, 1)
                 .and_then(|position| belt_tile_at.get(&position).copied())
                 .filter(|next_tile| {
-                    // Nothing else feeds it (no merging)
+                    // Exactly one feeder, head-on belts not counted (no merging)
                     feeder_count.get(&next_tile.position) == Some(&1)
                         // Not visited yet (closes loops)
                         && !lane_slot_by_tile.contains_key(&next_tile.position)
