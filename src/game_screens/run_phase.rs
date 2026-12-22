@@ -1,0 +1,153 @@
+use ggez::graphics::{self};
+use ggez::input::keyboard::KeyCode;
+use ggez::{Context, GameResult};
+
+use crate::buildings::Building;
+use crate::buildings::belt::BeltConfig;
+use crate::map::blueprint::Blueprint;
+use crate::map::grid::{Direction, Position};
+use crate::map::level::Level;
+use crate::render::buildings::{draw_item, draw_progress_bar, slot_center};
+use crate::simulation::{
+    FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
+};
+
+use std::collections::HashMap;
+use std::collections::HashSet;
+
+use super::Screen;
+use super::main_menu::MainMenuScreen;
+use super::pause_menu::PauseScreen;
+use super::result_menu::ResultScreen;
+use super::stack_commands::StackCommand;
+
+pub struct RunScreen {
+    
+    /// Saves the directions once per RunScreen, since Blueprint doesn't change
+    belt_directions: HashMap<Position, Direction>,
+    /// Saves all machines that aren't belts, once per run
+    machine_positions: HashSet<Position>,
+    /// To see if we have been in ResultScreen
+    seen_result: bool,
+}
+
+impl RunScreen {
+    pub fn new(level: Level, blueprint: Blueprint) -> Self {
+        let belt_directions: HashMap<Position, Direction> = blueprint
+            .buildings
+            .iter()
+            .filter_map(|building| match building {
+                Building::Belt(belt) => Some((belt.position, belt.direction)),
+                _ => None,
+            })
+            .collect();
+
+        let machine_positions: HashSet<Position> = blueprint
+            .buildings
+            .iter()
+            .filter(|building| !matches!(building, Building::Belt(_)))
+            .map(|building| building.position())
+            .collect();
+
+        let mut screen = Self {
+            
+            belt_directions,
+            machine_positions,
+            seen_result: false,
+        };
+        
+    }
+
+    
+}
+
+impl Screen for RunScreen {
+
+    fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
+            return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));
+        }
+
+        
+        if let Some(result) = self.result.take() {
+            self.seen_result = true;
+            return Ok(Some(StackCommand::Push(Box::new(ResultScreen::new(
+                result,
+                self.delivered_amount,
+                self.target_amount,
+            )))));
+        }
+
+        if self.seen_result {
+            return Ok(Some(StackCommand::Pop));
+        }
+        Ok(None)
+    }
+
+    fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
+        // TODO: Implement interpolation (e.g. bridge the 4 lane positions into a smooth animation) e.g. using previous FlowViews
+
+        let Some(flow_view) = &self.flow_view else {
+            // in theory cannot trigger since simulation sends the initial state right away
+            return Ok(());
+        };
+
+        for lane in &flow_view.lanes {
+            for (slot, item) in lane.slots.iter().enumerate() {
+                let Some(item) = *item else {
+                    continue;
+                };
+
+                let position = lane.positions[slot / 4];
+                let Some(&direction) = self.belt_directions.get(&position) else {
+                    // this should not be possible, since every lane from the flowview must correspond to a lane in the blueprint
+                    continue;
+                };
+
+                let center = slot_center(position, direction, slot % 4);
+                draw_item(ctx, canvas, item, center)?;
+            }
+        }
+
+        for machine in &flow_view.machines {
+            if self.machine_positions.contains(&machine.position) && machine.progress > 0 {
+                draw_progress_bar(ctx, canvas, machine.progress, machine.position)?;
+            }
+        }
+
+        Ok(())
+    }
+
+    fn draw_below(&self) -> bool {
+        true
+    }
+
+    fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
+        let mut command = None;
+        egui::Area::new(egui::Id::new("run_toolbar"))
+            .order(egui::Order::Middle)
+            .anchor(egui::Align2::CENTER_BOTTOM, egui::vec2(0.0, 0.0))
+            .show(ctx, |ui| {
+                egui::Frame::none()
+                    .fill(egui::Color32::from_rgb(25, 30, 40))
+                    .inner_margin(egui::Margin::same(2.0))
+                    .show(ui, |ui| {
+                        ui.set_min_size(egui::vec2(ctx.screen_rect().width(), 150.0));
+
+                        ui.set_max_size(egui::vec2(ctx.screen_rect().width(), 150.0));
+
+                        ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                            
+                            if ui
+                                .add_sized([button_width, 50.0], egui::Button::new("Stop"))
+                                .clicked()
+                            {
+                                command = Some(StackCommand::Pop);
+                            }
+                        });
+                    });
+            });
+
+        command
+    }
+}

@@ -1,3 +1,9 @@
+pub mod build_phase;
+pub mod main_menu;
+pub mod pause_menu;
+pub mod recipe_menu;
+pub mod result_menu;
+pub mod run_phase;
 pub mod stack_commands;
 
 use ggez::graphics::{self};
@@ -12,6 +18,9 @@ use std::collections::HashSet;
 use crate::buildings::Building;
 use crate::buildings::belt::BeltConfig;
 use crate::buildings::miner::MinerConfig;
+use crate::game_screens::build_phase::BtnAction;
+use crate::game_screens::pause_menu::PauseScreen;
+use crate::game_screens::result_menu::ResultScreen;
 use crate::game_screens::stack_commands::StackCommand;
 use crate::generator;
 use crate::items::ore::Ore::Iron;
@@ -25,15 +34,6 @@ use crate::render::map::{draw_grid, draw_map};
 use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };
-
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub enum BtnAction {
-    OpenRecipeMenu,
-    BuildBelt,
-    BuildMiner,
-    Run,
-    NoAct,
-}
 
 pub trait Screen {
     /// Executes when the screen is active and has the update permission
@@ -77,80 +77,6 @@ pub trait Screen {
     #[allow(unused_variables)]
     fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
         None
-    }
-}
-
-pub struct MainMenuScreen;
-
-impl MainMenuScreen {
-    pub fn new() -> Self {
-        Self
-    }
-}
-
-impl Screen for MainMenuScreen {
-    fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
-            return Ok(Some(StackCommand::Quit));
-        }
-        if ctx.keyboard.is_key_just_pressed(KeyCode::Return) {
-            return Ok(Some(StackCommand::Push(Box::new(BuildphaseScreen::new()))));
-        }
-
-        Ok(None)
-    }
-
-    #[allow(unused_variables)]
-    fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
-        // TODO: Add proper implementation
-
-        Ok(())
-    }
-
-    #[allow(unused_variables)]
-    fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
-        let mut command = None;
-
-        egui::CentralPanel::default()
-            .frame(egui::Frame::default().fill(egui::Color32::TRANSPARENT))
-            .show(ctx, |ui| {
-                ui.vertical_centered(|ui| {
-                    ui.add_space(100.0);
-
-                    ui.heading(
-                        egui::RichText::new("Smeltdown")
-                            .size(40.0)
-                            .color(egui::Color32::WHITE),
-                    );
-
-                    ui.add_space(50.0);
-
-                    if ui
-                        .add_sized([200.0, 50.0], egui::Button::new("Start Game"))
-                        .clicked()
-                    {
-                        command = Some(StackCommand::Push(Box::new(BuildphaseScreen::new())));
-                    }
-
-                    ui.add_space(30.0);
-
-                    if ui.button("Quit").clicked() {
-                        command = Some(StackCommand::Quit);
-                    }
-                });
-            });
-
-        // Show game version, read directly from Cargo.toml
-        egui::Area::new(egui::Id::new("version_label"))
-            .anchor(egui::Align2::RIGHT_BOTTOM, egui::vec2(-10.0, -10.0))
-            .show(ctx, |ui| {
-                ui.label(
-                    egui::RichText::new(concat!("v", env!("CARGO_PKG_VERSION")))
-                        .color(egui::Color32::GRAY),
-                );
-            });
-
-        command
     }
 }
 
@@ -536,249 +462,6 @@ impl Screen for RunScreen {
                             }
                         });
                     });
-            });
-
-        command
-    }
-}
-
-pub struct PauseScreen;
-
-impl PauseScreen {
-    pub fn new() -> Self {
-        Self
-    }
-}
-
-impl Screen for PauseScreen {
-    fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
-            return Ok(Some(StackCommand::Pop));
-        }
-
-        Ok(None)
-    }
-
-    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
-        // TODO: Add proper implementation
-
-        Ok(())
-    }
-
-    fn draw_below(&self) -> bool {
-        true
-    }
-
-    #[allow(unused_variables)]
-    fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
-        let mut command = None;
-
-        egui::Area::new(egui::Id::new("pause_overlay"))
-            .order(egui::Order::Foreground)
-            .fixed_pos(egui::Pos2::ZERO)
-            .show(ctx, |ui| {
-                let screen_size = ctx.screen_rect().size();
-
-                ui.set_min_size(screen_size);
-
-                ui.painter().rect_filled(
-                    egui::Rect::from_min_size(egui::Pos2::ZERO, screen_size),
-                    0.0,
-                    egui::Color32::from_black_alpha(150),
-                );
-
-                ui.centered_and_justified(|ui| {
-                    egui::Frame::none()
-                        .fill(egui::Color32::from_rgba_unmultiplied(25, 30, 40, 245))
-                        .stroke(egui::Stroke::new(
-                            1.5_f32,
-                            egui::Color32::from_rgb(75, 85, 105),
-                        ))
-                        .inner_margin(egui::Margin::same(30.0))
-                        .show(ui, |ui| {
-                            ui.set_width(350.0);
-
-                            ui.vertical_centered(|ui| {
-                                ui.add_space(40.0);
-
-                                ui.heading(
-                                    egui::RichText::new("Game Paused")
-                                        .size(40.0)
-                                        .color(egui::Color32::WHITE),
-                                );
-
-                                ui.add_space(40.0);
-
-                                if ui
-                                    .add_sized([200.0, 50.0], egui::Button::new("Resume"))
-                                    .clicked()
-                                {
-                                    command = Some(StackCommand::Pop);
-                                }
-
-                                ui.add_space(20.0);
-
-                                if ui
-                                    .add_sized(
-                                        [200.0, 50.0],
-                                        egui::Button::new("Return to Main Menu"),
-                                    )
-                                    .clicked()
-                                {
-                                    command = Some(StackCommand::ClearAndPush(Box::new(
-                                        MainMenuScreen::new(),
-                                    )));
-                                }
-
-                                ui.add_space(20.0);
-
-                                if ui
-                                    .add_sized([200.0, 50.0], egui::Button::new("Quit"))
-                                    .clicked()
-                                {
-                                    command = Some(StackCommand::Quit);
-                                }
-                            });
-                        });
-                });
-            });
-
-        command
-    }
-}
-
-pub struct RecipeMenuScreen;
-
-impl RecipeMenuScreen {
-    pub fn new() -> Self {
-        Self
-    }
-}
-
-impl Screen for RecipeMenuScreen {
-    fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
-            return Ok(Some(StackCommand::Pop));
-        }
-
-        Ok(None)
-    }
-
-    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
-        // TODO: Add proper implementation
-
-        Ok(())
-    }
-
-    fn draw_below(&self) -> bool {
-        true
-    }
-}
-
-pub struct ResultScreen {
-    result: SimulationResult,
-    delivered_amount: u32,
-    target_amount: u16,
-}
-
-impl ResultScreen {
-    pub fn new(result: SimulationResult, delivered_amount: u32, target_amount: u16) -> Self {
-        Self {
-            result,
-            delivered_amount,
-            target_amount,
-        }
-    }
-}
-
-#[allow(unused_variables)]
-impl Screen for ResultScreen {
-    fn update(&mut self, _ctx: &mut Context) -> GameResult<Option<StackCommand>> {
-        Ok(None)
-    }
-
-    fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
-        Ok(())
-    }
-
-    fn draw_below(&self) -> bool {
-        true
-    }
-
-    fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
-        let mut command = None;
-
-        egui::Area::new(egui::Id::new("result_overlay"))
-            .order(egui::Order::Foreground)
-            .fixed_pos(egui::Pos2::ZERO)
-            .show(ctx, |ui| {
-                let screen_size = ctx.screen_rect().size();
-
-                ui.set_min_size(screen_size);
-
-                ui.painter().rect_filled(
-                    egui::Rect::from_min_size(egui::Pos2::ZERO, screen_size),
-                    0.0,
-                    egui::Color32::from_black_alpha(150),
-                );
-
-                ui.centered_and_justified(|ui| {
-                    egui::Frame::none()
-                        .fill(egui::Color32::from_rgba_unmultiplied(25, 30, 40, 245))
-                        .stroke(egui::Stroke::new(
-                            1.5_f32,
-                            egui::Color32::from_rgb(75, 85, 105),
-                        ))
-                        .inner_margin(egui::Margin::same(30.0))
-                        .show(ui, |ui| {
-                            ui.set_width(350.0);
-
-                            ui.vertical_centered(|ui| {
-                                ui.add_space(40.0);
-
-                                let (title, color) = if self.result.success {
-                                    ("Level Won", egui::Color32::WHITE)
-                                } else {
-                                    ("Level Lost", egui::Color32::RED)
-                                };
-
-                                ui.heading(egui::RichText::new(title).size(40.0).color(color));
-
-                                ui.add_space(15.0);
-
-                                ui.label(
-                                    egui::RichText::new(format!(
-                                        "Delivered Amount: {} / {}",
-                                        self.delivered_amount, self.target_amount
-                                    ))
-                                    .color(egui::Color32::WHITE),
-                                );
-
-                                ui.add_space(40.0);
-
-                                if ui
-                                    .add_sized([200.0, 50.0], egui::Button::new("Retry"))
-                                    .clicked()
-                                {
-                                    command = Some(StackCommand::Pop);
-                                }
-
-                                ui.add_space(20.0);
-
-                                if ui
-                                    .add_sized(
-                                        [200.0, 50.0],
-                                        egui::Button::new("Return to Main Menu"),
-                                    )
-                                    .clicked()
-                                {
-                                    command = Some(StackCommand::ClearAndPush(Box::new(
-                                        MainMenuScreen::new(),
-                                    )));
-                                }
-                            });
-                        });
-                });
             });
 
         command

@@ -7,8 +7,8 @@ use ggez::graphics::{self, Canvas, Color, DrawParam};
 use ggez::input::keyboard::KeyInput;
 use ggez::{Context, GameResult};
 
-use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
+use crate::game_screens::main_menu::MainMenuScreen;
 use crate::game_screens::stack_commands::StackCommand;
 use ggegui::Gui;
 
