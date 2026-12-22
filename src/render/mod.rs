@@ -1,7 +1,6 @@
 pub mod buildings;
 pub mod colors;
 pub mod map;
-pub mod stack_commands;
 
 use ggez::event::EventHandler;
 use ggez::graphics::{self, Canvas, Color, DrawParam};
@@ -10,7 +9,7 @@ use ggez::{Context, GameResult};
 
 use crate::game_screens::MainMenuScreen;
 use crate::game_screens::Screen;
-use crate::render::stack_commands::StackCommand;
+use crate::game_screens::stack_commands::StackCommand;
 use ggegui::Gui;
 
 use crate::map::level::Level;

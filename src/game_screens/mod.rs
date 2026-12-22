@@ -1,3 +1,5 @@
+pub mod stack_commands;
+
 use ggez::graphics::{self};
 
 use ggez::input::keyboard::KeyCode;
@@ -10,6 +12,7 @@ use std::collections::HashSet;
 use crate::buildings::Building;
 use crate::buildings::belt::BeltConfig;
 use crate::buildings::miner::MinerConfig;
+use crate::game_screens::stack_commands::StackCommand;
 use crate::generator;
 use crate::items::ore::Ore::Iron;
 use crate::map::blueprint::Blueprint;
@@ -19,7 +22,6 @@ use crate::map::level::Level;
 use crate::render::TILE_SIZE;
 use crate::render::buildings::{draw_building, draw_item, draw_progress_bar, slot_center};
 use crate::render::map::{draw_grid, draw_map};
-use crate::render::stack_commands::StackCommand;
 use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };
