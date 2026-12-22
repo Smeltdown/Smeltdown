@@ -1,5 +1,6 @@
 pub mod buildings;
 pub mod colors;
+pub mod items;
 pub mod map;
 pub mod stack_commands;
 
