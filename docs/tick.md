@@ -45,15 +45,15 @@ Moves all `items` in a `lane` forward by one `slot` if the `slot` ahead is free.
 - E.g. for a `lane` with 10 slots the range is `0..9`, so `i` is `8, 7, 6, ..., 0` and `swap` is called on the slots
   `(8, 9), (7, 8), (6, 7), ..., (0, 1)`.
 - `slots_length.saturating_sub(1)` avoids a `usize` underflow for a `lane` without slots.
-- Only works for single lanes (v0.0.1), so there is no merging of lanes.
+- No merging of lanes yet.
 
 ## tick_machine (`machine_ticks.rs`)
 
 Executes 4 steps for each machine, in this order:
 
-1. `pick_from_lane`: takes one `item` from the `lane` slot the machine reads from into a fitting input buffer. Does
-   nothing if the machine has no input, the `slot` is empty, no input accepts the `item`, or the buffer is full.
-   A delivery point also pushes the `item` to `delivered`.
+1. `pick_from_lane`: tries each input source in order and takes one `item` from the `lane` slot the machine reads from 
+  into a fitting input buffer. Does nothing if the machine has no input, the `slot` is empty, no input accepts the `item`, 
+  or the buffer is full. A delivery point also pushes the `item` to `delivered`.
 2. `start_production`: starts a new production cycle if the machine is idle (`remaining_production_ticks == 0`), all ingredients are in
    the input buffers and the output buffer has room for the result. Consumes the ingredients.
    A Miner always passes the `has_all_ingredients` check because it has no input.
