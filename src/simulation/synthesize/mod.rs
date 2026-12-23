@@ -16,6 +16,17 @@ pub fn synthesize(blueprint: &Blueprint) -> FlowGraph {
     // lane_slot_by_tile: used below by machines, not part of the final FlowGraph
     let (lanes, lane_slot_by_tile) = compress_belts(blueprint);
 
+    // Every miner building that is connected to a belt becomes a machine
+    let miner_machines = blueprint
+        .buildings
+        .iter()
+        .filter_map(|building| match building {
+            Building::Miner(miner) => miner_to_machine(miner, &lane_slot_by_tile),
+            _ => None,
+        });
+
+    // TODO: Convert assemblers once implemented
+
     let belt_tile_at: HashMap<Position, _> = blueprint
         .buildings
         .iter()
@@ -24,17 +35,6 @@ pub fn synthesize(blueprint: &Blueprint) -> FlowGraph {
             _ => None,
         })
         .collect();
-
-    // Every miner building that is connected to a belt becomes a machine
-    let miner_machines = blueprint
-        .buildings
-        .iter()
-        .filter_map(|building| match building {
-            Building::Miner(miner) => miner_to_machine(miner, &belt_tile_at, &lane_slot_by_tile),
-            _ => None,
-        });
-
-    // TODO: Convert assemblers once implemented
 
     // Every belt that points at a delivery point gives one machine. Delivery points without a
     // belt pointing at them are skipped.
