@@ -30,6 +30,20 @@ jobs:
       - name: Checking formatting
         run: cargo fmt --check
 
+  comment-style:
+    name: Comments start with a space
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Checking comment style
+        run: |
+          # "//" not followed by a space; skips URLs, doc comments (///, //!) and empty comments
+          if grep -rnP '(?<![:/])//(?![/!\s]|$)' --include='*.rs' src; then
+            echo "::error::Comments must start with a space after the slashes (\"// text\")."
+            exit 1
+          fi
+
   clippy:
     name: Passes clippy without warnings
     runs-on: ubuntu-latest
