@@ -62,7 +62,7 @@ pub fn hardcoded_level(seed: &str, difficulty: Difficulty) -> Level {
     ];
 
     let buildings = vec![Building {
-        position: Position { x: 1, y: 1 },
+        position: Position { x: 0, y: 0 },
         direction: Direction::South,
         kind: BuildingKind::Miner {
             output_ore: Ore::Iron,
@@ -71,6 +71,7 @@ pub fn hardcoded_level(seed: &str, difficulty: Difficulty) -> Level {
     }];
     // x, y and direction of each belt tile, from the miner to the delivery point
     let belts: Vec<Building> = [
+        (0, 2, Direction::East),
         (1, 2, Direction::East),
         (2, 2, Direction::East),
         (3, 2, Direction::East),

@@ -54,10 +54,10 @@ pub fn print_blueprint(blueprint: &Blueprint) {
             .buildings
             .iter()
             .find_map(|building| match building.kind {
-                BuildingKind::Miner { .. } if building.position == position => {
+                BuildingKind::Miner { .. } if building.occupied_tiles().contains(&position) => {
                     Some(format!("M{}", arrow(building.direction)))
                 }
-                BuildingKind::Belt if building.position == position => {
+                BuildingKind::Belt if building.occupied_tiles().contains(&position) => {
                     Some(format!("B{}", arrow(building.direction)))
                 }
                 _ => None,

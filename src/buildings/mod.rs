@@ -24,13 +24,24 @@ impl Building {
     pub fn size(&self) -> u16 {
         match self.kind {
             BuildingKind::Belt => 1,
-            // Miner size will be 2 in future versions
-            BuildingKind::Miner { .. } => 1,
+            BuildingKind::Miner { .. } => 2,
         }
     }
-    /// The tile this building passes its items to (None if it would leave the u16 range)
+    /// The tile this building passes its items to: in front of the right-hand tile of its front
+    /// edge (None if it would leave the u16 range)
     pub fn output_tile(&self) -> Option<Position> {
-        self.position.step(self.direction, 1)
+        let far = self.size() - 1;
+        let (x, y) = match self.direction {
+            Direction::North => (far, 0),
+            Direction::East => (far, far),
+            Direction::South => (0, far),
+            Direction::West => (0, 0),
+        };
+        Position {
+            x: self.position.x + x,
+            y: self.position.y + y,
+        }
+        .step(self.direction, 1)
     }
     /// All tiles covered by this building
     pub fn occupied_tiles(&self) -> Vec<Position> {
