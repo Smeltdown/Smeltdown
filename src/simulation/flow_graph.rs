@@ -11,7 +11,7 @@ pub struct FlowGraph {
 /// E.g. a `Miner` has no input source.
 #[readonly::make]
 pub struct Machine {
-    /// Tile of the building this machine was made from. Only read when creating a `FlowView`.
+    /// Top-left tile of the building it was made from. Only read when creating a `FlowView`.
     pub position: Position,
     /// How long it takes the machine to produce output
     pub production_ticks: u16,

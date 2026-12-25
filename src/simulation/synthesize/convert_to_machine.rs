@@ -7,7 +7,7 @@ use crate::simulation::flow_graph::{
 };
 use std::collections::HashMap;
 
-/// Processes a miner into a machine. Anything else, or a miner without a belt in front of it
+/// Processes a miner into a machine. Anything else, or a miner without a belt on its output tile
 /// (it can't deliver anything), gets no machine.
 pub(super) fn miner_to_machine(
     building: &Building,
