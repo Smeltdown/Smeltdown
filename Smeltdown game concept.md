@@ -54,6 +54,7 @@
 - Machines take items from belts and put items onto belts directly, at fixed input and output points per machine
   type; the player doesn't place them. There are no inserters.
 - **Rotation matters:** input and output points have to face the belts.
+- **Input reach:** an input point takes from a belt on the adjacent tile or on the tile behind it.
 - Machines take only what the recipe needs, until that ingredient's input buffer (2× its recipe amount) is full.
 - Belts passing several machines feed all of them, Factorio main-bus style.
 
@@ -214,8 +215,8 @@
 - **Saving:** nothing is saved permanently, everything lives at runtime. This also cuts save slots and resuming a
   playthrough.
 - **Splitters:** cut for now. Side-loading is the way to merge belts. This also cuts splitter filtering.
-- **Inserters:** machines take from and put onto belts directly. There are no inserters, so no inserter arm state and
-  no short or long inserters.
+- **Inserters:** machines take from and put onto belts directly. There are no inserters, so no inserter arm state. Up to
+  four ingredient inputs and long input points stay.
 
 ## Scope increasers (if time allows)
 
