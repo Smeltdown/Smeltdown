@@ -66,7 +66,7 @@ pub fn hardcoded_level(seed: &str, difficulty: Difficulty) -> Level {
         Building::miner(
             miner_position,
             Direction::South,
-            &map.tiles_at(miner_position, 2, 2),
+            &map.tiles_at(miner_position, Building::MINER_SIZE, Building::MINER_SIZE),
         )
         .expect("hardcoded miner is valid"),
     ];

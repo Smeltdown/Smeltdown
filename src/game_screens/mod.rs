@@ -289,7 +289,11 @@ impl Screen for BuildphaseScreen {
 
             BtnAction::BuildMiner => {
                 if ctx.mouse.button_just_pressed(MouseButton::Left) && !self.over_toolbar {
-                    let tiles = self.blueprint.map.tiles_at(pos, 2, 2);
+                    let tiles = self.blueprint.map.tiles_at(
+                        pos,
+                        Building::MINER_SIZE,
+                        Building::MINER_SIZE,
+                    );
                     let miner = Building::miner(pos, self.direction, &tiles);
                     if let Err(error) =
                         miner.and_then(|building| self.blueprint.add_building(building))

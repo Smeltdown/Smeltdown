@@ -21,6 +21,8 @@ pub enum BuildingKind {
 }
 
 impl Building {
+    pub const MINER_SIZE: u16 = 2;
+
     pub fn belt(position: Position, direction: Direction) -> Self {
         Self {
             position,
@@ -54,7 +56,7 @@ impl Building {
     pub fn size(&self) -> u16 {
         match self.kind {
             BuildingKind::Belt => 1,
-            BuildingKind::Miner { .. } => 2,
+            BuildingKind::Miner { .. } => Self::MINER_SIZE,
         }
     }
     /// The tile this building passes its items to: in front of the right-hand tile of its front
