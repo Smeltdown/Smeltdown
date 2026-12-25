@@ -41,6 +41,7 @@ impl Building {
         let output_ore = ores.next().ok_or("Need to place on ore")?;
         if ores.any(|ore| ore != output_ore) {
             return Err("Can't mix ores under one miner".to_string());
+            // TODO: Allow mixed output
         }
         Ok(Self {
             position,
