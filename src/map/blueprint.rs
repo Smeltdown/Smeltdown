@@ -19,26 +19,29 @@ impl Blueprint {
             buildings: Vec::new(),
         }
     }
-    pub fn add_building(&mut self, mut building: Building) -> Result<(), String> {
-        let all_positions = building.occupied_positions();
+    /// Places a building. Fails if it is out of bounds, overlaps another building or sits on
+    /// rock or the delivery point.
+    pub fn add_building(&mut self, building: Building) -> Result<(), String> {
+        let footprint = building.occupied_tiles();
 
-        // checks if building inside grid
-        if all_positions
+        // Must lie inside the grid
+        if footprint
             .iter()
             .any(|pos| pos.x >= self.map.width || pos.y >= self.map.height)
         {
             return Err("Can't place out of bounds".to_string());
         }
-        // checks if overlap with positions occupied by existing building
+        // Must not overlap an existing building
         let overlaps = self.buildings.iter().any(|existing| {
-            let tiles = existing.occupied_positions();
-            all_positions.iter().any(|pos| tiles.contains(pos))
+            let existing_footprint = existing.occupied_tiles();
+            footprint
+                .iter()
+                .any(|tile| existing_footprint.contains(tile))
         });
         if overlaps {
             return Err("Building overlaps another building".to_string());
         }
-        let mut ore = None;
-        for pos in &all_positions {
+        for pos in &footprint {
             let tile = self.map.tiles.iter().find(|tile| tile.pos == *pos);
 
             match tile.map(|tile| &tile.kind) {
@@ -46,22 +49,16 @@ impl Blueprint {
                     return Err("Can't place on deliverypoint".to_string());
                 }
                 Some(TileKind::Rock) => return Err("Can't place on rock".to_string()),
-                Some(TileKind::Ore(oretype)) => ore = Some(*oretype),
-                None => {}
+                _ => {}
             }
-        }
-
-        // Placement of Miner has to have ore tile
-        if let Building::Miner(minerconfig) = &mut building {
-            minerconfig.produce = ore.ok_or("Need to place on ore".to_string())?;
         }
 
         println!(
             "id: {}, x: {}, y: {}, dir: {:#?}",
             self.buildings.len(),
-            building.position().x,
-            building.position().y,
-            building.direction()
+            building.position.x,
+            building.position.y,
+            building.direction
         );
         self.buildings.push(building);
         Ok(())
@@ -72,11 +69,11 @@ impl Blueprint {
             return Err("attempt to remove outside of grid".to_string());
         }
 
-        // checks if position has building to remove
+        // The building covering this tile
         let index = self
             .buildings
             .iter()
-            .position(|building| building.occupied_positions().contains(&pos))
+            .position(|building| building.occupied_tiles().contains(&pos))
             .ok_or("No building at position")?;
         {
             self.buildings.remove(index);

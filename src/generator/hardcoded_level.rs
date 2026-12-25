@@ -1,6 +1,4 @@
 use crate::buildings::Building;
-use crate::buildings::belt::BeltConfig;
-use crate::buildings::miner::MinerConfig;
 use crate::items::Item;
 use crate::items::ore::Ore;
 use crate::map::difficulty::Difficulty;
@@ -62,14 +60,19 @@ pub fn hardcoded_level(seed: &str, difficulty: Difficulty) -> Level {
         },
     ];
 
-    let buildings = vec![Building::Miner(MinerConfig {
-        position: Position { x: 1, y: 1 },
-        direction: Direction::South,
-        produce: Ore::Iron,
-        production_ticks: 60,
-    })];
+    let map = Map::new(8, 4, map_tiles).expect("hardcoded map is valid");
+    let miner_position = Position { x: 0, y: 0 };
+    let buildings = vec![
+        Building::miner(
+            miner_position,
+            Direction::South,
+            &map.tiles_at(miner_position, Building::MINER_SIZE, Building::MINER_SIZE),
+        )
+        .expect("hardcoded miner is valid"),
+    ];
     // x, y and direction of each belt tile, from the miner to the delivery point
     let belts: Vec<Building> = [
+        (0, 2, Direction::East),
         (1, 2, Direction::East),
         (2, 2, Direction::East),
         (3, 2, Direction::East),
@@ -78,17 +81,12 @@ pub fn hardcoded_level(seed: &str, difficulty: Difficulty) -> Level {
         (5, 1, Direction::East),
     ]
     .into_iter()
-    .map(|(x, y, direction)| {
-        Building::Belt(BeltConfig {
-            position: Position { x, y },
-            direction,
-        })
-    })
+    .map(|(x, y, direction)| Building::belt(Position { x, y }, direction))
     .collect();
     let reference_solution = [buildings, belts].concat();
 
     Level::new(
-        Map::new(8, 4, map_tiles).expect("hardcoded map is valid"),
+        map,
         reference_solution,
         seed.to_string(),
         difficulty,
