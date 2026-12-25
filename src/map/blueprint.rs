@@ -1,5 +1,4 @@
 use crate::buildings::Building;
-use crate::buildings::BuildingKind;
 use crate::map::grid::Position;
 use crate::map::{Map, TileKind};
 
@@ -21,8 +20,8 @@ impl Blueprint {
         }
     }
     /// Places a building. Fails if it is out of bounds, overlaps another building or sits on
-    /// rock or the delivery point. A miner needs ore under it and takes its ore type from there.
-    pub fn add_building(&mut self, mut building: Building) -> Result<(), String> {
+    /// rock or the delivery point.
+    pub fn add_building(&mut self, building: Building) -> Result<(), String> {
         let footprint = building.occupied_tiles();
 
         // Must lie inside the grid
@@ -42,7 +41,6 @@ impl Blueprint {
         if overlaps {
             return Err("Building overlaps another building".to_string());
         }
-        let mut ore_under = None;
         for pos in &footprint {
             let tile = self.map.tiles.iter().find(|tile| tile.pos == *pos);
 
@@ -51,14 +49,8 @@ impl Blueprint {
                     return Err("Can't place on deliverypoint".to_string());
                 }
                 Some(TileKind::Rock) => return Err("Can't place on rock".to_string()),
-                Some(TileKind::Ore(ore)) => ore_under = Some(*ore),
-                None => {}
+                _ => {}
             }
-        }
-
-        // A miner mines the ore it stands on
-        if let BuildingKind::Miner { output_ore, .. } = &mut building.kind {
-            *output_ore = ore_under.ok_or("Need to place on ore".to_string())?;
         }
 
         println!(

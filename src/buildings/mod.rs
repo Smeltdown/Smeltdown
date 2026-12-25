@@ -1,4 +1,5 @@
 use crate::items::ore::Ore;
+use crate::map::Tile;
 use crate::map::grid::{Direction, Position};
 
 /// A building on the map. `position` is its top-left tile.
@@ -28,8 +29,18 @@ impl Building {
         }
     }
 
-    pub fn miner(position: Position, direction: Direction, output_ore: Ore) -> Self {
-        Self {
+    /// Fails if `tiles` hold no ore or more than one ore type.
+    pub fn miner(
+        position: Position,
+        direction: Direction,
+        tiles: &[&Tile],
+    ) -> Result<Self, String> {
+        let mut ores = tiles.iter().filter_map(|tile| tile.kind.ore());
+        let output_ore = ores.next().ok_or("Need to place on ore")?;
+        if ores.any(|ore| ore != output_ore) {
+            return Err("Can't mix ores under one miner".to_string());
+        }
+        Ok(Self {
             position,
             direction,
             kind: BuildingKind::Miner {
@@ -37,9 +48,8 @@ impl Building {
                 // TODO: faster production ticks when placed on more ore tiles
                 production_ticks: 60,
             },
-        }
+        })
     }
-
     /// Side length of the square footprint in tiles
     pub fn size(&self) -> u16 {
         match self.kind {

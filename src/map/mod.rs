@@ -24,6 +24,14 @@ impl TileKind {
             TileKind::Ore(ore) => ore.short_name(),
         }
     }
+
+    /// The ore of an ore tile
+    pub fn ore(self) -> Option<Ore> {
+        match self {
+            TileKind::Ore(ore) => Some(ore),
+            _ => None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -61,5 +69,17 @@ impl Map {
             height,
             tiles,
         })
+    }
+
+    /// The tiles in the `width` x `height` area at `top_left`. Positions without a tile are
+    /// skipped.
+    pub fn tiles_at(&self, top_left: Position, width: u16, height: u16) -> Vec<&Tile> {
+        self.tiles
+            .iter()
+            .filter(|tile| {
+                (top_left.x..top_left.x + width).contains(&tile.pos.x)
+                    && (top_left.y..top_left.y + height).contains(&tile.pos.y)
+            })
+            .collect()
     }
 }

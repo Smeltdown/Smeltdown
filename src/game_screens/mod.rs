@@ -10,7 +10,6 @@ use std::collections::HashSet;
 use crate::buildings::Building;
 use crate::buildings::BuildingKind;
 use crate::generator;
-use crate::items::ore::Ore::Iron;
 use crate::map::blueprint::Blueprint;
 use crate::map::difficulty::Difficulty;
 use crate::map::grid::{Direction, Position};
@@ -290,8 +289,11 @@ impl Screen for BuildphaseScreen {
 
             BtnAction::BuildMiner => {
                 if ctx.mouse.button_just_pressed(MouseButton::Left) && !self.over_toolbar {
-                    let building = Building::miner(pos, self.direction, Iron);
-                    if let Err(error) = self.blueprint.add_building(building) {
+                    let tiles = self.blueprint.map.tiles_at(pos, 2, 2);
+                    let miner = Building::miner(pos, self.direction, &tiles);
+                    if let Err(error) =
+                        miner.and_then(|building| self.blueprint.add_building(building))
+                    {
                         println!("Couldn't place miner: {}", error);
                     }
                 }

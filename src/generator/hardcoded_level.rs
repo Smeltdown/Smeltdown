@@ -60,11 +60,16 @@ pub fn hardcoded_level(seed: &str, difficulty: Difficulty) -> Level {
         },
     ];
 
-    let buildings = vec![Building::miner(
-        Position { x: 0, y: 0 },
-        Direction::South,
-        Ore::Iron,
-    )];
+    let map = Map::new(8, 4, map_tiles).expect("hardcoded map is valid");
+    let miner_position = Position { x: 0, y: 0 };
+    let buildings = vec![
+        Building::miner(
+            miner_position,
+            Direction::South,
+            &map.tiles_at(miner_position, 2, 2),
+        )
+        .expect("hardcoded miner is valid"),
+    ];
     // x, y and direction of each belt tile, from the miner to the delivery point
     let belts: Vec<Building> = [
         (0, 2, Direction::East),
@@ -81,7 +86,7 @@ pub fn hardcoded_level(seed: &str, difficulty: Difficulty) -> Level {
     let reference_solution = [buildings, belts].concat();
 
     Level::new(
-        Map::new(8, 4, map_tiles).expect("hardcoded map is valid"),
+        map,
         reference_solution,
         seed.to_string(),
         difficulty,
