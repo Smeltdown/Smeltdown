@@ -20,6 +20,26 @@ pub enum BuildingKind {
 }
 
 impl Building {
+    pub fn belt(position: Position, direction: Direction) -> Self {
+        Self {
+            position,
+            direction,
+            kind: BuildingKind::Belt,
+        }
+    }
+
+    pub fn miner(position: Position, direction: Direction, output_ore: Ore) -> Self {
+        Self {
+            position,
+            direction,
+            kind: BuildingKind::Miner {
+                output_ore,
+                // TODO: faster production ticks when placed on more ore tiles
+                production_ticks: 60,
+            },
+        }
+    }
+
     /// Side length of the square footprint in tiles
     pub fn size(&self) -> u16 {
         match self.kind {

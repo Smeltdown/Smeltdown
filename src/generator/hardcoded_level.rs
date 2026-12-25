@@ -1,5 +1,4 @@
 use crate::buildings::Building;
-use crate::buildings::BuildingKind;
 use crate::items::Item;
 use crate::items::ore::Ore;
 use crate::map::difficulty::Difficulty;
@@ -61,14 +60,11 @@ pub fn hardcoded_level(seed: &str, difficulty: Difficulty) -> Level {
         },
     ];
 
-    let buildings = vec![Building {
-        position: Position { x: 0, y: 0 },
-        direction: Direction::South,
-        kind: BuildingKind::Miner {
-            output_ore: Ore::Iron,
-            production_ticks: 60,
-        },
-    }];
+    let buildings = vec![Building::miner(
+        Position { x: 0, y: 0 },
+        Direction::South,
+        Ore::Iron,
+    )];
     // x, y and direction of each belt tile, from the miner to the delivery point
     let belts: Vec<Building> = [
         (0, 2, Direction::East),
@@ -80,11 +76,7 @@ pub fn hardcoded_level(seed: &str, difficulty: Difficulty) -> Level {
         (5, 1, Direction::East),
     ]
     .into_iter()
-    .map(|(x, y, direction)| Building {
-        position: Position { x, y },
-        direction,
-        kind: BuildingKind::Belt,
-    })
+    .map(|(x, y, direction)| Building::belt(Position { x, y }, direction))
     .collect();
     let reference_solution = [buildings, belts].concat();
 

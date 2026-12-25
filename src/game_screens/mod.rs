@@ -281,11 +281,7 @@ impl Screen for BuildphaseScreen {
 
             BtnAction::BuildBelt => {
                 if ctx.mouse.button_just_pressed(MouseButton::Left) && !self.over_toolbar {
-                    let building = Building {
-                        position: pos,
-                        direction: self.direction,
-                        kind: BuildingKind::Belt,
-                    };
+                    let building = Building::belt(pos, self.direction);
                     if let Err(error) = self.blueprint.add_building(building) {
                         println!("Couldn't place belt: {}", error);
                     }
@@ -294,14 +290,7 @@ impl Screen for BuildphaseScreen {
 
             BtnAction::BuildMiner => {
                 if ctx.mouse.button_just_pressed(MouseButton::Left) && !self.over_toolbar {
-                    let building = Building {
-                        position: pos,
-                        direction: self.direction,
-                        kind: BuildingKind::Miner {
-                            output_ore: Iron,
-                            production_ticks: 60,
-                        },
-                    };
+                    let building = Building::miner(pos, self.direction, Iron);
                     if let Err(error) = self.blueprint.add_building(building) {
                         println!("Couldn't place miner: {}", error);
                     }
