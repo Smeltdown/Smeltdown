@@ -1,5 +1,5 @@
-use crate::buildings::belt::BeltConfig;
-use crate::buildings::miner::MinerConfig;
+use crate::buildings::Building;
+use crate::buildings::BuildingKind;
 use crate::items::Item;
 use crate::map::grid::{Direction, Position};
 use crate::simulation::flow_graph::{
@@ -7,23 +7,29 @@ use crate::simulation::flow_graph::{
 };
 use std::collections::HashMap;
 
-/// Processes a miner into a machine. A miner without a belt in front of it can't deliver
-/// anything, so it gets no machine.
+/// Processes a miner into a machine. Anything else, or a miner without a belt in front of it
+/// (it can't deliver anything), gets no machine.
 pub(super) fn miner_to_machine(
-    miner: &MinerConfig,
+    building: &Building,
     lane_slot_by_tile: &HashMap<Position, LaneSlot>,
 ) -> Option<Machine> {
-    let output_target = miner
-        .position
-        .step(miner.direction, 1)
+    let BuildingKind::Miner {
+        output_ore,
+        production_ticks,
+    } = &building.kind
+    else {
+        return None;
+    };
+    let output_target = building
+        .output_tile()
         .and_then(|position| lane_slot_by_tile.get(&position).copied())?;
 
     let machine = Machine::new(MachineParts {
-        position: miner.position,
-        production_ticks: miner.production_ticks,
+        position: building.position,
+        production_ticks: *production_ticks,
         output_target: Some(output_target),
         output_item: Some(OutputItem {
-            item: Item::Ore(miner.produce),
+            item: Item::Ore(*output_ore),
             produced_amount: 1,
             buffer_size: 2,
         }),
@@ -38,7 +44,7 @@ pub(super) fn miner_to_machine(
 pub(super) fn delivery_point_to_machine(
     delivery_position: Position,
     direction: Direction,
-    belt_tile_at: &HashMap<Position, &BeltConfig>,
+    belt_tile_at: &HashMap<Position, &Building>,
     lane_slot_by_tile: &HashMap<Position, LaneSlot>,
 ) -> Option<Machine> {
     // Get neighbor position
@@ -48,7 +54,7 @@ pub(super) fn delivery_point_to_machine(
     let belt_tile = belt_tile_at.get(&neighbour_position)?;
 
     // Make sure it points to the delivery tile position
-    if belt_tile.position.step(belt_tile.direction, 1) != Some(delivery_position) {
+    if belt_tile.output_tile() != Some(delivery_position) {
         return None;
     }
 

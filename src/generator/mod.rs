@@ -1,6 +1,6 @@
 pub mod hardcoded_level;
 
-use crate::buildings::Building;
+use crate::buildings::BuildingKind;
 use crate::map::Map;
 use crate::map::blueprint::Blueprint;
 use crate::map::difficulty::Difficulty;
@@ -53,12 +53,12 @@ pub fn print_blueprint(blueprint: &Blueprint) {
         blueprint
             .buildings
             .iter()
-            .find_map(|building| match building {
-                Building::Miner(miner) if miner.position == position => {
-                    Some(format!("M{}", arrow(miner.direction)))
+            .find_map(|building| match building.kind {
+                BuildingKind::Miner { .. } if building.position == position => {
+                    Some(format!("M{}", arrow(building.direction)))
                 }
-                Building::Belt(belt) if belt.position == position => {
-                    Some(format!("B{}", arrow(belt.direction)))
+                BuildingKind::Belt if building.position == position => {
+                    Some(format!("B{}", arrow(building.direction)))
                 }
                 _ => None,
             })

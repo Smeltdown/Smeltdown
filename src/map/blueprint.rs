@@ -1,4 +1,5 @@
 use crate::buildings::Building;
+use crate::buildings::BuildingKind;
 use crate::map::grid::Position;
 use crate::map::{Map, TileKind};
 
@@ -20,7 +21,7 @@ impl Blueprint {
         }
     }
     pub fn add_building(&mut self, mut building: Building) -> Result<(), String> {
-        let all_positions = building.occupied_positions();
+        let all_positions = building.occupied_tiles();
 
         // checks if building inside grid
         if all_positions
@@ -31,7 +32,7 @@ impl Blueprint {
         }
         // checks if overlap with positions occupied by existing building
         let overlaps = self.buildings.iter().any(|existing| {
-            let tiles = existing.occupied_positions();
+            let tiles = existing.occupied_tiles();
             all_positions.iter().any(|pos| tiles.contains(pos))
         });
         if overlaps {
@@ -52,16 +53,16 @@ impl Blueprint {
         }
 
         // Placement of Miner has to have ore tile
-        if let Building::Miner(minerconfig) = &mut building {
-            minerconfig.produce = ore.ok_or("Need to place on ore".to_string())?;
+        if let BuildingKind::Miner { output_ore, .. } = &mut building.kind {
+            *output_ore = ore.ok_or("Need to place on ore".to_string())?;
         }
 
         println!(
             "id: {}, x: {}, y: {}, dir: {:#?}",
             self.buildings.len(),
-            building.position().x,
-            building.position().y,
-            building.direction()
+            building.position.x,
+            building.position.y,
+            building.direction
         );
         self.buildings.push(building);
         Ok(())
@@ -76,7 +77,7 @@ impl Blueprint {
         let index = self
             .buildings
             .iter()
-            .position(|building| building.occupied_positions().contains(&pos))
+            .position(|building| building.occupied_tiles().contains(&pos))
             .ok_or("No building at position")?;
         {
             self.buildings.remove(index);

@@ -2,7 +2,7 @@ mod convert_belts;
 mod convert_to_machine;
 
 use super::flow_graph::FlowGraph;
-use crate::buildings::Building;
+use crate::buildings::BuildingKind;
 use crate::map::TileKind;
 use crate::map::blueprint::Blueprint;
 use crate::map::grid::{Direction, Position};
@@ -20,20 +20,15 @@ pub fn synthesize(blueprint: &Blueprint) -> FlowGraph {
     let miner_machines = blueprint
         .buildings
         .iter()
-        .filter_map(|building| match building {
-            Building::Miner(miner) => miner_to_machine(miner, &lane_slot_by_tile),
-            _ => None,
-        });
+        .filter_map(|building| miner_to_machine(building, &lane_slot_by_tile));
 
     // TODO: Convert assemblers once implemented
 
     let belt_tile_at: HashMap<Position, _> = blueprint
         .buildings
         .iter()
-        .filter_map(|building| match building {
-            Building::Belt(belt_tile) => Some((belt_tile.position, belt_tile)),
-            _ => None,
-        })
+        .filter(|building| building.kind == BuildingKind::Belt)
+        .map(|building| (building.position, building))
         .collect();
 
     // Every belt that points at a delivery point gives one machine. Delivery points without a

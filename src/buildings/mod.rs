@@ -1,43 +1,47 @@
-pub mod belt;
-pub mod miner;
+use crate::items::ore::Ore;
 use crate::map::grid::{Direction, Position};
-use belt::BeltConfig;
-use miner::MinerConfig;
+
+/// A building on the map. `position` is its top-left tile.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Building {
+    pub position: Position,
+    pub direction: Direction,
+    pub kind: BuildingKind,
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Building {
-    Miner(MinerConfig),
-    Belt(BeltConfig),
+pub enum BuildingKind {
+    Miner {
+        output_ore: Ore,
+        production_ticks: u16,
+    },
+    Belt,
     // TODO: Assemblers
 }
 
 impl Building {
-    pub fn position(&self) -> Position {
-        match self {
-            Building::Belt(belt_config) => belt_config.position,
-            Building::Miner(miner_config) => miner_config.position,
-        }
-    }
-    pub fn direction(&self) -> Direction {
-        match self {
-            Building::Belt(belt_config) => belt_config.direction,
-            Building::Miner(miner_config) => miner_config.direction,
-        }
-    }
-    /// saves positions that have been occupied by a building in a vector
-    pub fn occupied_positions(&self) -> Vec<Position> {
-        let (pos, size) = match self {
-            Building::Belt(belt_config) => (belt_config.position, 1),
+    /// Side length of the square footprint in tiles
+    pub fn size(&self) -> u16 {
+        match self.kind {
+            BuildingKind::Belt => 1,
             // Miner size will be 2 in future versions
-            Building::Miner(miner_config) => (miner_config.position, 1),
-        };
+            BuildingKind::Miner { .. } => 1,
+        }
+    }
+    /// The tile this building passes its items to (None if it would leave the u16 range)
+    pub fn output_tile(&self) -> Option<Position> {
+        self.position.step(self.direction, 1)
+    }
+    /// All tiles covered by this building
+    pub fn occupied_tiles(&self) -> Vec<Position> {
+        let size = self.size();
         let mut occupied = Vec::new();
 
         for y in 0..size {
             for x in 0..size {
                 occupied.push(Position {
-                    x: pos.x + x,
-                    y: pos.y + y,
+                    x: self.position.x + x,
+                    y: self.position.y + y,
                 });
             }
         }

@@ -8,8 +8,7 @@ use std::collections::HashMap;
 use std::collections::HashSet;
 
 use crate::buildings::Building;
-use crate::buildings::belt::BeltConfig;
-use crate::buildings::miner::MinerConfig;
+use crate::buildings::BuildingKind;
 use crate::generator;
 use crate::items::ore::Ore::Iron;
 use crate::map::blueprint::Blueprint;
@@ -282,10 +281,11 @@ impl Screen for BuildphaseScreen {
 
             BtnAction::BuildBelt => {
                 if ctx.mouse.button_just_pressed(MouseButton::Left) && !self.over_toolbar {
-                    let building = Building::Belt(BeltConfig {
+                    let building = Building {
                         position: pos,
                         direction: self.direction,
-                    });
+                        kind: BuildingKind::Belt,
+                    };
                     if let Err(error) = self.blueprint.add_building(building) {
                         println!("Couldn't place belt: {}", error);
                     }
@@ -294,12 +294,14 @@ impl Screen for BuildphaseScreen {
 
             BtnAction::BuildMiner => {
                 if ctx.mouse.button_just_pressed(MouseButton::Left) && !self.over_toolbar {
-                    let building = Building::Miner(MinerConfig {
+                    let building = Building {
                         position: pos,
                         direction: self.direction,
-                        produce: Iron,
-                        production_ticks: 60,
-                    });
+                        kind: BuildingKind::Miner {
+                            output_ore: Iron,
+                            production_ticks: 60,
+                        },
+                    };
                     if let Err(error) = self.blueprint.add_building(building) {
                         println!("Couldn't place miner: {}", error);
                     }
@@ -367,17 +369,15 @@ impl RunScreen {
         let belt_directions: HashMap<Position, Direction> = blueprint
             .buildings
             .iter()
-            .filter_map(|building| match building {
-                Building::Belt(belt) => Some((belt.position, belt.direction)),
-                _ => None,
-            })
+            .filter(|building| building.kind == BuildingKind::Belt)
+            .map(|building| (building.position, building.direction))
             .collect();
 
         let machine_positions: HashSet<Position> = blueprint
             .buildings
             .iter()
-            .filter(|building| !matches!(building, Building::Belt(_)))
-            .map(|building| building.position())
+            .filter(|building| building.kind != BuildingKind::Belt)
+            .map(|building| building.position)
             .collect();
 
         let mut screen = Self {
