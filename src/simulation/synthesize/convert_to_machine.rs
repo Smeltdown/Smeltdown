@@ -1,5 +1,5 @@
-use crate::buildings::belt::BeltConfig;
-use crate::buildings::miner::MinerConfig;
+use crate::buildings::Building;
+use crate::buildings::BuildingKind;
 use crate::items::Item;
 use crate::map::grid::{Direction, Position, Side};
 use crate::simulation::flow_graph::{
@@ -56,31 +56,38 @@ fn input_sources(
 /// Processes a miner into a machine. A miner without a belt in front of it can't deliver
 /// anything, so it gets no machine. Always outputs onto the nearest lane.
 pub(super) fn miner_to_machine(
-    miner: &MinerConfig,
-    belt_tile_at: &HashMap<Position, &BeltConfig>,
+    building: &Building,
+    belt_tile_at: &HashMap<Position, &Building>,
     lane_slot_by_tile: &HashMap<(Position, Side), LaneSlot>,
 ) -> Option<Machine> {
-    let front = miner.position.step(miner.direction, 1)?;
+    let BuildingKind::Miner {
+        output_ore,
+        production_ticks,
+    } = &building.kind
+    else {
+        return None;
+    };
+    let front = building.output_tile()?;
     let belt = belt_tile_at.get(&front)?;
 
-    let side = if belt.direction == miner.direction {
+    let side = if belt.direction == building.direction {
         // Right Side for same direction output
         Side::Right
-    } else if belt.direction == miner.direction.opposite() {
+    } else if belt.direction == building.direction.opposite() {
         // No output for opposite directions
         return None;
     } else {
         // For parallel belts use near_side
-        near_side(belt.direction, miner.direction)?
+        near_side(belt.direction, building.direction)?
     };
     let output_target = lane_slot_by_tile[&(front, side)];
 
     let machine = Machine::new(MachineParts {
-        position: miner.position,
-        production_ticks: miner.production_ticks,
+        position: building.position,
+        production_ticks: *production_ticks,
         output_target: Some(output_target),
         output_item: Some(OutputItem {
-            item: Item::Ore(miner.produce),
+            item: Item::Ore(*output_ore),
             produced_amount: 1,
             buffer_size: 2,
         }),
@@ -95,7 +102,7 @@ pub(super) fn miner_to_machine(
 pub(super) fn delivery_point_to_machine(
     delivery_position: Position,
     direction: Direction,
-    belt_tile_at: &HashMap<Position, &BeltConfig>,
+    belt_tile_at: &HashMap<Position, &Building>,
     lane_slot_by_tile: &HashMap<(Position, Side), LaneSlot>,
 ) -> Option<Machine> {
     // Get neighbor position
@@ -105,7 +112,7 @@ pub(super) fn delivery_point_to_machine(
     let belt_tile = belt_tile_at.get(&neighbour_position)?;
 
     // Make sure it points to the delivery tile position
-    if belt_tile.position.step(belt_tile.direction, 1) != Some(delivery_position) {
+    if belt_tile.output_tile() != Some(delivery_position) {
         return None;
     }
 

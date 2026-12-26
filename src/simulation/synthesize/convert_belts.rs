@@ -1,4 +1,4 @@
-use crate::buildings::Building;
+use crate::buildings::BuildingKind;
 use crate::map::blueprint::Blueprint;
 use crate::map::grid::{Position, Side};
 use crate::simulation::flow_graph::{Lane, LaneId, LaneSlot};
@@ -13,10 +13,7 @@ pub(super) fn compress_belts(
     let belt_tiles: Vec<_> = blueprint
         .buildings
         .iter()
-        .filter_map(|building| match building {
-            Building::Belt(belt_tile) => Some(belt_tile),
-            _ => None,
-        })
+        .filter(|building| building.kind == BuildingKind::Belt)
         .collect();
     let belt_tile_at: HashMap<Position, _> = belt_tiles
         .iter()
@@ -27,7 +24,7 @@ pub(super) fn compress_belts(
     let mut feeder_count: HashMap<Position, u8> = HashMap::new();
     for belt_tile in &belt_tiles {
         // The tile in front of this belt tile (None if it would leave the u16 range)
-        if let Some(target) = belt_tile.position.step(belt_tile.direction, 1) {
+        if let Some(target) = belt_tile.output_tile() {
             // Counts start at 0 for positions seen for the first time
             let count = feeder_count.entry(target).or_insert(0);
             *count += 1;
@@ -71,8 +68,7 @@ pub(super) fn compress_belts(
 
             // The belt tile in front, if the chain continues into it
             let Some(next_tile) = tile
-                .position
-                .step(tile.direction, 1)
+                .output_tile()
                 .and_then(|position| belt_tile_at.get(&position).copied())
                 .filter(|next_tile| {
                     // Nothing else feeds it (no merging)
@@ -80,7 +76,7 @@ pub(super) fn compress_belts(
                         // Not visited yet (closes loops)
                         && !lane_slot_by_tile.contains_key(&(next_tile.position, Side::Left))
                         // Doesn't face back at this tile (no head-on belts)
-                        && next_tile.position.step(next_tile.direction, 1) != Some(tile.position)
+                        && next_tile.output_tile() != Some(tile.position)
                 })
             else {
                 break;
