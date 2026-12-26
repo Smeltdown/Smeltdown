@@ -43,6 +43,7 @@ impl Blueprint {
             return Err("Building overlaps another building".to_string());
         }
 
+        // Disallow placing on delivery points
         for pos in &footprint {
             let tile = self.map.tiles.iter().find(|tile| tile.pos == *pos);
 
