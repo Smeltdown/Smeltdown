@@ -1,11 +1,12 @@
 use ggez::graphics::{Canvas, Color, DrawMode, DrawParam, Mesh, PxScale, Rect, Text, TextFragment};
+use ggez::{Context, GameResult};
 
-use super::TILE_SIZE;
-use super::colors::{BELT_COLOR, DELIVERY_POINT_COLOR, MINER_COLOR, ORE_COLOR, ROCK_COLOR};
 use crate::buildings::Building;
 use crate::buildings::BuildingKind;
-use crate::map::grid::Direction;
-use ggez::{Context, GameResult};
+use crate::map::grid::{Direction, Position};
+
+use super::TILE_SIZE;
+use super::colors::{BELT_COLOR, MINER_COLOR};
 
 pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building) -> GameResult {
     let color = match building.kind {
@@ -46,6 +47,31 @@ pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building
             building.position.y as f32 * TILE_SIZE + TILE_SIZE / 4.0 + 10.0,
         ]),
     );
+
+    Ok(())
+}
+
+/// Draws the progress bars of buildings as rectangles
+pub fn draw_progress_bar(
+    ctx: &mut Context,
+    canvas: &mut Canvas,
+    progress: u8,
+    position: Position,
+) -> GameResult {
+    let bar_height = 8.0;
+    let bar_length = TILE_SIZE - 20.0;
+    let rect = Mesh::new_rectangle(
+        ctx,
+        DrawMode::fill(),
+        Rect::new(
+            position.x as f32 * TILE_SIZE + 10.0,
+            position.y as f32 * TILE_SIZE + TILE_SIZE - (bar_height + 10.0),
+            (bar_length / 100.0) * progress as f32,
+            bar_height,
+        ),
+        Color::GREEN,
+    )?;
+    canvas.draw(&rect, DrawParam::default());
 
     Ok(())
 }

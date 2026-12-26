@@ -14,10 +14,12 @@ use crate::map::blueprint::Blueprint;
 use crate::map::difficulty::Difficulty;
 use crate::map::grid::{Direction, Position};
 use crate::map::level::Level;
+use crate::render::TILE_SIZE;
 use crate::render::buildings::draw_building;
+use crate::render::buildings::draw_progress_bar;
+use crate::render::items::{draw_item, slot_center};
 use crate::render::map::{draw_grid, draw_map};
 use crate::render::stack_commands::StackCommand;
-use crate::render::{TILE_SIZE, draw_item, draw_progress_bar, slot_center};
 use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };
