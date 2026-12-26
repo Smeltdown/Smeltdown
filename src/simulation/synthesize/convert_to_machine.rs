@@ -29,7 +29,6 @@ fn input_sources(
     position: Position,
     direction: Direction,
     reach: u16,
-    slot_offset: u16,
     lane_slot_by_tile: &HashMap<(Position, Side), LaneSlot>,
 ) -> Vec<LaneSlot> {
     let reach = reach.min(MAX_INPUT_REACH);
@@ -41,10 +40,13 @@ fn input_sources(
         };
         for side in Side::ALL {
             if let Some(slot) = lane_slot_by_tile.get(&(tile, side)) {
-                sources.push(LaneSlot {
-                    slot_on_lane: slot.slot_on_lane + slot_offset,
-                    ..*slot
-                });
+                // all 4 slots of this tile, the one furthest along first
+                for offset in (0..4).rev() {
+                    sources.push(LaneSlot {
+                        slot_on_lane: slot.slot_on_lane + offset,
+                        ..*slot
+                    });
+                }
             }
         }
     }
@@ -116,13 +118,12 @@ pub(super) fn delivery_point_to_machine(
             buffer_size: 2,
         }]),
         // reach is 1 because we only want the belt right in front of it and Slot 3 because its the last one
-        input_sources: Some(input_sources(
-            delivery_position,
-            direction,
-            1,
-            3,
-            lane_slot_by_tile,
-        )),
+        input_sources: Some(
+            input_sources(delivery_position, direction, 1, lane_slot_by_tile)
+                .into_iter()
+                .filter(|source| source.slot_on_lane % 4 == 3)
+                .collect(),
+        ),
         ..Default::default()
     });
     Some(machine.unwrap())
