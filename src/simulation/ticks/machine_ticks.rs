@@ -28,38 +28,65 @@ fn pick_from_lane(
     delivered: &mut Vec<Item>,
 ) {
     // If machine has no input skip this function
-    let (Some(source), Some(inputs)) = (machine.input_source, machine.input_items.as_deref())
-    else {
+    let (Some(sources), Some(inputs)) = (
+        machine.input_sources.as_deref(),
+        machine.input_items.as_deref(),
+    ) else {
         return;
     };
-
-    // TODO: the machine only reads one lane slot, support more
-    let slot = &mut lane_state[source.lane.0 as usize].lane_slots[source.slot_on_lane as usize];
-
-    let Some(item) = *slot else {
-        return;
-    };
-
-    // Checks if the item on the lane is one the inputs wants and accepts it if there is room in the buffer
-    let Some(index) = inputs
+    // if every Input buffer is full we don't need to pick up any items
+    if inputs
         .iter()
         .zip(state.input_buffer.iter())
-        .position(|(input, buffer)| {
-            let accepts = match input.item {
-                ItemFilter::Any => true,
-                ItemFilter::Only(wanted) => wanted == item,
-            };
-            accepts && buffer.stored_amount < input.buffer_size
-        })
-    else {
+        .all(|(input, buffer)| buffer.stored_amount >= input.buffer_size)
+    {
         return;
-    };
+    }
 
-    state.input_buffer[index].stored_amount += 1;
-    *slot = None;
-
+    // Delivery point (no output-machine): at most one item per lane
     if machine.output_item.is_none() {
-        delivered.push(item);
+        let mut last_taken = None;
+        for source in sources {
+            if last_taken == Some(source.lane) {
+                continue;
+            }
+            let slot =
+                &mut lane_state[source.lane.0 as usize].lane_slots[source.slot_on_lane as usize];
+            if let Some(item) = slot.take() {
+                delivered.push(item);
+                last_taken = Some(source.lane);
+            }
+        }
+        return;
+    }
+    // Every other machine: one item per tick into a fitting input buffer
+    for source in sources {
+        let slot = &mut lane_state[source.lane.0 as usize].lane_slots[source.slot_on_lane as usize];
+
+        // if the slot is empty try the next lane
+        let Some(item) = *slot else {
+            continue;
+        };
+
+        // if it's a wrong item try next lane and if the buffer is full try next input else it picks up the item
+        let Some(index) =
+            inputs
+                .iter()
+                .zip(state.input_buffer.iter())
+                .position(|(input, buffer)| {
+                    let accepts = match input.item {
+                        ItemFilter::Any => true,
+                        ItemFilter::Only(wanted) => wanted == item,
+                    };
+                    accepts && buffer.stored_amount < input.buffer_size
+                })
+        else {
+            continue;
+        };
+
+        state.input_buffer[index].stored_amount += 1;
+        *slot = None;
+        return;
     }
 }
 
