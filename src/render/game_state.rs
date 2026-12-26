@@ -3,7 +3,7 @@ use ggez::graphics::{self, Color};
 use ggez::input::keyboard::KeyInput;
 use ggez::{Context, GameResult};
 
-use crate::game_screens::MainMenuScreen;
+use crate::game_screens::main_menu::MainMenuScreen;
 use crate::game_screens::screen_stack::ScreenStack;
 use crate::map::level::Level;
 
