@@ -10,21 +10,21 @@ use std::collections::HashMap;
 /// How many belts out an input can reach
 const MAX_INPUT_REACH: u16 = 2;
 
-/// Defines which side of the belt is farther from the machine
+/// Defines which side of the belt is nearest from the machine
 /// None if the belt chain is not next to the machine or faces against the item flow or along item flow
 fn near_side(belt: Direction, facing: Direction) -> Option<Side> {
     use Direction::*;
     match (belt, facing) {
-        // machine stands on the left side of the belt, so far_side is the left one
+        // machine stands on the left side of the belt, so near_side is the left one
         (East, South) | (North, East) | (West, North) | (South, West) => Some(Side::Left),
-        // machine stands on the right side of the belt, so far_side is the right one
+        // machine stands on the right side of the belt, so near_side is the right one
         (East, North) | (North, West) | (West, South) | (South, East) => Some(Side::Right),
         _ => None,
     }
 }
 
 /// How many lanes are accessible to the input capped by MAX_INPUT_REACH
-/// slot_offset picks a slot within each belt tile
+/// Goes through each slot once per tick
 fn input_sources(
     position: Position,
     direction: Direction,
@@ -54,7 +54,7 @@ fn input_sources(
 }
 
 /// Processes a miner into a machine. A miner without a belt in front of it can't deliver
-/// anything, so it gets no machine. Always outputs onto the far lane.
+/// anything, so it gets no machine. Always outputs onto the nearest lane.
 pub(super) fn miner_to_machine(
     miner: &MinerConfig,
     belt_tile_at: &HashMap<Position, &BeltConfig>,

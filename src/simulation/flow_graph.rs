@@ -15,7 +15,7 @@ pub struct Machine {
     pub position: Position,
     /// How long it takes the machine to produce output
     pub production_ticks: u16,
-    /// Pointer to the one lane slot this machine outputs onto (farside, no fallback onto the other lane)
+    /// Pointer to the one lane slot this machine outputs onto (near_side, no fallback onto the other lane)
     pub output_target: Option<LaneSlot>,
     pub output_item: Option<OutputItem>,
     pub input_items: Option<Vec<InputItem>>,
