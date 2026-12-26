@@ -1,7 +1,7 @@
 use super::flow_graph::FlowGraph;
 use super::flow_state::FlowState;
 use crate::items::Item;
-use crate::map::grid::Position;
+use crate::map::grid::{Position, Side};
 
 /// UI-facing view of a `FlowState`. Everything is precomputed, so the UI doesn't need to
 /// interpret simulation internals.
@@ -52,6 +52,7 @@ impl FlowView {
         for (lane, lane_state) in graph.lanes.iter().zip(&state.lanes) {
             lanes.push(LaneView {
                 positions: lane.positions.clone(),
+                side: lane.side,
                 slots: lane_state.lane_slots.clone(),
             });
         }
@@ -125,4 +126,5 @@ pub struct LaneView {
     /// Position of each belt tile on this lane in travel order. Slot `s` is on `positions[s / 4]`.
     pub positions: Vec<Position>,
     pub slots: Box<[Option<Item>]>,
+    pub side: Side,
 }

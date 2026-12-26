@@ -15,9 +15,9 @@ const MAX_INPUT_REACH: u16 = 2;
 fn near_side(belt: Direction, facing: Direction) -> Option<Side> {
     use Direction::*;
     match (belt, facing) {
-        //machine stands on the left side of the belt, so far_side is the left one
+        // machine stands on the left side of the belt, so far_side is the left one
         (East, South) | (North, East) | (West, North) | (South, West) => Some(Side::Left),
-        //machine stands on the right side of the belt, so far_side is the right one
+        // machine stands on the right side of the belt, so far_side is the right one
         (East, North) | (North, West) | (West, South) | (South, East) => Some(Side::Right),
         _ => None,
     }
