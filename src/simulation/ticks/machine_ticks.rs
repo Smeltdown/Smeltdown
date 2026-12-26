@@ -45,16 +45,11 @@ fn pick_from_lane(
 
     // Delivery point (no output-machine): at most one item per lane
     if machine.output_item.is_none() {
-        let mut last_taken = None;
         for source in sources {
-            if last_taken == Some(source.lane) {
-                continue;
-            }
             let slot =
                 &mut lane_state[source.lane.0 as usize].lane_slots[source.slot_on_lane as usize];
             if let Some(item) = slot.take() {
                 delivered.push(item);
-                last_taken = Some(source.lane);
             }
         }
         return;
