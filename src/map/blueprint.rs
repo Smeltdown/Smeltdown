@@ -46,7 +46,7 @@ impl Blueprint {
 
             match tile.map(|tile| &tile.kind) {
                 Some(TileKind::DeliveryPoint) => {
-                    return Err("Can't place on deliverypoint".to_string());
+                    return Err("Can't place on delivery point".to_string());
                 }
                 Some(TileKind::Rock) => return Err("Can't place on rock".to_string()),
                 _ => {}
