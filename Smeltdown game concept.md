@@ -39,7 +39,7 @@
 - **Rotation:** every building has a direction, which the player sets by rotating it before placing.
 - **Miners:** 2×2, placed on resource patches; output rate depends on how many ore tiles the miner covers.
 - **Assemblers:**
-    - Plain rectangular footprint, rotatable. Non-square shapes are cut (see "Cut from concept").
+    - Plain square 2x2 footprint, rotatable. Non-square shapes are cut (see "Cut from concept").
     - One recipe per assembler, chosen by the player.
     - **Buffers:** one input buffer per ingredient and one output buffer, as in Factorio. Each input buffer holds up to
       2× that ingredient's recipe amount, the output buffer up to 2× the recipe's output amount (both enough for two
