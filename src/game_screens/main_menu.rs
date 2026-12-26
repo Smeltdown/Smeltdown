@@ -3,7 +3,7 @@ use ggez::input::keyboard::KeyCode;
 use ggez::{Context, GameResult};
 
 use super::Screen;
-use super::build_phase::BuildphaseScreen;
+use super::build_phase::BuildScreen;
 use super::stack_commands::StackCommand;
 
 pub struct MainMenuScreen;
@@ -20,7 +20,7 @@ impl Screen for MainMenuScreen {
             return Ok(Some(StackCommand::Quit));
         }
         if ctx.keyboard.is_key_just_pressed(KeyCode::Return) {
-            return Ok(Some(StackCommand::Push(Box::new(BuildphaseScreen::new()))));
+            return Ok(Some(StackCommand::Push(Box::new(BuildScreen::new()))));
         }
 
         Ok(None)
@@ -55,7 +55,7 @@ impl Screen for MainMenuScreen {
                         .add_sized([200.0, 50.0], egui::Button::new("Start Game"))
                         .clicked()
                     {
-                        command = Some(StackCommand::Push(Box::new(BuildphaseScreen::new())));
+                        command = Some(StackCommand::Push(Box::new(BuildScreen::new())));
                     }
 
                     ui.add_space(30.0);

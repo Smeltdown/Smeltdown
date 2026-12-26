@@ -27,7 +27,7 @@ pub enum BtnAction {
     NoAct,
 }
 
-pub struct BuildphaseScreen {
+pub struct BuildScreen {
     level: Level,
     selected_action: BtnAction,
     over_toolbar: bool,
@@ -35,7 +35,7 @@ pub struct BuildphaseScreen {
     direction: Direction,
     show_grid: bool,
 }
-impl BuildphaseScreen {
+impl BuildScreen {
     pub fn new() -> Self {
         let level = generator::generate_level("test", Difficulty::Easy);
 
@@ -122,7 +122,7 @@ impl BuildphaseScreen {
     }
 }
 
-impl Screen for BuildphaseScreen {
+impl Screen for BuildScreen {
     fn on_resume(&mut self) {
         self.selected_action = BtnAction::NoAct;
     }
