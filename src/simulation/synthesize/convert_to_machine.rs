@@ -24,7 +24,6 @@ fn near_side(belt: Direction, facing: Direction) -> Option<Side> {
 }
 
 /// How many lanes are accessible to the input capped by MAX_INPUT_REACH
-/// Goes through each slot once per tick
 fn input_sources(
     position: Position,
     direction: Direction,

@@ -39,10 +39,11 @@ collected and passed to other functions by the rest of the app.
 - `Machine`: Something that produces or consumes items. Every machine has an input and an output side. A side it
   doesn't use (e.g. the input of a `Miner`) or that isn't connected to a lane is `None`. Also has buffers: the input
   buffer of each ingredient holds up to 2× its recipe amount.
-    - Output: one fixed `output_target`, the nearest lane of the belt in front of it. If that slot is blocked, the item
-      waits in the output buffer.
-    - Input: an ordered list of `input_sources`, up to `MAX_INPUT_REACH` (2) belts with 2 lanes each. A delivery point
-      reads both lanes of its one belt. Each tick it takes one item from the first source that holds a usable item.
+    - Output: one fixed `output_target`, the nearest lane of the belt in front of it (`Right` if the belt faces the
+      same way as the machine). If that slot is blocked, the item waits in the output buffer.
+    - Input: an ordered list of `input_sources`, reaching up to `MAX_INPUT_REACH` (2) belt tiles with 2 lanes each.
+      Each tick a machine takes one item, from the first source that holds a usable one. A delivery point reads only
+      the last slot of both lanes of the belt pointing at it and takes up to one item per lane each tick.
     - `Miner`, `Assembler` and `DeliveryPoint` are all simplified to this type.
 - `Lane`: One side of a belt chain. Every chain of connected `Belt` buildings compiles to two lanes, `Left` then
   `Right`, with consecutive ids and identical `positions`. `Left` is the left-hand side looking along the belt's
