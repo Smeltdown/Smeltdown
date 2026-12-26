@@ -31,6 +31,7 @@ impl Blueprint {
         {
             return Err("Can't place out of bounds".to_string());
         }
+
         // Must not overlap an existing building
         let overlaps = self.buildings.iter().any(|existing| {
             let existing_footprint = existing.occupied_tiles();
@@ -41,6 +42,7 @@ impl Blueprint {
         if overlaps {
             return Err("Building overlaps another building".to_string());
         }
+
         for pos in &footprint {
             let tile = self.map.tiles.iter().find(|tile| tile.pos == *pos);
 
