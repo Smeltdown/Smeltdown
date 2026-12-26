@@ -1,3 +1,6 @@
+pub mod screen_stack;
+pub mod stack_commands;
+
 use ggez::graphics::{self};
 
 use ggez::input::keyboard::KeyCode;
@@ -9,6 +12,7 @@ use std::collections::HashSet;
 
 use crate::buildings::Building;
 use crate::buildings::BuildingKind;
+use crate::game_screens::stack_commands::StackCommand;
 use crate::generator;
 use crate::map::blueprint::Blueprint;
 use crate::map::difficulty::Difficulty;
@@ -19,7 +23,6 @@ use crate::render::buildings::draw_building;
 use crate::render::buildings::draw_progress_bar;
 use crate::render::items::{draw_item, slot_center};
 use crate::render::map::{draw_grid, draw_map};
-use crate::render::stack_commands::StackCommand;
 use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };

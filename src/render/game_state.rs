@@ -1,12 +1,11 @@
 use ggez::event::EventHandler;
-use ggez::graphics::{self, Canvas, Color, DrawParam};
+use ggez::graphics::{self, Color};
 use ggez::input::keyboard::KeyInput;
 use ggez::{Context, GameResult};
 
 use crate::game_screens::MainMenuScreen;
+use crate::game_screens::screen_stack::ScreenStack;
 use crate::map::level::Level;
-
-use super::ScreenStack;
 
 pub struct GameState {
     screen_stack: ScreenStack,
@@ -35,11 +34,8 @@ impl EventHandler for GameState {
         let mut canvas = graphics::Canvas::from_frame(ctx, Color::BLACK);
 
         self.screen_stack.draw(ctx, &mut canvas)?;
-        // Build egui UI
-        self.screen_stack.draw_ui(ctx)?;
-
-        // Render egui
-        canvas.draw(&self.screen_stack.gui, graphics::DrawParam::default());
+        // Build and render egui UI
+        self.screen_stack.draw_ui(ctx, &mut canvas)?;
 
         canvas.finish(ctx)
     }
