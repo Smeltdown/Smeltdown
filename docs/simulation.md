@@ -58,6 +58,6 @@ The UI-facing, read-only version of a `FlowState`, built after every tick and se
 Everything is precomputed (percentages are integers), so the UI does not have to interpret simulation internals. It only
 knows `Position`s; what is built there (e.g. the direction of a belt) is in the `Blueprint`.
 
-- `MachineView`: the `position`, the `progress` of the current production in percent (`0` while idle) and how full each
-  input and the output buffer are, in percent.
+- `MachineView`: the `position` (top-left tile of its building), the `progress` of the current production in percent
+  (`0` while idle) and how full each input and the output buffer are, in percent.
 - `LaneView`: the `positions` of the lane's tiles and the item in each slot. Slot `s` is on tile `positions[s / 4]`.
