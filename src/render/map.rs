@@ -1,6 +1,6 @@
 use super::TILE_SIZE;
 use crate::map::{Map, Tile, TileKind};
-use crate::render::colors::{BELT_COLOR, DELIVERY_POINT_COLOR, MINER_COLOR, ORE_COLOR, ROCK_COLOR};
+use crate::render::colors::{DELIVERY_POINT_COLOR, ORE_COLOR, ROCK_COLOR};
 use ggez::graphics::{Canvas, Color, DrawMode, DrawParam, Mesh, PxScale, Rect, Text, TextFragment};
 use ggez::{Context, GameResult};
 
