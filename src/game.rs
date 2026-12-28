@@ -3,29 +3,29 @@ use ggez::graphics::{self, Color};
 use ggez::input::keyboard::KeyInput;
 use ggez::{Context, GameResult};
 
-use crate::screens::main_menu::MainMenuScreen;
-use crate::navigation::screen_stack::ScreenStack;
 use crate::map::level::Level;
+use crate::navigation::screen_stack::ScreenStack;
+use crate::screens::main_menu::MainMenuScreen;
 
-pub struct GameState {
+pub struct Game {
     screen_stack: ScreenStack,
     pub level: Level,
 }
 
-impl GameState {
-    pub fn new(ctx: &mut Context, level: Level) -> GameResult<GameState> {
+impl Game {
+    pub fn new(ctx: &mut Context, level: Level) -> GameResult<Game> {
         let initial_screen = Box::new(MainMenuScreen::new());
 
         let screen_stack = ScreenStack::new(initial_screen, ctx)?;
 
-        Ok(GameState {
+        Ok(Game {
             screen_stack,
             level,
         })
     }
 }
 
-impl EventHandler for GameState {
+impl EventHandler for Game {
     fn update(&mut self, ctx: &mut Context) -> GameResult {
         self.screen_stack.update(ctx)
     }

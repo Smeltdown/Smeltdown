@@ -1,13 +1,14 @@
 mod buildings;
-mod simulation;
-
+mod game;
 mod generator;
 mod items;
 mod map;
 mod navigation;
 mod render;
 mod screens;
-use crate::render::game_state::GameState;
+mod simulation;
+
+use crate::game::Game;
 use ggez::{ContextBuilder, conf, event};
 
 fn main() {
@@ -25,7 +26,7 @@ fn main() {
         .build()
         .expect("failed build");
 
-    let gamestate = GameState::new(&mut ctx, level).expect("failed gamestate");
+    let game = Game::new(&mut ctx, level).expect("failed gamestate");
 
-    event::run(ctx, event_loop, gamestate);
+    event::run(ctx, event_loop, game);
 }
