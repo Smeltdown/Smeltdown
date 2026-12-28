@@ -1,4 +1,4 @@
-use ggez::graphics::{self};
+use ggez::graphics;
 use ggez::input::keyboard::KeyCode;
 use ggez::input::mouse::MouseButton;
 use ggez::{Context, GameResult};
