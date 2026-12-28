@@ -1,0 +1,48 @@
+use ggez::event::EventHandler;
+use ggez::graphics::{self, Color};
+use ggez::input::keyboard::KeyInput;
+use ggez::{Context, GameResult};
+
+use crate::navigation::screen_stack::ScreenStack;
+use crate::screens::main_menu::MainMenuScreen;
+
+pub struct Game {
+    screen_stack: ScreenStack,
+}
+
+impl Game {
+    pub fn new(ctx: &mut Context) -> GameResult<Game> {
+        let initial_screen = Box::new(MainMenuScreen::new());
+
+        let screen_stack = ScreenStack::new(initial_screen, ctx)?;
+
+        Ok(Game { screen_stack })
+    }
+}
+
+impl EventHandler for Game {
+    fn update(&mut self, ctx: &mut Context) -> GameResult {
+        self.screen_stack.update(ctx)
+    }
+
+    fn draw(&mut self, ctx: &mut Context) -> GameResult {
+        let mut canvas = graphics::Canvas::from_frame(ctx, Color::BLACK);
+
+        self.screen_stack.draw(ctx, &mut canvas)?;
+        // Build and render egui UI
+        self.screen_stack.draw_ui(ctx, &mut canvas)?;
+
+        canvas.finish(ctx)
+    }
+
+    /// Must be implemented, because the default requests close when the Escape key gets pressed
+    #[allow(unused_variables)]
+    fn key_down_event(
+        &mut self,
+        ctx: &mut Context,
+        input: KeyInput,
+        _repeated: bool,
+    ) -> GameResult {
+        Ok(())
+    }
+}
