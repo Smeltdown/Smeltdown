@@ -15,6 +15,8 @@ use crate::render::TILE_SIZE;
 use crate::render::buildings::draw_building;
 use crate::render::map::{draw_grid, draw_map};
 
+use std::mem::replace;
+
 use super::pause::PauseScreen;
 use super::run::RunScreen;
 
@@ -34,6 +36,10 @@ pub struct BuildScreen {
     blueprint: Blueprint,
     direction: Direction,
     show_grid: bool,
+    /// Earlier states of blueprint.buildings, newest last
+    undo_stack: Vec<Vec<Building>>,
+    /// States that were undone, newest last. Cleared by every new change.
+    redo_stack: Vec<Vec<Building>>,
 }
 
 impl BuildScreen {
@@ -49,6 +55,44 @@ impl BuildScreen {
             blueprint,
             direction: Direction::South,
             show_grid: true,
+            undo_stack: Vec::new(),
+            redo_stack: Vec::new(),
+        }
+    }
+
+    /// Places a building and records the previous state for undo
+    fn place(&mut self, building: Building) -> Result<(), String> {
+        let before = self.blueprint.buildings.clone();
+        self.blueprint.add_building(building)?;
+        self.record(before);
+        Ok(())
+    }
+
+    /// Removes the building at pos and records the previous state for undo
+    fn remove(&mut self, pos: Position) -> Result<(), String> {
+        let before = self.blueprint.buildings.clone();
+        self.blueprint.remove_building(pos)?;
+        self.record(before);
+        Ok(())
+    }
+
+    fn record(&mut self, before: Vec<Building>) {
+        self.undo_stack.push(before);
+        // A new change invalidates the redo stack
+        self.redo_stack.clear();
+    }
+
+    fn undo(&mut self) {
+        if let Some(previous) = self.undo_stack.pop() {
+            let current = replace(&mut self.blueprint.buildings, previous);
+            self.redo_stack.push(current);
+        }
+    }
+
+    fn redo(&mut self) {
+        if let Some(next) = self.redo_stack.pop() {
+            let current = replace(&mut self.blueprint.buildings, next);
+            self.undo_stack.push(current);
         }
     }
 
@@ -139,7 +183,7 @@ impl Screen for BuildScreen {
 
         if ctx.mouse.button_just_pressed(MouseButton::Right)
             && !self.over_toolbar
-            && let Err(error) = self.blueprint.remove_building(pos)
+            && let Err(error) = self.remove(pos)
         {
             println!("Couldn't remove building: {}", error)
         }
@@ -152,13 +196,21 @@ impl Screen for BuildScreen {
             self.direction = Direction::rotate_cw(self.direction);
         }
 
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Q) {
+            self.undo();
+        }
+
+        if ctx.keyboard.is_key_just_pressed(KeyCode::E) {
+            self.redo();
+        }
+
         match self.selected_action {
             BtnAction::OpenRecipeMenu => return Ok(None),
 
             BtnAction::BuildBelt => {
                 if ctx.mouse.button_just_pressed(MouseButton::Left) && !self.over_toolbar {
                     let building = Building::belt(pos, self.direction);
-                    if let Err(error) = self.blueprint.add_building(building) {
+                    if let Err(error) = self.place(building) {
                         println!("Couldn't place belt: {}", error);
                     }
                 }
@@ -172,9 +224,7 @@ impl Screen for BuildScreen {
                         Building::MINER_SIZE,
                     );
                     let miner = Building::miner(pos, self.direction, &tiles);
-                    if let Err(error) =
-                        miner.and_then(|building| self.blueprint.add_building(building))
-                    {
+                    if let Err(error) = miner.and_then(|building| self.place(building)) {
                         println!("Couldn't place miner: {}", error);
                     }
                 }
