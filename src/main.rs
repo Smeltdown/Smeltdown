@@ -26,7 +26,7 @@ fn main() {
         .build()
         .expect("failed build");
 
-    let game = Game::new(&mut ctx).expect("failed gamestate");
+    let game = Game::new(&mut ctx).expect("failed game");
 
     event::run(ctx, event_loop, game);
 }

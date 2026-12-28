@@ -144,7 +144,7 @@ impl ScreenStack {
         Ok(())
     }
 
-    /// Handles the commands from the stack_commands.rs
+    /// Handles stack commands
     fn apply_command(&mut self, ctx: &mut Context, command: StackCommand) -> GameResult {
         match command {
             StackCommand::Push(mut screen) => {
