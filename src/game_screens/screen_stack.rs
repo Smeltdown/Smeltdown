@@ -95,7 +95,7 @@ impl ScreenStack {
             return Ok(());
         }
 
-        // Find the lowest screen that allows drawing below
+        // Find the lowest screen that has the draw permission
         let mut first = self.stack.len() - 1;
 
         while first > 0 && self.stack[first].draw_below() {

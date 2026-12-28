@@ -28,8 +28,6 @@ impl Screen for MainMenuScreen {
 
     #[allow(unused_variables)]
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
-        // TODO: Add proper implementation
-
         Ok(())
     }
 

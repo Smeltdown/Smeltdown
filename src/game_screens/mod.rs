@@ -35,7 +35,7 @@ pub trait Screen {
     /// Executes when it is on top of the stack again
     fn on_resume(&mut self) {}
 
-    /// Updates current screen stack structure
+    /// Updates the screen. Can change stack structure
     fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>>;
 
     /// Handles rendering of the current screen state
@@ -46,6 +46,7 @@ pub trait Screen {
         false
     }
 
+    /// Whether the screen below this one on the stack draws
     fn draw_below(&self) -> bool {
         false
     }

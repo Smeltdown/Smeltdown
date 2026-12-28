@@ -24,8 +24,6 @@ impl Screen for PauseScreen {
     }
 
     fn draw(&mut self, _canvas: &mut graphics::Canvas, _ctx: &mut Context) -> GameResult {
-        // TODO: Add proper implementation
-
         Ok(())
     }
 
