@@ -118,8 +118,26 @@ impl BuildScreen {
                         ui.set_max_size(egui::vec2(ctx.screen_rect().width(), 150.0));
 
                         ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
-                            ui.add_space(85.0);
+                            ui.add_space(10.0);
                             ui.add_enabled_ui(interactive, |ui| {
+                                ui.add_enabled_ui(self.undo_stack.len() > 0, |ui| {
+                                    if ui
+                                        .add_sized([30.0, 50.0], egui::Button::new("<-"))
+                                        .clicked()
+                                    {
+                                        self.undo();
+                                    }
+                                });
+                                    ui.add_space(2.0);
+                                ui.add_enabled_ui(self.redo_stack.len() > 0, |ui| {
+                                    if ui
+                                        .add_sized([30.0, 50.0], egui::Button::new("->"))
+                                        .clicked()
+                                    {
+                                        self.redo();
+                                    }
+                                });
+                                ui.add_space(3.0);
                                 self.tool_bar_button(ui, "Recipe Menu", BtnAction::OpenRecipeMenu);
                                 self.tool_bar_button(ui, "Belt", BtnAction::BuildBelt);
                                 self.tool_bar_button(ui, "Miner", BtnAction::BuildMiner);
