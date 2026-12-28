@@ -9,16 +9,16 @@ use crate::buildings::BuildingKind;
 use crate::map::blueprint::Blueprint;
 use crate::map::grid::{Direction, Position};
 use crate::map::level::Level;
+use crate::navigation::screen::Screen;
+use crate::navigation::screen_stack::StackCommand;
 use crate::render::buildings::draw_progress_bar;
 use crate::render::items::{draw_item, slot_center};
 use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };
 
-use super::Screen;
-use super::pause_menu::PauseScreen;
-use super::result_menu::ResultScreen;
-use super::stack_commands::StackCommand;
+use super::pause::PauseScreen;
+use super::result::ResultScreen;
 
 pub struct RunScreen {
     /// Runs the simulation. Popping the screen (e.g. via Stop) ends the simulation.

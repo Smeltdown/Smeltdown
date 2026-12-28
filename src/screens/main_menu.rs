@@ -2,9 +2,10 @@ use ggez::graphics::{self};
 use ggez::input::keyboard::KeyCode;
 use ggez::{Context, GameResult};
 
-use super::Screen;
-use super::build_phase::BuildScreen;
-use super::stack_commands::StackCommand;
+use crate::navigation::screen::Screen;
+use crate::navigation::screen_stack::StackCommand;
+
+use super::build::BuildScreen;
 
 pub struct MainMenuScreen;
 

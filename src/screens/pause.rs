@@ -1,31 +1,26 @@
 use ggez::graphics::{self};
+use ggez::input::keyboard::KeyCode;
 use ggez::{Context, GameResult};
 
-use crate::simulation::SimulationResult;
+use crate::navigation::screen::Screen;
+use crate::navigation::screen_stack::StackCommand;
 
-use super::Screen;
 use super::main_menu::MainMenuScreen;
-use super::stack_commands::StackCommand;
 
-pub struct ResultScreen {
-    result: SimulationResult,
-    delivered_amount: u32,
-    target_amount: u16,
-}
+pub struct PauseScreen;
 
-impl ResultScreen {
-    pub fn new(result: SimulationResult, delivered_amount: u32, target_amount: u16) -> Self {
-        Self {
-            result,
-            delivered_amount,
-            target_amount,
-        }
+impl PauseScreen {
+    pub fn new() -> Self {
+        Self
     }
 }
 
-#[allow(unused_variables)]
-impl Screen for ResultScreen {
-    fn update(&mut self, _ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+impl Screen for PauseScreen {
+    fn update(&mut self, ctx: &mut Context) -> GameResult<Option<StackCommand>> {
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
+            return Ok(Some(StackCommand::Pop));
+        }
+
         Ok(None)
     }
 
@@ -37,10 +32,11 @@ impl Screen for ResultScreen {
         true
     }
 
+    #[allow(unused_variables)]
     fn ui(&mut self, ctx: &egui::Context, interactive: bool) -> Option<StackCommand> {
         let mut command = None;
 
-        egui::Area::new(egui::Id::new("result_overlay"))
+        egui::Area::new(egui::Id::new("pause_overlay"))
             .order(egui::Order::Foreground)
             .fixed_pos(egui::Pos2::ZERO)
             .show(ctx, |ui| {
@@ -68,28 +64,16 @@ impl Screen for ResultScreen {
                             ui.vertical_centered(|ui| {
                                 ui.add_space(40.0);
 
-                                let (title, color) = if self.result.success {
-                                    ("Level Won", egui::Color32::WHITE)
-                                } else {
-                                    ("Level Lost", egui::Color32::RED)
-                                };
-
-                                ui.heading(egui::RichText::new(title).size(40.0).color(color));
-
-                                ui.add_space(15.0);
-
-                                ui.label(
-                                    egui::RichText::new(format!(
-                                        "Delivered Amount: {} / {}",
-                                        self.delivered_amount, self.target_amount
-                                    ))
-                                    .color(egui::Color32::WHITE),
+                                ui.heading(
+                                    egui::RichText::new("Game Paused")
+                                        .size(40.0)
+                                        .color(egui::Color32::WHITE),
                                 );
 
                                 ui.add_space(40.0);
 
                                 if ui
-                                    .add_sized([200.0, 50.0], egui::Button::new("Retry"))
+                                    .add_sized([200.0, 50.0], egui::Button::new("Resume"))
                                     .clicked()
                                 {
                                     command = Some(StackCommand::Pop);
@@ -107,6 +91,15 @@ impl Screen for ResultScreen {
                                     command = Some(StackCommand::ClearAndPush(Box::new(
                                         MainMenuScreen::new(),
                                     )));
+                                }
+
+                                ui.add_space(20.0);
+
+                                if ui
+                                    .add_sized([200.0, 50.0], egui::Button::new("Quit"))
+                                    .clicked()
+                                {
+                                    command = Some(StackCommand::Quit);
                                 }
                             });
                         });

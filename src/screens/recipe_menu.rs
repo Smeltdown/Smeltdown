@@ -2,8 +2,8 @@ use ggez::graphics::{self};
 use ggez::input::keyboard::KeyCode;
 use ggez::{Context, GameResult};
 
-use super::Screen;
-use super::stack_commands::StackCommand;
+use crate::navigation::screen::Screen;
+use crate::navigation::screen_stack::StackCommand;
 
 pub struct RecipeMenuScreen;
 

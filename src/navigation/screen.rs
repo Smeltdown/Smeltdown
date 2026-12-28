@@ -1,16 +1,7 @@
-pub mod build_phase;
-pub mod main_menu;
-pub mod pause_menu;
-pub mod recipe_menu;
-pub mod result_menu;
-pub mod run_phase;
-pub mod screen_stack;
-pub mod stack_commands;
-
 use ggez::graphics::{self};
 use ggez::{Context, GameResult};
 
-use crate::game_screens::stack_commands::StackCommand;
+use super::screen_stack::StackCommand;
 
 pub trait Screen {
     /// Executes when the screen is active and has the update permission

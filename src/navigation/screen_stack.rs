@@ -2,8 +2,15 @@ use ggegui::Gui;
 use ggez::graphics::{self, Canvas};
 use ggez::{Context, GameResult};
 
-use super::Screen;
-use super::StackCommand;
+use super::screen::Screen;
+
+pub enum StackCommand {
+    Push(Box<dyn Screen>),
+    Pop,
+    Replace(Box<dyn Screen>),
+    ClearAndPush(Box<dyn Screen>),
+    Quit,
+}
 
 pub struct ScreenStack {
     stack: Vec<Box<dyn Screen>>,
