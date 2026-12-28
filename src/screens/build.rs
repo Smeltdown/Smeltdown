@@ -78,6 +78,9 @@ impl BuildScreen {
 
     fn record(&mut self, before: Vec<Building>) {
         self.undo_stack.push(before);
+        if self.undo_stack.len() > 30 {
+            self.undo_stack.remove(0);
+        }
         // A new change invalidates the redo stack
         self.redo_stack.clear();
     }
@@ -128,7 +131,7 @@ impl BuildScreen {
                                         self.undo();
                                     }
                                 });
-                                    ui.add_space(2.0);
+                                ui.add_space(2.0);
                                 ui.add_enabled_ui(self.redo_stack.len() > 0, |ui| {
                                     if ui
                                         .add_sized([30.0, 50.0], egui::Button::new("->"))
