@@ -44,6 +44,20 @@ jobs:
             exit 1
           fi
 
+  blank-lines:
+    name: Items are separated by a blank line
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Checking blank lines
+        run: |
+          # A "}" in column 0 must be followed by a blank line, "}" or ")"
+          git ls-files 'src/*.rs' | xargs awk 'FNR == 1 { prev = "" } prev == "}" && $0 != "" && $0 !~ /^[})]/ { print FILENAME ":" FNR ": " $0; bad = 1 } { prev = $0 } END { exit bad }' || {
+            echo "::error::Items must be separated by a blank line."
+            exit 1
+          }
+
   clippy:
     name: Passes clippy without warnings
     runs-on: ubuntu-latest
