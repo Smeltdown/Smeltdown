@@ -40,6 +40,7 @@ fn draw_tile(ctx: &mut Context, canvas: &mut Canvas, tile: &Tile) -> GameResult 
     );
     Ok(())
 }
+
 /// Draws the grid lines in white
 pub fn draw_grid(ctx: &mut Context, canvas: &mut Canvas, map: &Map) -> GameResult {
     let width = map.width as f32 * TILE_SIZE;

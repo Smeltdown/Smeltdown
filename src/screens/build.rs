@@ -35,6 +35,7 @@ pub struct BuildScreen {
     direction: Direction,
     show_grid: bool,
 }
+
 impl BuildScreen {
     pub fn new() -> Self {
         let level = generator::generate_level("test", Difficulty::Easy);

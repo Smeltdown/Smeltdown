@@ -1,4 +1,4 @@
-use ggez::graphics::{self};
+use ggez::graphics;
 use ggez::{Context, GameResult};
 
 use super::screen_stack::StackCommand;
