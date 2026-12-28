@@ -27,23 +27,25 @@ pub enum BtnAction {
     NoAct,
 }
 
-pub struct BuildphaseScreen {
-
+pub struct BuildScreen {
+    level: Level,
     selected_action: BtnAction,
     over_toolbar: bool,
-
+    blueprint: Blueprint,
     direction: Direction,
     show_grid: bool,
 }
-
-impl BuildphaseScreen {
+impl BuildScreen {
     pub fn new() -> Self {
+        let level = generator::generate_level("test", Difficulty::Easy);
+
+        let blueprint = Blueprint::new(level.map.clone());
 
         Self {
-
+            level,
             selected_action: BtnAction::NoAct,
             over_toolbar: false,
-
+            blueprint,
             direction: Direction::South,
             show_grid: true,
         }
@@ -120,7 +122,7 @@ impl BuildphaseScreen {
     }
 }
 
-impl Screen for BuildphaseScreen {
+impl Screen for BuildScreen {
     fn on_resume(&mut self) {
         self.selected_action = BtnAction::NoAct;
     }
@@ -129,9 +131,17 @@ impl Screen for BuildphaseScreen {
         if ctx.keyboard.is_key_just_pressed(KeyCode::Escape) {
             return Ok(Some(StackCommand::Push(Box::new(PauseScreen::new()))));
         }
-        
+        let pos = Position {
+            x: (ctx.mouse.position().x / TILE_SIZE) as u16,
+            y: (ctx.mouse.position().y / TILE_SIZE) as u16,
+        };
+
+        if ctx.mouse.button_just_pressed(MouseButton::Right)
             && !self.over_toolbar
-            
+            && let Err(error) = self.blueprint.remove_building(pos)
+        {
+            println!("Couldn't remove building: {}", error)
+        }
 
         if ctx.keyboard.is_key_just_pressed(KeyCode::T) {
             self.show_grid = !self.show_grid;
@@ -146,13 +156,26 @@ impl Screen for BuildphaseScreen {
 
             BtnAction::BuildBelt => {
                 if ctx.mouse.button_just_pressed(MouseButton::Left) && !self.over_toolbar {
-                    
+                    let building = Building::belt(pos, self.direction);
+                    if let Err(error) = self.blueprint.add_building(building) {
+                        println!("Couldn't place belt: {}", error);
+                    }
                 }
             }
 
             BtnAction::BuildMiner => {
                 if ctx.mouse.button_just_pressed(MouseButton::Left) && !self.over_toolbar {
-                    
+                    let tiles = self.blueprint.map.tiles_at(
+                        pos,
+                        Building::MINER_SIZE,
+                        Building::MINER_SIZE,
+                    );
+                    let miner = Building::miner(pos, self.direction, &tiles);
+                    if let Err(error) =
+                        miner.and_then(|building| self.blueprint.add_building(building))
+                    {
+                        println!("Couldn't place miner: {}", error);
+                    }
                 }
             }
 
@@ -169,7 +192,12 @@ impl Screen for BuildphaseScreen {
     }
 
     fn draw(&mut self, canvas: &mut graphics::Canvas, ctx: &mut Context) -> GameResult {
-       
+        draw_map(ctx, canvas, &self.blueprint.map)?;
+
+        // draws currently in grid placed buildings
+        for building in &self.blueprint.buildings {
+            draw_building(ctx, canvas, building)?;
+        }
         // Draws grid
         if self.show_grid {
             draw_grid(ctx, canvas, &self.blueprint.map)?;
