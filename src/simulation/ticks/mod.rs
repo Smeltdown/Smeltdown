@@ -12,9 +12,7 @@ mod machine_ticks;
 
 /// Simulates a single tick; first lanes then machines
 fn tick(graph: &FlowGraph, state: &mut FlowState, delivered: &mut Vec<Item>) {
-    for lane in state.lanes.iter_mut() {
-        tick_lane(lane);
-    }
+    tick_lane(&graph.lanes, &mut state.lanes);
 
     for (machine, machine_state) in graph.machines.iter().zip(state.machines.iter_mut()) {
         tick_machine(machine, machine_state, &mut state.lanes, delivered);

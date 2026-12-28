@@ -1,12 +1,12 @@
-use crate::buildings::BuildingKind;
+use super::convert_to_machine::near_side;
+use crate::buildings::{Building, BuildingKind};
 use crate::map::blueprint::Blueprint;
 use crate::map::grid::{Position, Side};
 use crate::simulation::flow_graph::{Lane, LaneId, LaneSlot};
 use std::collections::HashMap;
 
-/// Chains the blueprint's belt tiles into lanes. Every Chain becomes two lanes (Left, Right)
-/// with consecutive ids.
-/// Also returns the first slot of each belt tile on its lane on each side.
+/// Chains the blueprint's belt tiles into lanes. Also returns the first slot of each belt tile
+/// on its lane.
 pub(super) fn compress_belts(
     blueprint: &Blueprint,
 ) -> (Vec<Lane>, HashMap<(Position, Side), LaneSlot>) {
@@ -20,29 +20,50 @@ pub(super) fn compress_belts(
         .map(|&belt_tile| (belt_tile.position, belt_tile))
         .collect();
 
-    // For each position: how many belt tiles move their items onto it
-    let mut feeder_count: HashMap<Position, u8> = HashMap::new();
+    // Groups belt tiles by the position they feed into.
+    let mut feeders: HashMap<Position, Vec<&Building>> = HashMap::new();
     for belt_tile in &belt_tiles {
         // The tile in front of this belt tile (None if it would leave the u16 range)
-        if let Some(target) = belt_tile.output_tile() {
-            // head-on belt is not a feeder
-            if let Some(front) = belt_tile_at.get(&target)
-                && front.direction == belt_tile.direction.opposite()
-            {
-                continue;
-            }
-            // Counts start at 0 for positions seen for the first time
-            let count = feeder_count.entry(target).or_insert(0);
-            *count += 1;
+        let Some(target) = belt_tile.output_tile() else {
+            continue;
+        };
+        // head-on belt is not a feeder
+        if let Some(front) = belt_tile_at.get(&target)
+            && front.direction == belt_tile.direction.opposite()
+        {
+            continue;
+        }
+        // Adds belt_tile to the list of feeders for target, creating an empty list first if no entry exists.
+        feeders.entry(target).or_default().push(belt_tile);
+    }
+    // Maps each belt tile to the position of the belt that continues its chain.
+    let mut main_feeder: HashMap<Position, Position> = HashMap::new();
+    for belt_tile in &belt_tiles {
+        let Some(list) = feeders.get(&belt_tile.position) else {
+            continue;
+        };
+        // Select the feeder that continues
+        let main = match list.as_slice() {
+            [only] => Some(*only),
+            // multiple feeders: only the straight one continues
+            _ => list
+                .iter()
+                .copied()
+                .find(|feeder| feeder.direction == belt_tile.direction),
+        };
+        // Store main feeder
+        if let Some(main) = main {
+            main_feeder.insert(belt_tile.position, main.position);
         }
     }
+
     let mut compiled_lanes = Vec::new();
     let mut lane_slot_by_tile = HashMap::new();
     // First pass: tiles that don't continue a chain (0 or 2+ feeders). Second pass: loops,
     // where every tile has exactly one feeder.
     let starts = belt_tiles
         .iter()
-        .filter(|belt_tile| feeder_count.get(&belt_tile.position) != Some(&1))
+        .filter(|belt_tile| !main_feeder.contains_key(&belt_tile.position))
         .chain(&belt_tiles);
     // `tile` is the start of a chain, then moves along it
     for &(mut tile) in starts {
@@ -76,12 +97,10 @@ pub(super) fn compress_belts(
                 .output_tile()
                 .and_then(|position| belt_tile_at.get(&position).copied())
                 .filter(|next_tile| {
-                    // Exactly one feeder, head-on belts not counted (no merging)
-                    feeder_count.get(&next_tile.position) == Some(&1)
+                    // Nothing else feeds it (no merging)
+                    main_feeder.get(&next_tile.position) == Some(&tile.position)
                         // Not visited yet (closes loops)
                         && !lane_slot_by_tile.contains_key(&(next_tile.position, Side::Left))
-                        // Doesn't face back at this tile (no head-on belts)
-                        && next_tile.output_tile() != Some(tile.position)
                 })
             else {
                 break;
@@ -96,8 +115,38 @@ pub(super) fn compress_belts(
                 length: slot_count,
                 positions: positions.clone(),
                 side,
+                feeds_into: None,
             });
         }
+    }
+
+    for lane in &mut compiled_lanes {
+        let Some(last_position) = lane.positions.last() else {
+            continue;
+        };
+        let last = belt_tile_at[last_position];
+        let Some(front) = last
+            .output_tile()
+            .and_then(|position| belt_tile_at.get(&position).copied())
+        else {
+            continue;
+        };
+        if front.direction == last.direction.opposite() {
+            continue;
+        }
+        let (side, offset) = if main_feeder.get(&front.position) == Some(&last.position) {
+            (lane.side, 0)
+        } else {
+            let Some(near) = near_side(front.direction, last.direction) else {
+                continue;
+            };
+            (near, 2)
+        };
+        let target = lane_slot_by_tile[&(front.position, side)];
+        lane.feeds_into = Some(LaneSlot {
+            slot_on_lane: target.slot_on_lane + offset,
+            ..target
+        });
     }
     (compiled_lanes, lane_slot_by_tile)
 }

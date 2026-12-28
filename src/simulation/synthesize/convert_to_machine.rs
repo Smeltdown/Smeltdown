@@ -12,7 +12,7 @@ const MAX_INPUT_REACH: u16 = 2;
 
 /// Defines which side of the belt is nearest from the machine
 /// None if the belt chain is not next to the machine or faces against the item flow or along item flow
-fn near_side(belt: Direction, facing: Direction) -> Option<Side> {
+pub(super) fn near_side(belt: Direction, facing: Direction) -> Option<Side> {
     use Direction::*;
     match (belt, facing) {
         // machine stands on the left side of the belt, so near_side is the left one
