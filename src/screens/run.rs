@@ -7,7 +7,7 @@ use std::collections::HashSet;
 
 use crate::buildings::BuildingKind;
 use crate::map::blueprint::Blueprint;
-use crate::map::grid::{Direction, Position};
+use crate::map::grid::{Direction, Position, Side};
 use crate::map::level::Level;
 use crate::navigation::screen::Screen;
 use crate::navigation::screen_stack::StackCommand;
@@ -135,20 +135,27 @@ impl Screen for RunScreen {
             return Ok(());
         };
 
-        for lane in &flow_view.lanes {
-            for (slot, item) in lane.slots.iter().enumerate() {
-                let Some(item) = *item else {
-                    continue;
-                };
+        for (lane_idx, lane) in flow_view.lanes.iter().enumerate() {
+            let side = if lane_idx % 2 == 0 {
+                Side::Left
+            } else {
+                Side::Right
+            };
+            for lane in &flow_view.lanes {
+                for (slot, item) in lane.slots.iter().enumerate() {
+                    let Some(item) = *item else {
+                        continue;
+                    };
 
-                let position = lane.positions[slot / 4];
-                let Some(&direction) = self.belt_directions.get(&position) else {
-                    // this should not be possible, since every lane from the flowview must correspond to a lane in the blueprint
-                    continue;
-                };
+                    let position = lane.positions[slot / 4];
+                    let Some(&direction) = self.belt_directions.get(&position) else {
+                        // this should not be possible, since every lane from the flowview must correspond to a lane in the blueprint
+                        continue;
+                    };
 
-                let center = slot_center(position, direction, slot % 4);
-                draw_item(ctx, canvas, item, center)?;
+                    let center = slot_center(position, direction, slot % 4, side);
+                    draw_item(ctx, canvas, item, center)?;
+                }
             }
         }
 
