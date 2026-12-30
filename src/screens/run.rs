@@ -12,7 +12,7 @@ use crate::map::level::Level;
 use crate::navigation::screen::Screen;
 use crate::navigation::screen_stack::StackCommand;
 use crate::render::buildings::draw_progress_bar;
-use crate::render::items::{draw_item, slot_center};
+use crate::render::items::{BeltPath, draw_item, lane_paths, slot_center};
 use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };
@@ -42,6 +42,8 @@ pub struct RunScreen {
     machine_positions: HashSet<Position>,
     /// To see if we have been in ResultScreen
     seen_result: bool,
+
+    lane_paths: Vec<Vec<BeltPath>>,
 }
 
 impl RunScreen {
@@ -71,6 +73,7 @@ impl RunScreen {
             belt_directions,
             machine_positions,
             seen_result: false,
+            lane_paths: Vec::new(),
         };
         // Simulation sends the initial pre-simulation state immediately
         screen.handle_events();
@@ -87,6 +90,13 @@ impl RunScreen {
                 } => {
                     self.tick_counter = tick_counter;
                     self.delivered_amount = delivered_amount;
+                    if self.lane_paths.is_empty() {
+                        self.lane_paths = flow_view
+                            .lanes
+                            .iter()
+                            .map(|lane| lane_paths(&lane.positions, &self.belt_directions))
+                            .collect();
+                    }
                     self.flow_view = Some(flow_view);
                 }
                 SimulationEvent::SimulationResult(result) => {
@@ -153,7 +163,13 @@ impl Screen for RunScreen {
                     continue;
                 };
 
-                let center = slot_center(position, direction, slot % 4, side);
+                let center = slot_center(
+                    position,
+                    direction,
+                    slot % 4,
+                    side,
+                    self.lane_paths[lane_idx][slot / 4],
+                );
                 draw_item(ctx, canvas, item, center)?;
             }
         }
