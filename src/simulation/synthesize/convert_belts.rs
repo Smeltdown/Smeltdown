@@ -148,30 +148,6 @@ pub(super) fn compress_belts(
             ..target
         });
     }
-    // Cut sdie-loads that lead back into their own chain (P shapes and rings of chains).
-    // The two lanes of chains `c` are at indices 2c and 2c + 1.
-    let chain_count = compiled_lanes.len() / 2;
-    for chain in 0..chain_count {
-        let Some(target) = compiled_lanes[chain * 2].feeds_into else {
-            continue;
-        };
-        // A closed loop enters at slot 0 of a tile, a side-load at slot 2
-        if target.slot_on_lane % 4 != 2 {
-            continue;
-        }
-        // Follow the belts downstream and see if we come back
-        let mut current = target.lane.0 as usize / 2;
-        for _ in 0..chain_count {
-            if current == chain {
-                compiled_lanes[chain * 2].feeds_into = None;
-                compiled_lanes[chain * 2 + 1].feeds_into = None;
-                break;
-            }
-            let Some(next) = compiled_lanes[chain * 2].feeds_into else {
-                break;
-            };
-            current = next.lane.0 as usize / 2;
-        }
-    }
+
     (compiled_lanes, lane_slot_by_tile)
 }

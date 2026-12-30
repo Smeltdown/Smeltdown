@@ -52,6 +52,7 @@ pub fn synthesize(blueprint: &Blueprint) -> FlowGraph {
         let mut order = Vec::with_capacity(lanes.len());
         let mut done = vec![false; lanes.len()];
         while order.len() < done.len() {
+            let before = order.len();
             for (i, lane) in lanes.iter().enumerate() {
                 let target_done = lane.feeds_into.is_none_or(|target| {
                     let target = target.lane.0 as usize;
@@ -60,6 +61,10 @@ pub fn synthesize(blueprint: &Blueprint) -> FlowGraph {
                 if !done[i] && target_done {
                     done[i] = true;
                     order.push(i);
+                }
+                if order.len() == before {
+                    order.extend((0..lanes.len()).filter(|&i| !done[i]));
+                    break;
                 }
             }
         }
