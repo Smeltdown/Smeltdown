@@ -4,6 +4,8 @@ use crate::map::grid::{Position, Side};
 pub struct FlowGraph {
     pub(super) machines: Vec<Machine>,
     pub(super) lanes: Vec<Lane>,
+    /// Lane indeces in the order they are ticked, target lanes first
+    pub(super) lane_order: Vec<usize>,
 }
 
 /// Every machine has an input and an output side.

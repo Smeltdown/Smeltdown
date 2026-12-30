@@ -1,7 +1,7 @@
 mod convert_belts;
 mod convert_to_machine;
 
-use super::flow_graph::FlowGraph;
+use super::flow_graph::{FlowGraph, Lane};
 use crate::buildings::BuildingKind;
 use crate::map::TileKind;
 use crate::map::blueprint::Blueprint;
@@ -48,8 +48,29 @@ pub fn synthesize(blueprint: &Blueprint) -> FlowGraph {
             ));
         }
     }
+    fn downstream_first(lanes: &[Lane]) -> Vec<usize> {
+        let mut order = Vec::with_capacity(lanes.len());
+        let mut done = vec![false; lanes.len()];
+        while order.len() < done.len() {
+            for (i, lane) in lanes.iter().enumerate() {
+                let target_done = lane.feeds_into.is_none_or(|target| {
+                    let target = target.lane.0 as usize;
+                    target == i || done[target]
+                });
+                if !done[i] && target_done {
+                    done[i] = true;
+                    order.push(i);
+                }
+            }
+        }
+        order
+    }
 
     let machines = miner_machines.chain(delivery_machines).collect();
-
-    FlowGraph { machines, lanes }
+    let lane_order = downstream_first(&lanes);
+    FlowGraph {
+        machines,
+        lanes,
+        lane_order,
+    }
 }
