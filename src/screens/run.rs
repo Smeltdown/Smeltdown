@@ -141,21 +141,20 @@ impl Screen for RunScreen {
             } else {
                 Side::Right
             };
-            for lane in &flow_view.lanes {
-                for (slot, item) in lane.slots.iter().enumerate() {
-                    let Some(item) = *item else {
-                        continue;
-                    };
 
-                    let position = lane.positions[slot / 4];
-                    let Some(&direction) = self.belt_directions.get(&position) else {
-                        // this should not be possible, since every lane from the flowview must correspond to a lane in the blueprint
-                        continue;
-                    };
+            for (slot, item) in lane.slots.iter().enumerate() {
+                let Some(item) = *item else {
+                    continue;
+                };
 
-                    let center = slot_center(position, direction, slot % 4, side);
-                    draw_item(ctx, canvas, item, center)?;
-                }
+                let position = lane.positions[slot / 4];
+                let Some(&direction) = self.belt_directions.get(&position) else {
+                    // this should not be possible, since every lane from the flowview must correspond to a lane in the blueprint
+                    continue;
+                };
+
+                let center = slot_center(position, direction, slot % 4, side);
+                draw_item(ctx, canvas, item, center)?;
             }
         }
 
