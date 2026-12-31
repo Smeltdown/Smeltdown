@@ -5,7 +5,7 @@
 ```text
 FlowGraph (read-only) ──┬──────────────────┐
                         ▼                  ▼
- FlowState ──▶ tick_lane (each lane) ──▶ tick_machine (each machine) ──▶ FlowState
+ FlowState ──▶ tick_lanes (each lane) ──▶ tick_machines (each machine) ──▶ FlowState
  (tick n)      items move 1 slot         pick up → start → produce      (tick n + 1)
                                          → output                           │
                                                                             ▼
@@ -34,7 +34,7 @@ It only decides what the state looks like at the end of a tick, not the throughp
 Which one is used barely matters for the game rules (see `Smeltdown game concept.md`: Level generator -> reference
 solution, Run evaluation, Scoring), because the reference solution is measured with the same simulation.
 
-## tick_lane (`lane_ticks.rs`)
+## tick_lanes (`lane_ticks.rs`)
 
 Moves all `items` in a `lane` forward by one `slot` if the `slot` ahead is free.
 
@@ -45,9 +45,9 @@ Moves all `items` in a `lane` forward by one `slot` if the `slot` ahead is free.
 - E.g. for a `lane` with 10 slots the range is `0..9`, so `i` is `8, 7, 6, ..., 0` and `swap` is called on the slots
   `(8, 9), (7, 8), (6, 7), ..., (0, 1)`.
 - `slots_length.saturating_sub(1)` avoids a `usize` underflow for a `lane` without slots.
-- So that every item can use its movement we `tick` the lanes targeted by other lanes first(here main) and then the lanes that feed into the target lanes (here side)
- because if we move all lanes and then let the items between lanes move it can happen that the items on the side-lane dont move as intended
-- E.g we look at four slots with and without all lanes move then merge and main lanes move merge then side moves and assuming our merge always lands in slot 3 and single Lane for ease of showing it
+- So that every item can use its movement we `tick` the lanes targeted by other lanes first (here main) and then the lanes that feed into the target lanes (here side),
+  because if we move all lanes and then let the items between lanes move it can happen that the items on the side-lane dont move as intended
+- we look at four slots with and without all lanes move then merge and main lanes move merge then side moves and assuming our merge always lands in slot 3 and single Lane for ease of showing it
  ```text
  1. Move every lane then merge
  before the tick:           tick every lane:           merge lanes(= state in which it goes to the next tick):
@@ -64,7 +64,7 @@ Moves all `items` in a `lane` forward by one `slot` if the `slot` ahead is free.
                  [ X ]                      [ X ]                      [ X ]                      [   ]
  
  ```
-we want the movement of the 2. example beacuse in the first it wastes the movement of the side lane as only Z moves but Y and X dont even though they could have moved
+we want the movement of the second example because in the first it wastes the movement of the side lane as only Z moves but Y and X do not even though they could have moved
 
 ## tick_machine (`machine_ticks.rs`)
 

@@ -77,15 +77,14 @@ impl Direction {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 /// Side of the lane on each belt.
 pub enum Side {
-    Left,
-    Right,
+    Left = 0,
+    Right = 1,
 }
 
 impl Side {
     /// fixed order first Left then Right. Left is 0 as u16 and Right is 1 as u16
     pub const ALL: [Side; 2] = [Side::Left, Side::Right];
-    /// Defines which side of the belt is nearest from the machine or belt
-    /// None if the belt chain is not next to the machine or belt or faces against the item flow or along item flow
+    /// the lane of the belt nearest to a building or belt that faces into it; None when it faces along or against the flow
     pub fn near_side(belt: Direction, facing: Direction) -> Option<Side> {
         use Direction::*;
         match (belt, facing) {

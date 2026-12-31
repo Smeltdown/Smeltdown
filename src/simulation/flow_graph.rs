@@ -110,7 +110,7 @@ pub struct Lane {
     /// Only read when creating a `FlowView`.
     pub positions: Vec<Position>,
     pub side: Side,
-    /// Slot that receives the item leaving this lane, 'None' if the lane ends
+    /// Slot that receives the item leaving this lane, `None` if the lane ends
     pub feeds_into: Option<LaneSlot>,
 }
 

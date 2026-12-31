@@ -4,13 +4,17 @@ use crate::map::grid::{Position, Side};
 use crate::simulation::flow_graph::{Lane, LaneId, LaneSlot};
 use std::collections::HashMap;
 
+/// Result of `compress_belts`
 pub(super) struct CompressedBelts<'a> {
+    /// Two lanes per belt chain, `Left` then `Right`, with consecutive ids
     pub lanes: Vec<Lane>,
+    /// First slot of each belt tile on each of its two lanes
     pub lane_slot_by_tile: HashMap<(Position, Side), LaneSlot>,
+    /// The belt buildings by position, borrowed from the blueprint
     pub belt_tile_at: HashMap<Position, &'a Building>,
 }
-/// Chains the blueprint's belt tiles into lanes. Also returns the first slot of each belt tile
-/// on its lane.
+
+/// Chains the belt tiles into lanes and connects them (see `simulation.md`, "Synthesis").
 pub(super) fn compress_belts(blueprint: &Blueprint) -> CompressedBelts<'_> {
     let belt_tiles: Vec<_> = blueprint
         .buildings
@@ -77,7 +81,7 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> CompressedBelts<'_> {
         // Slots assigned so far; every tile adds 4
         let mut slot_count = 0;
         let mut positions = Vec::new();
-        // id of the Left lane, Right lane is base +1 check Side::ALL
+        // id of the Left lane, Right lane is base + 1, see Side::ALL
         let base = u16::try_from(compiled_lanes.len()).expect("Too many lanes");
         // Walk the chain tile by tile in the lane direction
         loop {
@@ -133,10 +137,7 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> CompressedBelts<'_> {
         else {
             continue;
         };
-        if is_head_on(front, last) {
-            continue;
-        }
-        // for closed loops, where the walk stopped because the front tile was already visited
+        // front's main feeder is this tile, which only happens in closed loops; otherwise a side-load onto the nearest lane at slot offset 2
         let (side, offset) = if main_feeder.get(&front.position) == Some(&last.position) {
             (lane.side, 0)
         } else {
@@ -159,10 +160,12 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> CompressedBelts<'_> {
     }
 }
 
+/// Whether two belts point in opposite directions
 fn is_head_on(a: &Building, b: &Building) -> bool {
     a.direction == b.direction.opposite()
 }
 
+/// Returns the lane ids in tick order, target lanes first (see `tick.md`, "Lane order").
 pub(super) fn downstream_first(lanes: &[Lane]) -> Vec<u16> {
     let mut order = Vec::with_capacity(lanes.len());
     let mut done = vec![false; lanes.len()];
@@ -186,7 +189,7 @@ pub(super) fn downstream_first(lanes: &[Lane]) -> Vec<u16> {
             }
         }
 
-        // If no progress was made, break a cycle.
+        // If no progress was made, pick a lane inside the cycle.
         if order.len() == before {
             let mut i = done.iter().position(|&d| !d).unwrap();
 
@@ -202,6 +205,5 @@ pub(super) fn downstream_first(lanes: &[Lane]) -> Vec<u16> {
             order.push(u16::try_from(i).expect("Too many lanes"));
         }
     }
-
     order
 }

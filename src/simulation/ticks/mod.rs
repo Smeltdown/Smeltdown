@@ -1,6 +1,6 @@
 use crate::items::Item;
 use crate::simulation::ticks::lane_ticks::tick_lanes;
-use crate::simulation::ticks::machine_ticks::tick_machines;
+use crate::simulation::ticks::machine_ticks::tick_machine;
 use crate::simulation::{
     FlowView, MAX_TICKS, SimulationEvent, SimulationResult, SimulationVars, flow_graph::FlowGraph,
     flow_state::FlowState,
@@ -15,7 +15,7 @@ fn tick(graph: &FlowGraph, state: &mut FlowState, delivered: &mut Vec<Item>) {
     tick_lanes(&graph.lanes, &graph.lane_order, &mut state.lanes);
 
     for (machine, machine_state) in graph.machines.iter().zip(state.machines.iter_mut()) {
-        tick_machines(machine, machine_state, &mut state.lanes, delivered);
+        tick_machine(machine, machine_state, &mut state.lanes, delivered);
     }
 }
 

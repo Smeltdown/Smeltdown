@@ -39,8 +39,7 @@ fn input_sources(
     sources
 }
 
-/// Processes a miner into a machine. A miner without a belt in front of it can't deliver
-/// anything, so it gets no machine. Always outputs onto the nearest lane.
+/// Processes a miner into a machine (see `simulation.md`, "Machines"). No belt in front: no machine.
 pub(super) fn miner_to_machine(
     building: &Building,
     belt_tile_at: &HashMap<Position, &Building>,
@@ -57,13 +56,13 @@ pub(super) fn miner_to_machine(
     let belt = belt_tile_at.get(&front)?;
 
     let side = if belt.direction == building.direction {
-        // Right Side for same direction output
+        // The belt leads away from the miner
         Side::Right
     } else if belt.direction == building.direction.opposite() {
-        // No output for opposite directions
+        // The belt leads into the miner: no output
         return None;
     } else {
-        // For parallel belts use near_side
+        // The belt runs past the miner: the lane nearest to it (`Side::near_side`)
         Side::near_side(belt.direction, building.direction)?
     };
     let output_target = lane_slot_by_tile[&(front, side)];
@@ -82,9 +81,7 @@ pub(super) fn miner_to_machine(
     Some(machine.unwrap())
 }
 
-/// Processes the belt on one direction of a delivery point into a machine that takes any item from
-/// the end of that belt (either side/ lane) and outputs nothing. Without a belt pointing at the delivery point from
-/// that side, it gets no machine.
+/// Processes a delivery_point_tile which has a belt pointing at it into a machine (see `simulation.md`, "Machines").
 pub(super) fn delivery_point_to_machine(
     delivery_position: Position,
     direction: Direction,
@@ -110,7 +107,7 @@ pub(super) fn delivery_point_to_machine(
             required_amount: 1,
             buffer_size: 2,
         }]),
-        // reach is 1 because we only want the belt right in front of it and Slot 3 because its the last one
+        // reach is 1 because we only want the belt right in front of it and Slot 3 because it is the last one
         input_sources: Some(
             input_sources(delivery_position, direction, 1, lane_slot_by_tile)
                 .into_iter()

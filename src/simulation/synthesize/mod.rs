@@ -44,6 +44,7 @@ pub fn synthesize(blueprint: &Blueprint) -> FlowGraph {
     }
 
     let machines = miner_machines.chain(delivery_machines).collect();
+    // Lanes are ticked in this order: target lanes first
     let lane_order = downstream_first(&lanes);
     FlowGraph {
         machines,
