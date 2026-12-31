@@ -1,3 +1,4 @@
+use egui::Key::U;
 use ggez::graphics::{Canvas, Color, DrawMode, DrawParam, Mesh, Rect};
 use ggez::{Context, GameResult};
 
@@ -92,20 +93,25 @@ pub fn slot_center(position: Position, s: usize, side: Side, path: BeltPath) -> 
     let qx = u * u * p0[0] + 2.0 * u * t * p1[0] + t * t * p2[0];
     let qy = u * u * p0[1] + 2.0 * u * t * p1[1] + t * t * p2[1];
 
-    // direction of current travel point
-    let tan = [
-        2.0 * u * (p1[0] - p0[0]) + 2.0 * t * (p2[0] - p1[0]),
-        2.0 * u * (p1[1] - p0[1]) + 2.0 * t * (p2[1] - p1[1]),
-    ];
-
     // offset for the two lane sides
     let offset = match side {
         Side::Left => -0.25,
         Side::Right => 0.25,
     };
+    // tangent to bezier at t, points current direction
+    let tan = [
+        2.0 * u * (p1[0] - p0[0]) + 2.0 * t * (p2[0] - p1[0]),
+        2.0 * u * (p1[1] - p0[1]) + 2.0 * t * (p2[1] - p1[1]),
+    ];
+
+    // tangent length
+    let len = (tan[0] * tan[0] + tan[1] * tan[1]).sqrt();
+
+    // unit normal to tangent, length of 1
+    let normal = [-tan[1] / len, tan[0] / len];
 
     [
-        (position.x as f32 + qx + tan[0] * offset) * TILE_SIZE,
-        (position.y as f32 + qy + tan[1] * offset) * TILE_SIZE,
+        (position.x as f32 + qx + normal[0] * offset) * TILE_SIZE,
+        (position.y as f32 + qy + normal[1] * offset) * TILE_SIZE,
     ]
 }
