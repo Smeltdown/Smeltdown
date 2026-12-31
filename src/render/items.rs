@@ -38,7 +38,7 @@ pub fn draw_item(
     Ok(())
 }
 
-#[derive(Copy, Clone)]
+#[derive(Copy, Clone, Debug)]
 pub struct BeltPath {
     pub entry: Direction,
     pub exit: Direction,
@@ -75,43 +75,37 @@ pub fn lane_paths(positions: &[Position], dirs: &HashMap<Position, Direction>) -
 }
 
 /// Helps determine an item's path and position along a belt.
-pub fn slot_center(
-    position: Position,
-    direction: Direction,
-    slot_in_belt: usize,
-    side: Side,
-    path: BeltPath,
-) -> [f32; 2] {
-    let t = (slot_in_belt as f32 + 0.5) / 4.0;
-    let (x, y) = path.exit.to_step();
-    let (rx, ry) = path.exit.rotate_cw().to_step();
+pub fn slot_center(position: Position, s: usize, side: Side, path: BeltPath) -> [f32; 2] {
+    let t = ((s as f32 + 0.5) / 4.0).clamp(0.0, 1.0);
+
+    let tile_edge = |d: Direction| {
+        let (dx, dy) = d.to_step();
+        [0.5 + dx as f32 * 0.5, 0.5 + dy as f32 * 0.5]
+    };
+
+    // startpoint, center, endpoint of the tile
+    let (p0, p1, p2) = (tile_edge(path.entry), [0.5, 0.5], tile_edge(path.exit));
+
+    let u = 1.0 - t;
+
+    // current travel point with bezier
+    let qx = u * u * p0[0] + 2.0 * u * t * p1[0] + t * t * p2[0];
+    let qy = u * u * p0[1] + 2.0 * u * t * p1[1] + t * t * p2[1];
+
+    // direction of current travel point
+    let tan = [
+        2.0 * u * (p1[0] - p0[0]) + 2.0 * t * (p2[0] - p1[0]),
+        2.0 * u * (p1[1] - p0[1]) + 2.0 * t * (p2[1] - p1[1]),
+    ];
+
+    // offset for the two lane sides
     let offset = match side {
-        Side::Left => 0.25,
-        Side::Right => 0.75,
+        Side::Left => -0.25,
+        Side::Right => 0.25,
     };
 
     [
-        (position.x as f32 + x * t + rx * offset) * TILE_SIZE,
-        (position.y as f32 + y * t + ry * offset) * TILE_SIZE,
+        (position.x as f32 + qx + tan[0] * offset) * TILE_SIZE,
+        (position.y as f32 + qy + tan[1] * offset) * TILE_SIZE,
     ]
 }
-/*pub fn lane_pos(position: Position, s: f32, side: Side, path: BeltPath) -> [f32; 2] {
-    let t = (s / 4.0).clamp(0.0, 1.0);
-    //step in tile direction
-    let (fx, fy) = path.exit.delta();
-    //step to right of current tile
-    let (rx, ry) = path.exit.rotate_cw().delta();
-    let offset = match side {
-        Side::Left => -LANE_OFFSET,
-        Side::Right => LANE_OFFSET,
-    };
-
-    [
-        (position.x as f32 + 0.5 + fx * (t) + rx * offset) * TILE_SIZE,
-        (position.y as f32 + 0.5 + fy * (t) + ry * offset) * TILE_SIZE,
-    ]
-}
-/// Helps determine an item's path and position along a belt.
-pub fn slot_center(position: Position, slot_in_belt: u16, side: Side, path: BeltPath) -> [f32; 2] {
-    lane_pos(position, slot_in_belt as f32 + 0.5, side, path)
-}*/

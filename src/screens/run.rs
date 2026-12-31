@@ -158,14 +158,11 @@ impl Screen for RunScreen {
                 };
 
                 let position = lane.positions[slot / 4];
-                let Some(&direction) = self.belt_directions.get(&position) else {
-                    // this should not be possible, since every lane from the flowview must correspond to a lane in the blueprint
-                    continue;
-                };
+                self.belt_directions.get(&position);
+                // this should not be possible, since every lane from the flowview must correspond to a lane in the blueprint
 
                 let center = slot_center(
                     position,
-                    direction,
                     slot % 4,
                     side,
                     self.lane_paths[lane_idx][slot / 4],
