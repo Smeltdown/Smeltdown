@@ -3,7 +3,7 @@ use crate::simulation::flow_graph::Lane;
 use crate::simulation::flow_state::LaneState;
 
 /// Moves every lane by one slot, target lanes before the lanes feeding them
-pub(super) fn tick_lane(lanes: &[Lane], order: &[usize], states: &mut [LaneState]) {
+pub(super) fn tick_lanes(lanes: &[Lane], order: &[usize], states: &mut [LaneState]) {
     for &i in order {
         let Some(last) = states[i].lane_slots.len().checked_sub(1) else {
             continue;
@@ -15,7 +15,7 @@ pub(super) fn tick_lane(lanes: &[Lane], order: &[usize], states: &mut [LaneState
                 move_items(&mut states[i].lane_slots);
                 states[i].lane_slots[0] = carried;
             }
-            // Other lane, which has already moved: hand over first, then move
+            // Target lane, normally already moved this tick (not so for a P-shape or a cycle): hand over first, then move
             Some(target) => {
                 let target_lane = target.lane.0 as usize;
                 let slot = target.slot_on_lane as usize;

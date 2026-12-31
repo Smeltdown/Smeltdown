@@ -1,15 +1,17 @@
-use super::convert_to_machine::near_side;
 use crate::buildings::{Building, BuildingKind};
 use crate::map::blueprint::Blueprint;
 use crate::map::grid::{Position, Side};
 use crate::simulation::flow_graph::{Lane, LaneId, LaneSlot};
 use std::collections::HashMap;
 
+pub(super) struct CompressedBelts<'a> {
+    pub lanes: Vec<Lane>,
+    pub lane_slot_by_tile: HashMap<(Position, Side), LaneSlot>,
+    pub belt_tile_at: HashMap<Position, &'a Building>,
+}
 /// Chains the blueprint's belt tiles into lanes. Also returns the first slot of each belt tile
 /// on its lane.
-pub(super) fn compress_belts(
-    blueprint: &Blueprint,
-) -> (Vec<Lane>, HashMap<(Position, Side), LaneSlot>) {
+pub(super) fn compress_belts(blueprint: &Blueprint) -> CompressedBelts<'_> {
     let belt_tiles: Vec<_> = blueprint
         .buildings
         .iter()
@@ -29,7 +31,7 @@ pub(super) fn compress_belts(
         };
         // head-on belt is not a feeder
         if let Some(front) = belt_tile_at.get(&target)
-            && front.direction == belt_tile.direction.opposite()
+            && is_head_on(front, belt_tile)
         {
             continue;
         }
@@ -59,8 +61,8 @@ pub(super) fn compress_belts(
 
     let mut compiled_lanes = Vec::new();
     let mut lane_slot_by_tile = HashMap::new();
-    // First pass: tiles that don't continue a chain (0 or 2+ feeders). Second pass: loops,
-    // where every tile has exactly one feeder.
+    // First pass: tiles without a main feeder.
+    // Second pass: loops, where every tile has a main feeder.
     let starts = belt_tiles
         .iter()
         .filter(|belt_tile| !main_feeder.contains_key(&belt_tile.position))
@@ -97,7 +99,7 @@ pub(super) fn compress_belts(
                 .output_tile()
                 .and_then(|position| belt_tile_at.get(&position).copied())
                 .filter(|next_tile| {
-                    // Nothing else feeds it (no merging)
+                    // tile is the main feeder of next_tile
                     main_feeder.get(&next_tile.position) == Some(&tile.position)
                         // Not visited yet (closes loops)
                         && !lane_slot_by_tile.contains_key(&(next_tile.position, Side::Left))
@@ -131,13 +133,14 @@ pub(super) fn compress_belts(
         else {
             continue;
         };
-        if front.direction == last.direction.opposite() {
+        if is_head_on(front, last) {
             continue;
         }
+        // for closed loops, where the walk stopped because the front tile was already visited
         let (side, offset) = if main_feeder.get(&front.position) == Some(&last.position) {
             (lane.side, 0)
         } else {
-            let Some(near) = near_side(front.direction, last.direction) else {
+            let Some(near) = Side::near_side(front.direction, last.direction) else {
                 continue;
             };
             (near, 2)
@@ -149,5 +152,40 @@ pub(super) fn compress_belts(
         });
     }
 
-    (compiled_lanes, lane_slot_by_tile)
+    CompressedBelts {
+        lanes: compiled_lanes,
+        lane_slot_by_tile,
+        belt_tile_at,
+    }
+}
+
+fn is_head_on(a: &Building, b: &Building) -> bool {
+    a.direction == b.direction.opposite()
+}
+
+pub(super) fn downstream_first(lanes: &[Lane]) -> Vec<usize> {
+    let mut order = Vec::with_capacity(lanes.len());
+    let mut done = vec![false; lanes.len()];
+    while order.len() < done.len() {
+        let before = order.len();
+        for (i, lane) in lanes.iter().enumerate() {
+            let target_done = lane.feeds_into.is_none_or(|target| {
+                let target = target.lane.0 as usize;
+                target == i || done[target]
+            });
+            if !done[i] && target_done {
+                done[i] = true;
+                order.push(i);
+            }
+            if order.len() == before {
+                let mut i = done.iter().position(|&d| !d).unwrap();
+                for _ in 0..lanes.len() {
+                    i = lanes[i].feeds_into.unwrap().lane.0 as usize;
+                }
+                done[i] = true;
+                order.push(i);
+            }
+        }
+    }
+    order
 }

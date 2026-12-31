@@ -7,7 +7,7 @@ use crate::simulation::flow_state::{LaneState, MachineState};
 /// For more details on the steps see the helper functions below
 ///
 /// Order (pick up items -> start production -> produce -> output items onto lane)
-pub(super) fn tick_machine(
+pub(super) fn tick_machines(
     machine: &Machine,
     state: &mut MachineState,
     lanes: &mut [LaneState],

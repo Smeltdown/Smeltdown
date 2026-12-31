@@ -84,4 +84,16 @@ pub enum Side {
 impl Side {
     /// fixed order first Left then Right. Left is 0 as u16 and Right is 1 as u16
     pub const ALL: [Side; 2] = [Side::Left, Side::Right];
+    /// Defines which side of the belt is nearest from the machine or belt
+    /// None if the belt chain is not next to the machine or belt or faces against the item flow or along item flow
+    pub fn near_side(belt: Direction, facing: Direction) -> Option<Side> {
+        use Direction::*;
+        match (belt, facing) {
+            // machine stands on the left side of the belt, so near_side is the left one
+            (East, South) | (North, East) | (West, North) | (South, West) => Some(Side::Left),
+            // machine stands on the right side of the belt, so near_side is the right one
+            (East, North) | (North, West) | (West, South) | (South, East) => Some(Side::Right),
+            _ => None,
+        }
+    }
 }
