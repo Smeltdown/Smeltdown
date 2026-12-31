@@ -3,26 +3,29 @@ use crate::simulation::flow_graph::Lane;
 use crate::simulation::flow_state::LaneState;
 
 /// Moves every lane by one slot, target lanes before the lanes feeding them
-pub(super) fn tick_lanes(lanes: &[Lane], order: &[usize], states: &mut [LaneState]) {
-    for &i in order {
+pub(super) fn tick_lanes(lanes: &[Lane], order: &[u16], states: &mut [LaneState]) {
+    for &lane_id in order {
+        let i = usize::from(lane_id);
+
         let Some(last) = states[i].lane_slots.len().checked_sub(1) else {
             continue;
         };
+
         match lanes[i].feeds_into {
-            // Closed loop: take the end item out, move the rest, put it at the start
-            Some(target) if target.lane.0 as usize == i && target.slot_on_lane == 0 => {
+            Some(target) if usize::from(target.lane.0) == i && target.slot_on_lane == 0 => {
                 let carried = states[i].lane_slots[last].take();
                 move_items(&mut states[i].lane_slots);
                 states[i].lane_slots[0] = carried;
             }
-            // Target lane, normally already moved this tick (not so for a P-shape or a cycle): hand over first, then move
             Some(target) => {
-                let target_lane = target.lane.0 as usize;
-                let slot = target.slot_on_lane as usize;
+                let target_lane = usize::from(target.lane.0);
+                let slot = usize::from(target.slot_on_lane);
+
                 if states[target_lane].lane_slots[slot].is_none() {
                     states[target_lane].lane_slots[slot] = states[i].lane_slots[last].take();
                 }
-                move_items(&mut states[i].lane_slots)
+
+                move_items(&mut states[i].lane_slots);
             }
             None => move_items(&mut states[i].lane_slots),
         }

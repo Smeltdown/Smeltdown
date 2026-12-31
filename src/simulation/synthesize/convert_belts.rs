@@ -78,7 +78,7 @@ pub(super) fn compress_belts(blueprint: &Blueprint) -> CompressedBelts<'_> {
         let mut slot_count = 0;
         let mut positions = Vec::new();
         // id of the Left lane, Right lane is base +1 check Side::ALL
-        let base = compiled_lanes.len() as u16;
+        let base = u16::try_from(compiled_lanes.len()).expect("Too many lanes");
         // Walk the chain tile by tile in the lane direction
         loop {
             positions.push(tile.position);
@@ -163,29 +163,45 @@ fn is_head_on(a: &Building, b: &Building) -> bool {
     a.direction == b.direction.opposite()
 }
 
-pub(super) fn downstream_first(lanes: &[Lane]) -> Vec<usize> {
+pub(super) fn downstream_first(lanes: &[Lane]) -> Vec<u16> {
     let mut order = Vec::with_capacity(lanes.len());
     let mut done = vec![false; lanes.len()];
-    while order.len() < done.len() {
+
+    while order.len() < lanes.len() {
         let before = order.len();
+
         for (i, lane) in lanes.iter().enumerate() {
+            if done[i] {
+                continue;
+            }
+
             let target_done = lane.feeds_into.is_none_or(|target| {
-                let target = target.lane.0 as usize;
+                let target = usize::from(target.lane.0);
                 target == i || done[target]
             });
-            if !done[i] && target_done {
+
+            if target_done {
                 done[i] = true;
-                order.push(i);
-            }
-            if order.len() == before {
-                let mut i = done.iter().position(|&d| !d).unwrap();
-                for _ in 0..lanes.len() {
-                    i = lanes[i].feeds_into.unwrap().lane.0 as usize;
-                }
-                done[i] = true;
-                order.push(i);
+                order.push(u16::try_from(i).expect("Too many lanes"));
             }
         }
+
+        // If no progress was made, break a cycle.
+        if order.len() == before {
+            let mut i = done.iter().position(|&d| !d).unwrap();
+
+            for _ in 0..lanes.len() {
+                let target = lanes[i]
+                    .feeds_into
+                    .expect("Unresolved lane without a target");
+
+                i = usize::from(target.lane.0);
+            }
+
+            done[i] = true;
+            order.push(u16::try_from(i).expect("Too many lanes"));
+        }
     }
+
     order
 }
