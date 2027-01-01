@@ -44,6 +44,7 @@ pub struct BeltPath {
     pub exit: Direction,
 }
 
+/// Returns direction to go from a to b
 fn to_dir(a: Position, b: Position) -> Option<Direction> {
     match (b.x as i32 - a.x as i32, b.y as i32 - a.y as i32) {
         (0, -1) => Some(Direction::North),
@@ -54,7 +55,7 @@ fn to_dir(a: Position, b: Position) -> Option<Direction> {
     }
 }
 
-// gets entry & exit of tiles where items path goes through
+/// Entry & exit of tiles along a lane
 pub fn lane_paths(positions: &[Position], dirs: &HashMap<Position, Direction>) -> Vec<BeltPath> {
     let pos = positions;
 
@@ -88,7 +89,7 @@ pub fn item_pos(position: Position, s: usize, side: Side, path: BeltPath) -> [f3
 
     let u = 1.0 - t;
 
-    // current travel point with bezier
+    // current travel point on bezier
     let qx = u * u * p0[0] + 2.0 * u * t * p1[0] + t * t * p2[0];
     let qy = u * u * p0[1] + 2.0 * u * t * p1[1] + t * t * p2[1];
 
@@ -97,7 +98,8 @@ pub fn item_pos(position: Position, s: usize, side: Side, path: BeltPath) -> [f3
         Side::Left => -0.25,
         Side::Right => 0.25,
     };
-    // tangent to bezier at t, points current direction
+
+    // tangent to bezier at t, current direction of the travel point
     let tan = [
         2.0 * u * (p1[0] - p0[0]) + 2.0 * t * (p2[0] - p1[0]),
         2.0 * u * (p1[1] - p0[1]) + 2.0 * t * (p2[1] - p1[1]),
@@ -106,7 +108,7 @@ pub fn item_pos(position: Position, s: usize, side: Side, path: BeltPath) -> [f3
     // tangent length
     let len = (tan[0] * tan[0] + tan[1] * tan[1]).sqrt();
 
-    // unit normal to tangent, length of 1
+    // unit normal to tangent
     let normal = [-tan[1] / len, tan[0] / len];
 
     [
