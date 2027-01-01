@@ -72,7 +72,7 @@ pub fn lane_paths(positions: &[Position], dirs: &HashMap<Position, Direction>) -
             BeltPath { entry, exit }
         })
         .collect()
-    //TODO: case for loop?
+    // TODO: case for loop?
 }
 
 /// Helps determine an item's path and position along a belt.
@@ -106,7 +106,7 @@ pub fn item_pos(position: Position, s: usize, side: Side, path: BeltPath) -> [f3
     ];
 
     // tangent length
-    let len = (tan[0] * tan[0] + tan[1] * tan[1]).sqrt();
+    let len = (tan[0] * tan[0] + tan[1] * tan[1]).sqrt().max(f32::EPSILON);
 
     // unit normal to tangent
     let normal = [-tan[1] / len, tan[0] / len];
