@@ -44,7 +44,7 @@ pub struct BeltPath {
     pub exit: Direction,
 }
 
-fn dir_between(a: Position, b: Position) -> Option<Direction> {
+fn to_dir(a: Position, b: Position) -> Option<Direction> {
     match (b.x as i32 - a.x as i32, b.y as i32 - a.y as i32) {
         (0, -1) => Some(Direction::North),
         (1, 0) => Some(Direction::East),
@@ -65,7 +65,7 @@ pub fn lane_paths(positions: &[Position], dirs: &HashMap<Position, Direction>) -
                 .unwrap_or_else(|| panic!("mismatch between lane and blueprint belts"));
             let prev = if i > 0 { Some(pos[i - 1]) } else { None };
             let entry = prev
-                .and_then(|p| dir_between(pos[i], p))
+                .and_then(|p| to_dir(pos[i], p))
                 //default to straight path
                 .unwrap_or(exit.opposite());
             BeltPath { entry, exit }
@@ -75,7 +75,7 @@ pub fn lane_paths(positions: &[Position], dirs: &HashMap<Position, Direction>) -
 }
 
 /// Helps determine an item's path and position along a belt.
-pub fn slot_center(position: Position, s: usize, side: Side, path: BeltPath) -> [f32; 2] {
+pub fn item_pos(position: Position, s: usize, side: Side, path: BeltPath) -> [f32; 2] {
     let t = ((s as f32 + 0.5) / 4.0).clamp(0.0, 1.0);
 
     let tile_edge = |d: Direction| {

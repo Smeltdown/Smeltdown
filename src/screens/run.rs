@@ -12,7 +12,7 @@ use crate::map::level::Level;
 use crate::navigation::screen::Screen;
 use crate::navigation::screen_stack::StackCommand;
 use crate::render::buildings::draw_progress_bar;
-use crate::render::items::{BeltPath, draw_item, lane_paths, slot_center};
+use crate::render::items::{BeltPath, draw_item, item_pos, lane_paths};
 use crate::simulation::{
     FlowView, SimulationEvent, SimulationHandle, SimulationResult, Speed, simulate,
 };
@@ -161,7 +161,7 @@ impl Screen for RunScreen {
                 self.belt_directions.get(&position);
                 // this should not be possible, since every lane from the flowview must correspond to a lane in the blueprint
 
-                let center = slot_center(
+                let center = item_pos(
                     position,
                     slot % 4,
                     side,
