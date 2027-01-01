@@ -1,4 +1,3 @@
-use egui::Key::U;
 use ggez::graphics::{Canvas, Color, DrawMode, DrawParam, Mesh, Rect};
 use ggez::{Context, GameResult};
 
