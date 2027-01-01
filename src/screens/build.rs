@@ -125,7 +125,7 @@ impl BuildScreen {
                         ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                             ui.add_space(10.0);
                             ui.add_enabled_ui(interactive, |ui| {
-                                ui.add_enabled_ui(self.undo_stack.len() > 0, |ui| {
+                                ui.add_enabled_ui(!self.undo_stack.is_empty(), |ui| {
                                     if ui
                                         .add_sized([30.0, 50.0], egui::Button::new("<-"))
                                         .clicked()
@@ -134,7 +134,7 @@ impl BuildScreen {
                                     }
                                 });
                                 ui.add_space(2.0);
-                                ui.add_enabled_ui(self.redo_stack.len() > 0, |ui| {
+                                ui.add_enabled_ui(!self.redo_stack.is_empty(), |ui| {
                                     if ui
                                         .add_sized([30.0, 50.0], egui::Button::new("->"))
                                         .clicked()
