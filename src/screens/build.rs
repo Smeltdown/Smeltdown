@@ -20,6 +20,8 @@ use std::mem::replace;
 use super::pause::PauseScreen;
 use super::run::RunScreen;
 
+const MAX_UNDO: usize = 30;
+
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum BtnAction {
     OpenRecipeMenu,
@@ -76,12 +78,12 @@ impl BuildScreen {
         Ok(())
     }
 
+    /// Pushes `before` onto the undo stack (max. 30 entries) and clears the redo stack
     fn record(&mut self, before: Vec<Building>) {
         self.undo_stack.push(before);
-        if self.undo_stack.len() > 30 {
+        if self.undo_stack.len() > MAX_UNDO {
             self.undo_stack.remove(0);
         }
-        // A new change invalidates the redo stack
         self.redo_stack.clear();
     }
 
@@ -217,11 +219,11 @@ impl Screen for BuildScreen {
             self.direction = Direction::rotate_cw(self.direction);
         }
 
-        if ctx.keyboard.is_key_just_pressed(KeyCode::Q) {
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Z) {
             self.undo();
         }
 
-        if ctx.keyboard.is_key_just_pressed(KeyCode::E) {
+        if ctx.keyboard.is_key_just_pressed(KeyCode::Y) {
             self.redo();
         }
 
