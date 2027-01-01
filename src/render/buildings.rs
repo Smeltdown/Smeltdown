@@ -12,7 +12,7 @@ pub fn draw_building(ctx: &mut Context, canvas: &mut Canvas, building: &Building
     let color = match building.kind {
         BuildingKind::Belt => BELT_COLOR,
         BuildingKind::Miner { .. } => MINER_COLOR,
-        BuildingKind::Assembler => Color::YELLOW, // placeholder
+        BuildingKind::Assembler { .. } => Color::YELLOW, // placeholder
     };
     let size = building.size();
     let direction = match building.direction {

@@ -72,7 +72,7 @@ pub(super) fn building_to_machine(
             }),
             ..Default::default()
         },
-        BuildingKind::Assembler => {
+        BuildingKind::Assembler { recipe } => {
             // Takes from the belts behind its input tile
             let sources = input_sources(
                 building.input_tile(),
@@ -84,17 +84,23 @@ pub(super) fn building_to_machine(
                 return None;
             }
             MachineParts {
-                production_ticks: 30,
+                production_ticks: recipe.ticks,
                 output_item: Some(OutputItem {
-                    item: Item::Gear,
-                    produced_amount: 1,
-                    buffer_size: 2,
+                    item: recipe.output.item,
+                    produced_amount: recipe.output.amount,
+                    buffer_size: recipe.output.amount * 2,
                 }),
-                input_items: Some(vec![InputItem {
-                    item: ItemFilter::Only(Item::IronPlate),
-                    required_amount: 2,
-                    buffer_size: 4,
-                }]),
+                input_items: Some(
+                    recipe
+                        .inputs
+                        .iter()
+                        .map(|input| InputItem {
+                            item: ItemFilter::Only(input.item),
+                            required_amount: input.amount,
+                            buffer_size: input.amount * 2,
+                        })
+                        .collect(),
+                ),
                 input_sources: Some(sources),
                 ..Default::default()
             }

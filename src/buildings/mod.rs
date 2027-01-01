@@ -1,4 +1,5 @@
 use crate::items::ore::Ore;
+use crate::items::recipe::Recipe;
 use crate::map::Tile;
 use crate::map::grid::{Direction, Position};
 
@@ -17,8 +18,9 @@ pub enum BuildingKind {
         production_ticks: u16,
     },
     Belt,
-    // TODO: Recipe choice, the recipe is hardcoded in the simulation for now
-    Assembler,
+    Assembler {
+        recipe: Recipe,
+    },
 }
 
 impl Building {
@@ -33,11 +35,11 @@ impl Building {
         }
     }
 
-    pub fn assembler(position: Position, direction: Direction) -> Self {
+    pub fn assembler(position: Position, direction: Direction, recipe: Recipe) -> Self {
         Self {
             position,
             direction,
-            kind: BuildingKind::Assembler,
+            kind: BuildingKind::Assembler { recipe },
         }
     }
 
@@ -68,7 +70,7 @@ impl Building {
         match self.kind {
             BuildingKind::Belt => 1,
             BuildingKind::Miner { .. } => Self::MINER_SIZE,
-            BuildingKind::Assembler => Self::ASSEMBLER_SIZE,
+            BuildingKind::Assembler { .. } => Self::ASSEMBLER_SIZE,
         }
     }
     /// The tile this building passes its items to: in front of the right-hand tile of its front
