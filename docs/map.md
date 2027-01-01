@@ -16,7 +16,7 @@ Blueprint ── map: Map        what the player edits
 
 Building ── position: Position       top-left tile
          ├─ direction: Direction
-         └─ kind: BuildingKind       Miner { output_ore, production_ticks } | Belt
+         └─ kind: BuildingKind       Miner { output_ore, production_ticks } | Belt | Assembler { recipe }
 ```
 
 `Level` is the generator's output. `Blueprint` is the player's working state, started from a `Map`.
@@ -46,16 +46,20 @@ Immutable. Stores the Map, the reference solution, the generation parameters and
 
 ## Building
 
-Something the player places. Created with `Building::belt(position, direction)` or
-`Building::miner(position, direction, tiles)`.
+Something the player places. Created with `Building::belt(position, direction)`,
+`Building::miner(position, direction, tiles)` or `Building::assembler(position, direction, recipe)`.
 
 - `position` is the top-left tile of its footprint, `direction` is the way it faces.
-- `size()` is the side length of its square footprint: 1 for a belt, 2 for a miner. `occupied_tiles()` lists the tiles
-  it covers.
+- `size()` is the side length of its square footprint: 1 for a belt, 2 for a miner or assembler. `occupied_tiles()`
+  lists the tiles it covers.
 - `output_tile()` is the tile it passes its items to: one step in front of the right-hand tile of its front edge
   (looking in its direction).
+- `input_tile()` is the tile it takes its items through: the left-hand tile of its back edge (looking in its
+  direction). Only assemblers take items.
 - `Building::miner` takes the map tiles under the miner (see `Map::tiles_at`). It returns `Err(String)` if they hold no
   ore or more than one ore type. Otherwise the miner mines that ore.
+- An assembler crafts its `Recipe` (`src/items/recipe.rs`): `inputs` (an item and an amount each), one `output` and the
+  `ticks` a craft takes.
 
 ## Blueprint
 
