@@ -17,17 +17,27 @@ pub enum BuildingKind {
         production_ticks: u16,
     },
     Belt,
-    // TODO: Assemblers
+    // TODO: Recipe choice, the recipe is hardcoded in the simulation for now
+    Assembler,
 }
 
 impl Building {
     pub const MINER_SIZE: u16 = 2;
+    pub const ASSEMBLER_SIZE: u16 = 2;
 
     pub fn belt(position: Position, direction: Direction) -> Self {
         Self {
             position,
             direction,
             kind: BuildingKind::Belt,
+        }
+    }
+
+    pub fn assembler(position: Position, direction: Direction) -> Self {
+        Self {
+            position,
+            direction,
+            kind: BuildingKind::Assembler,
         }
     }
 
@@ -58,6 +68,7 @@ impl Building {
         match self.kind {
             BuildingKind::Belt => 1,
             BuildingKind::Miner { .. } => Self::MINER_SIZE,
+            BuildingKind::Assembler => Self::ASSEMBLER_SIZE,
         }
     }
     /// The tile this building passes its items to: in front of the right-hand tile of its front
@@ -75,6 +86,21 @@ impl Building {
             y: self.position.y + y,
         }
         .step(self.direction, 1)
+    }
+    /// The tile this building takes its items through: the left-hand tile of its back edge.
+    /// Items come from behind it, so the tile itself is part of the building.
+    pub fn input_tile(&self) -> Position {
+        let far = self.size() - 1;
+        let (x, y) = match self.direction {
+            Direction::North => (0, far),
+            Direction::East => (0, 0),
+            Direction::South => (far, 0),
+            Direction::West => (far, far),
+        };
+        Position {
+            x: self.position.x + x,
+            y: self.position.y + y,
+        }
     }
     /// All tiles covered by this building
     pub fn occupied_tiles(&self) -> Vec<Position> {

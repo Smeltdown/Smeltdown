@@ -52,19 +52,54 @@ fn input_sources(
     sources
 }
 
-/// Processes a miner into a machine. A miner without a belt in front of it can't deliver
+/// Processes a miner or assembler into a machine. One without a belt in front of it can't deliver
 /// anything, so it gets no machine. Always outputs onto the nearest lane.
-pub(super) fn miner_to_machine(
+pub(super) fn building_to_machine(
     building: &Building,
     belt_tile_at: &HashMap<Position, &Building>,
     lane_slot_by_tile: &HashMap<(Position, Side), LaneSlot>,
 ) -> Option<Machine> {
-    let BuildingKind::Miner {
-        output_ore,
-        production_ticks,
-    } = &building.kind
-    else {
-        return None;
+    let mut parts = match &building.kind {
+        BuildingKind::Miner {
+            output_ore,
+            production_ticks,
+        } => MachineParts {
+            production_ticks: *production_ticks,
+            output_item: Some(OutputItem {
+                item: Item::Ore(*output_ore),
+                produced_amount: 1,
+                buffer_size: 2,
+            }),
+            ..Default::default()
+        },
+        BuildingKind::Assembler => {
+            // Takes from the belts behind its input tile
+            let sources = input_sources(
+                building.input_tile(),
+                building.direction.opposite(),
+                MAX_INPUT_REACH,
+                lane_slot_by_tile,
+            );
+            if sources.is_empty() {
+                return None;
+            }
+            MachineParts {
+                production_ticks: 30,
+                output_item: Some(OutputItem {
+                    item: Item::Gear,
+                    produced_amount: 1,
+                    buffer_size: 2,
+                }),
+                input_items: Some(vec![InputItem {
+                    item: ItemFilter::Only(Item::IronPlate),
+                    required_amount: 2,
+                    buffer_size: 4,
+                }]),
+                input_sources: Some(sources),
+                ..Default::default()
+            }
+        }
+        _ => return None,
     };
     let front = building.output_tile()?;
     let belt = belt_tile_at.get(&front)?;
@@ -81,18 +116,9 @@ pub(super) fn miner_to_machine(
     };
     let output_target = lane_slot_by_tile[&(front, side)];
 
-    let machine = Machine::new(MachineParts {
-        position: building.position,
-        production_ticks: *production_ticks,
-        output_target: Some(output_target),
-        output_item: Some(OutputItem {
-            item: Item::Ore(*output_ore),
-            produced_amount: 1,
-            buffer_size: 2,
-        }),
-        ..Default::default()
-    });
-    Some(machine.unwrap())
+    parts.position = building.position;
+    parts.output_target = Some(output_target);
+    Some(Machine::new(parts).unwrap())
 }
 
 /// Processes the belt on one direction of a delivery point into a machine that takes any item from
