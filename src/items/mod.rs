@@ -1,4 +1,5 @@
 pub mod ore;
+pub mod recipe;
 
 use ore::Ore;
 
