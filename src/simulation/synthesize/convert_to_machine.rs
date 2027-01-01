@@ -52,8 +52,9 @@ fn input_sources(
     sources
 }
 
-/// Processes a miner or assembler into a machine. One without a belt in front of it can't deliver
-/// anything, so it gets no machine. Always outputs onto the nearest lane.
+/// Processes a miner or assembler into a machine.
+/// If there is no belt in front of the input and/or output, returns None
+/// Always outputs onto the nearest lane.
 pub(super) fn building_to_machine(
     building: &Building,
     belt_tile_at: &HashMap<Position, &Building>,

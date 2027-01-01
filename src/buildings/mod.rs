@@ -90,7 +90,6 @@ impl Building {
         .step(self.direction, 1)
     }
     /// The tile this building takes its items through: the left-hand tile of its back edge.
-    /// Items come from behind it, so the tile itself is part of the building.
     pub fn input_tile(&self) -> Position {
         let far = self.size() - 1;
         let (x, y) = match self.direction {
