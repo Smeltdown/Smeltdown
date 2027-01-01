@@ -67,7 +67,7 @@ pub fn lane_paths(positions: &[Position], dirs: &HashMap<Position, Direction>) -
             let prev = if i > 0 { Some(pos[i - 1]) } else { None };
             let entry = prev
                 .and_then(|p| to_dir(pos[i], p))
-                //default to straight path
+                // default to straight path
                 .unwrap_or(exit.opposite());
             BeltPath { entry, exit }
         })
