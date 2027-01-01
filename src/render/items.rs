@@ -81,7 +81,7 @@ pub fn item_pos(position: Position, s: usize, side: Side, path: BeltPath) -> [f3
 
     let tile_edge = |d: Direction| {
         let (dx, dy) = d.to_step();
-        [0.5 + dx as f32 * 0.5, 0.5 + dy as f32 * 0.5]
+        [0.5 + dx * 0.5, 0.5 + dy * 0.5]
     };
 
     // startpoint, center, endpoint of the tile
