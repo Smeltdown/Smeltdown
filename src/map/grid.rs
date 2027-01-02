@@ -72,6 +72,16 @@ impl Direction {
             Direction::West => Direction::North,
         }
     }
+
+    /// Returns direction as unit vector in screen coordinates
+    pub fn to_step(self) -> (f32, f32) {
+        match self {
+            Direction::North => (0.0, -1.0),
+            Direction::South => (0.0, 1.0),
+            Direction::East => (1.0, 0.0),
+            Direction::West => (-1.0, 0.0),
+        }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
