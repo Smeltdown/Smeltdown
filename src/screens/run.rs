@@ -7,7 +7,7 @@ use std::collections::HashSet;
 
 use crate::buildings::BuildingKind;
 use crate::map::blueprint::Blueprint;
-use crate::map::grid::{Direction, Position, Side};
+use crate::map::grid::{Direction, Position};
 use crate::map::level::Level;
 use crate::navigation::screen::Screen;
 use crate::navigation::screen_stack::StackCommand;
