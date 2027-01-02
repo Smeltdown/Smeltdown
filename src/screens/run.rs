@@ -146,11 +146,7 @@ impl Screen for RunScreen {
         };
 
         for (lane_idx, lane) in flow_view.lanes.iter().enumerate() {
-            let side = if lane_idx % 2 == 0 {
-                Side::Left
-            } else {
-                Side::Right
-            };
+            let side = lane.side;
 
             for (slot, item) in lane.slots.iter().enumerate() {
                 let Some(item) = *item else {
