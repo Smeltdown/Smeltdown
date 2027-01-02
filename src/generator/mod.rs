@@ -57,6 +57,9 @@ pub fn print_blueprint(blueprint: &Blueprint) {
                 BuildingKind::Miner { .. } if building.occupied_tiles().contains(&position) => {
                     Some(format!("M{}", arrow(building.direction)))
                 }
+                BuildingKind::Assembler { .. } if building.occupied_tiles().contains(&position) => {
+                    Some(format!("A{}", arrow(building.direction)))
+                }
                 BuildingKind::Belt if building.occupied_tiles().contains(&position) => {
                     Some(format!("B{}", arrow(building.direction)))
                 }
@@ -64,7 +67,7 @@ pub fn print_blueprint(blueprint: &Blueprint) {
             })
             .unwrap_or(". ".to_string())
     });
-    println!("\nLegend: M=miner;  B=belt;  ^>v<=direction;  .=empty");
+    println!("\nLegend: M=miner;  A=assembler;  B=belt;  ^>v<=direction;  .=empty");
     println!("{:─^40}", "");
 }
 

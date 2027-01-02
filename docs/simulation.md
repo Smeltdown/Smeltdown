@@ -43,7 +43,8 @@ collected and passed to other functions by the rest of the app.
       same way as the machine). If that slot is blocked, the item waits in the output buffer.
     - Input: an ordered list of `input_sources`, reaching up to `MAX_INPUT_REACH` (2) belt tiles with 2 lanes each.
       Each tick a machine takes one item, from the first source that holds a usable one. A delivery point reads only
-      the last slot of both lanes of the belt pointing at it and takes up to one item per lane each tick.
+      the last slot of both lanes of the belt pointing at it and takes up to one item per lane each tick. An assembler
+      reads the belts behind its `input_tile` and only takes the items its recipe needs.
     - `Miner`, `Assembler` and `DeliveryPoint` are all simplified to this type.
 - `Lane`: One side of a belt chain. Every chain of connected `Belt` buildings compiles to two lanes, `Left` then
   `Right`, with consecutive ids and identical `positions`. `Left` is the left-hand side looking along the belt's

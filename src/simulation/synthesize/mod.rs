@@ -7,7 +7,7 @@ use crate::map::TileKind;
 use crate::map::blueprint::Blueprint;
 use crate::map::grid::{Direction, Position};
 use convert_belts::compress_belts;
-use convert_to_machine::{delivery_point_to_machine, miner_to_machine};
+use convert_to_machine::{building_to_machine, delivery_point_to_machine};
 use std::collections::HashMap;
 
 /// Compiles a Blueprint down to a FlowGraph
@@ -23,13 +23,11 @@ pub fn synthesize(blueprint: &Blueprint) -> FlowGraph {
         .map(|building| (building.position, building))
         .collect();
 
-    // Every miner building that is connected to a belt becomes a machine
-    let miner_machines = blueprint
+    // Every miner and assembler building that is connected to a belt becomes a machine
+    let building_machines = blueprint
         .buildings
         .iter()
-        .filter_map(|building| miner_to_machine(building, &belt_tile_at, &lane_slot_by_tile));
-
-    // TODO: Convert assemblers once implemented
+        .filter_map(|building| building_to_machine(building, &belt_tile_at, &lane_slot_by_tile));
 
     // Every belt that points at a delivery point gives one machine. Delivery points without a
     // belt pointing at them are skipped.
@@ -49,7 +47,7 @@ pub fn synthesize(blueprint: &Blueprint) -> FlowGraph {
         }
     }
 
-    let machines = miner_machines.chain(delivery_machines).collect();
+    let machines = building_machines.chain(delivery_machines).collect();
 
     FlowGraph { machines, lanes }
 }
