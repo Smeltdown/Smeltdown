@@ -105,10 +105,9 @@ pub fn item_pos(position: Position, s: usize, side: Side, path: BeltPath) -> [f3
         2.0 * u * (p1[1] - p0[1]) + 2.0 * t * (p2[1] - p1[1]),
     ];
 
-    // tangent length
+    // Gets unit normal to tangent
+    // Makes sure the offset distance from the centre line stays the same when turning
     let len = (tan[0] * tan[0] + tan[1] * tan[1]).sqrt().max(f32::EPSILON);
-
-    // unit normal to tangent
     let normal = [-tan[1] / len, tan[0] / len];
 
     [
